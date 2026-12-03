@@ -10,10 +10,11 @@
 -- 3. Player sits while the chair is pulled out and turned.
 -- 4. Chair moves forward to its original desk position AND straightens.
 --
--- This does not yet add custom animations, a seated camera,
--- hand placement, or computer interaction.
+-- The camera dip is handled by ChairCamera.client.lua in StarterPlayerScripts.
+-- A sound ID can be added below to enable the quiet sitting thump.
 
 local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local setup = workspace:WaitForChild("Computer Model Prototype")
 local chair = setup:WaitForChild("Chair")
@@ -29,6 +30,11 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 local PULL_BACK_DISTANCE = 2.5
 local PULL_BACK_AND_TURN_TIME = 0.9
 local RETURN_AND_STRAIGHTEN_TIME = 1.0
+local SEATED_PAUSE = 0.85
+
+-- Optional: paste a Roblox audio asset ID here, e.g. "rbxassetid://123456789".
+-- Leave blank until you have chosen an appropriate quiet chair thump.
+local SIT_THUMP_SOUND_ID = ""
 
 -- Negative yaw was the rightward direction in the previous test.
 -- If it turns left from your viewing angle, change -12 to 12.
@@ -47,6 +53,24 @@ prompt.KeyboardKeyCode = Enum.KeyCode.E
 prompt.HoldDuration = 0
 prompt.MaxActivationDistance = 10
 prompt.RequiresLineOfSight = false
+
+local cameraEvent = ReplicatedStorage:FindFirstChild("ChairCameraEvent")
+if not cameraEvent then
+    cameraEvent = Instance.new("RemoteEvent")
+    cameraEvent.Name = "ChairCameraEvent"
+    cameraEvent.Parent = ReplicatedStorage
+end
+
+local sitThump = seat:FindFirstChild("SitThump")
+if not sitThump then
+    sitThump = Instance.new("Sound")
+    sitThump.Name = "SitThump"
+    sitThump.Volume = 0.35
+    sitThump.PlaybackSpeed = 0.95
+    sitThump.RollOffMaxDistance = 12
+    sitThump.Parent = seat
+end
+sitThump.SoundId = SIT_THUMP_SOUND_ID
 
 local busy = false
 
@@ -146,6 +170,13 @@ prompt.Triggered:Connect(function(player)
     end
 
     if seat.Occupant == humanoid then
+        cameraEvent:FireClient(player, "SitDown")
+        if SIT_THUMP_SOUND_ID ~= "" then
+            sitThump:Play()
+        end
+
+        task.wait(SEATED_PAUSE)
+
         -- Return to the original position and straighten in one smooth move.
         tweenModelPivot(chair, pulledBackTurnedPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
     else
