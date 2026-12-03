@@ -2,9 +2,8 @@
 -- COMPUTER INTERACTION PROTOTYPE: CHAIR SLIDE TEST
 -- Place this Script in ServerScriptService in Roblox Studio.
 --
--- Phase 1 only: pressing E at "Interaction point" slides the complete
--- Chair model away from the desk, pauses, then returns it to its start.
--- This deliberately does NOT seat the player yet. Test the movement first.
+-- Phase 1 only: press E to slide the chair straight backward, pause,
+-- and return it. This is a movement test; it does not seat the player yet.
 
 local TweenService = game:GetService("TweenService")
 
@@ -21,7 +20,6 @@ local SLIDE_DISTANCE = 2.5
 local SLIDE_TIME = 0.8
 local PAUSE_TIME = 0.6
 
--- Add the E prompt to the marker the user already created.
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
 if not prompt then
     prompt = Instance.new("ProximityPrompt")
@@ -74,21 +72,38 @@ prompt.Triggered:Connect(function(_player)
     prompt.Enabled = false
 
     local originalPivot = chair:GetPivot()
+    local deskCFrame = desk:GetBoundingBox()
+    local towardDesk = deskCFrame.Position - originalPivot.Position
+    towardDesk = Vector3.new(towardDesk.X, 0, towardDesk.Z)
 
-    -- Find the direction from the desk toward the chair.
-    -- This makes the chair slide away from the desk regardless of map rotation.
-    local deskCFrame, _deskSize = desk:GetBoundingBox()
-    local awayFromDesk = originalPivot.Position - deskCFrame.Position
-    awayFromDesk = Vector3.new(awayFromDesk.X, 0, awayFromDesk.Z)
-
-    if awayFromDesk.Magnitude < 0.001 then
-        warn("ChairSlideTest: Chair and desk centers are too close to determine slide direction.")
+    if towardDesk.Magnitude < 0.001 then
+        warn("ChairSlideTest: Could not determine the direction toward the desk.")
         prompt.Enabled = true
         busy = false
         return
     end
 
-    awayFromDesk = awayFromDesk.Unit
+    towardDesk = towardDesk.Unit
+
+    -- Use the chair model's own forward axis, not the diagonal line between
+    -- the centers of the desk and chair. Select whichever direction along
+    -- that axis points away from the desk.
+    local chairForward = originalPivot.LookVector
+    chairForward = Vector3.new(chairForward.X, 0, chairForward.Z)
+
+    if chairForward.Magnitude < 0.001 then
+        warn("ChairSlideTest: Chair pivot has no usable horizontal forward direction.")
+        prompt.Enabled = true
+        busy = false
+        return
+    end
+
+    chairForward = chairForward.Unit
+    local awayFromDesk = chairForward
+    if chairForward:Dot(towardDesk) > 0 then
+        awayFromDesk = -chairForward
+    end
+
     local pulledBackPivot = CFrame.new(awayFromDesk * SLIDE_DISTANCE) * originalPivot
 
     tweenModelPivot(chair, originalPivot, pulledBackPivot, SLIDE_TIME)
