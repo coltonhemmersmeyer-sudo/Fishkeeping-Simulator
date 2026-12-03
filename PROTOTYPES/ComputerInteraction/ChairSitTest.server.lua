@@ -12,8 +12,8 @@
 -- 5. Camera performs a small lift/dip.
 -- 6. Chair returns and straightens.
 --
--- Note: This is a movement-and-sit prototype, not a custom crawl animation.
--- A true climb/crawl motion will require a custom Roblox animation asset.
+-- The pull uses an R15 IKControl so the right hand reaches the chair backrest
+-- and follows it while the chair moves. This is an IK pose, not a physics grip.
 
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +36,12 @@ local APPROACH_TIMEOUT = 2.0
 local APPROACH_STOP_DISTANCE = 1.0
 local SEATED_PAUSE = 0.85
 local CAMERA_TURN_DEGREES = -12
+
+-- R15 hand contact position relative to the chair seat.
+-- Increase BACKREST_REACH if the hand stops short; decrease it if it reaches too far.
+local BACKREST_REACH = 0.45
+local BACKREST_HEIGHT = 0.95
+local HAND_REACH_PAUSE = 0.30
 
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
 if not prompt then
@@ -114,6 +120,43 @@ local function getAwayDirection(chairPivot, deskModel)
     return chairForward
 end
 
+local function createRightHandGrab(character, humanoid, awayDirection)
+    local rightUpperArm = character:FindFirstChild("RightUpperArm")
+    local rightHand = character:FindFirstChild("RightHand")
+    local chairPart = chair:FindFirstChild("Part")
+
+    if not rightUpperArm or not rightHand or not chairPart or not chairPart:IsA("BasePart") then
+        warn("ChairSitTest: R15 RightUpperArm, RightHand, or Chair.Part was not found.")
+        return nil, nil
+    end
+
+    -- Place the IK target near the upper backrest, behind the seat.
+    -- The target is parented to the chair's main mesh part, so it moves
+    -- with the chair throughout the pull.
+    local targetWorldPosition =
+        seat.Position
+        + awayDirection * BACKREST_REACH
+        + Vector3.new(0, BACKREST_HEIGHT, 0)
+
+    local target = Instance.new("Attachment")
+    target.Name = "TemporaryRightHandGrabTarget"
+    target.Position = chairPart.CFrame:PointToObjectSpace(targetWorldPosition)
+    target.Parent = chairPart
+
+    local ik = Instance.new("IKControl")
+    ik.Name = "ChairPullRightHandIK"
+    ik.Type = Enum.IKControlType.Position
+    ik.ChainRoot = rightUpperArm
+    ik.EndEffector = rightHand
+    ik.Target = target
+    ik.Weight = 1
+    ik.SmoothTime = 0.12
+    ik.Enabled = true
+    ik.Parent = humanoid
+
+    return ik, target
+end
+
 local function guidePlayerToSeat(humanoid, rootPart, awayDirection)
     -- The player approaches from the rear of the chair, on the side
     -- the chair was pulled toward. Keep the target at the player's height.
@@ -178,7 +221,23 @@ prompt.Triggered:Connect(function(player)
         * CFrame.new(-originalPivot.Position)
         * originalPivot
 
+    -- Reach back and place the R15 right hand on the chair backrest.
+    local grabIK, grabTarget = createRightHandGrab(character, humanoid, awayDirection)
+    if grabIK then
+        task.wait(HAND_REACH_PAUSE)
+    end
+
+    -- The hand target is attached to Chair.Part, so IK keeps the hand
+    -- following the backrest while the chair slides and turns.
     tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
+
+    -- Release the chair before walking around to sit.
+    if grabIK then
+        grabIK:Destroy()
+    end
+    if grabTarget then
+        grabTarget:Destroy()
+    end
 
     -- Give the player a short, controlled step toward the seat.
     guidePlayerToSeat(humanoid, rootPart, awayDirection)
