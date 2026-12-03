@@ -241,7 +241,15 @@ prompt.Triggered:Connect(function(player)
 	local oldUseJumpPower = humanoid.UseJumpPower
 	local oldJumpPower = humanoid.JumpPower
 	local oldJumpHeight = humanoid.JumpHeight
-	local startingCharacterCFrame = rootPart.CFrame
+	-- Put the player at a consistent standing spot behind the chair,
+	-- facing toward the desk. This avoids reaching from random distances.
+	local stagingDistance = PULL_BACK_DISTANCE + 1.15 + 1.25
+	local stagingPosition = seat.Position + awayDirection * stagingDistance
+	stagingPosition = Vector3.new(stagingPosition.X, rootPart.Position.Y, stagingPosition.Z)
+	local startingCharacterCFrame = CFrame.lookAt(
+		stagingPosition,
+		stagingPosition - awayDirection
+	)
 
 	humanoid.WalkSpeed = 0
 	humanoid.AutoRotate = false
