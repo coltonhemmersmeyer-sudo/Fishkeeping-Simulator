@@ -1,14 +1,17 @@
 -- FISHKEEPING SIMULATOR
--- COMPUTER INTERACTION PROTOTYPE: CHAIR SIT + COMBINED TURN
+-- COMPUTER INTERACTION PROTOTYPE: PULL OUT + TURN, SIT, RETURN
 -- Place this Script in ServerScriptService in Roblox Studio.
 --
 -- IMPORTANT: Disable the older ChairSlideTest script.
 --
--- Sequence:
--- 1. Press E; chair slides backward.
--- 2. Player sits.
--- 3. Chair slides toward the desk AND turns right at the same time.
--- 4. Chair smoothly straightens after reaching the desk.
+-- Intended sequence:
+-- 1. Press E.
+-- 2. Chair pulls backward AND turns right at the same time.
+-- 3. Player sits while the chair is pulled out and turned.
+-- 4. Chair moves forward to its original desk position AND straightens.
+--
+-- This does not yet add custom animations, a seated camera,
+-- hand placement, or computer interaction.
 
 local TweenService = game:GetService("TweenService")
 
@@ -24,9 +27,11 @@ assert(interactionPoint:IsA("BasePart"), '"Interaction point" must be a Part.')
 assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 
 local PULL_BACK_DISTANCE = 2.5
-local PULL_BACK_TIME = 0.8
-local SCOOT_AND_TURN_TIME = 1.0
-local STRAIGHTEN_TIME = 0.35
+local PULL_BACK_AND_TURN_TIME = 0.9
+local RETURN_AND_STRAIGHTEN_TIME = 1.0
+
+-- Negative yaw was the rightward direction in the previous test.
+-- If it turns left from your viewing angle, change -12 to 12.
 local CAMERA_TURN_DEGREES = -12
 
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
@@ -45,8 +50,6 @@ prompt.RequiresLineOfSight = false
 
 local busy = false
 
--- Tween a model's full pivot using one shared progress value.
--- CFrame:Lerp blends translation and rotation together throughout the tween.
 local function tweenModelPivot(model, startPivot, goalPivot, duration)
     local alpha = Instance.new("NumberValue")
     alpha.Value = 0
@@ -125,11 +128,16 @@ prompt.Triggered:Connect(function(player)
         return
     end
 
-    local pulledBackPivot = CFrame.new(awayDirection * PULL_BACK_DISTANCE) * originalPivot
+    -- Pull the chair backward and rotate it right in the SAME tween.
+    local pulledBackTurnedPivot =
+        CFrame.new(awayDirection * PULL_BACK_DISTANCE)
+        * originalPivot
+        * CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
 
-    tweenModelPivot(chair, originalPivot, pulledBackPivot, PULL_BACK_TIME)
+    tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
+
+    -- Let the player sit while the chair is pulled out and turned.
     task.wait(0.15)
-
     seat:Sit(humanoid)
 
     local seatWaitStarted = os.clock()
@@ -138,15 +146,8 @@ prompt.Triggered:Connect(function(player)
     end
 
     if seat.Occupant == humanoid then
-        -- Position returns to the desk while the chair rotates right
-        -- in the SAME tween, not in a separate movement afterward.
-        local turnedAtDeskPivot =
-            originalPivot * CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
-
-        tweenModelPivot(chair, pulledBackPivot, turnedAtDeskPivot, SCOOT_AND_TURN_TIME)
-
-        -- Once the chair reaches the desk, smoothly turn it straight again.
-        tweenModelPivot(chair, turnedAtDeskPivot, originalPivot, STRAIGHTEN_TIME)
+        -- Return to the original position and straighten in one smooth move.
+        tweenModelPivot(chair, pulledBackTurnedPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
     else
         warn("ChairSitTest: Roblox did not register the player as seated. Chair remains pulled back for inspection.")
     end
