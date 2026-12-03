@@ -1,17 +1,19 @@
 -- FISHKEEPING SIMULATOR
--- COMPUTER INTERACTION PROTOTYPE: PULL OUT + TURN, SIT, RETURN
+-- COMPUTER INTERACTION PROTOTYPE: PULL OUT, APPROACH, SIT, RETURN
 -- Place this Script in ServerScriptService in Roblox Studio.
 --
--- IMPORTANT: Disable the older ChairSlideTest script.
+-- Disable the older ChairSlideTest script while testing this version.
 --
--- Intended sequence:
+-- Sequence:
 -- 1. Press E.
--- 2. Chair pulls backward AND turns right at the same time.
--- 3. Player sits while the chair is pulled out and turned.
--- 4. Chair moves forward to its original desk position AND straightens.
+-- 2. Chair pulls backward and turns right.
+-- 3. Player takes a short step toward the pulled-out chair.
+-- 4. Player turns toward the desk and sits.
+-- 5. Camera performs a small lift/dip.
+-- 6. Chair returns and straightens.
 --
--- The camera dip is handled by ChairCamera.client.lua in StarterPlayerScripts.
--- A sound ID can be added below to enable the quiet sitting thump.
+-- Note: This is a movement-and-sit prototype, not a custom crawl animation.
+-- A true climb/crawl motion will require a custom Roblox animation asset.
 
 local TweenService = game:GetService("TweenService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -30,14 +32,9 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 local PULL_BACK_DISTANCE = 2.5
 local PULL_BACK_AND_TURN_TIME = 0.9
 local RETURN_AND_STRAIGHTEN_TIME = 1.0
+local APPROACH_TIMEOUT = 2.0
+local APPROACH_STOP_DISTANCE = 1.0
 local SEATED_PAUSE = 0.85
-
--- Optional: paste a Roblox audio asset ID here, e.g. "rbxassetid://123456789".
--- Leave blank until you have chosen an appropriate quiet chair thump.
-local SIT_THUMP_SOUND_ID = ""
-
--- Negative yaw was the rightward direction in the previous test.
--- If it turns left from your viewing angle, change -12 to 12.
 local CAMERA_TURN_DEGREES = -12
 
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
@@ -60,17 +57,6 @@ if not cameraEvent then
     cameraEvent.Name = "ChairCameraEvent"
     cameraEvent.Parent = ReplicatedStorage
 end
-
-local sitThump = seat:FindFirstChild("SitThump")
-if not sitThump then
-    sitThump = Instance.new("Sound")
-    sitThump.Name = "SitThump"
-    sitThump.Volume = 0.35
-    sitThump.PlaybackSpeed = 0.95
-    sitThump.RollOffMaxDistance = 12
-    sitThump.Parent = seat
-end
-sitThump.SoundId = SIT_THUMP_SOUND_ID
 
 local busy = false
 
@@ -128,6 +114,34 @@ local function getAwayDirection(chairPivot, deskModel)
     return chairForward
 end
 
+local function guidePlayerToSeat(humanoid, rootPart, awayDirection)
+    -- The player approaches from the rear of the chair, on the side
+    -- the chair was pulled toward. Keep the target at the player's height.
+    local targetPosition = seat.Position + awayDirection * 1.15
+    targetPosition = Vector3.new(targetPosition.X, rootPart.Position.Y, targetPosition.Z)
+
+    humanoid:MoveTo(targetPosition)
+
+    local started = os.clock()
+    while humanoid.Health > 0 and os.clock() - started < APPROACH_TIMEOUT do
+        local distance = (rootPart.Position - targetPosition).Magnitude
+        if distance <= APPROACH_STOP_DISTANCE then
+            break
+        end
+        task.wait(0.05)
+    end
+
+    -- Face the desk before sitting. Seat:Sit will then place the character
+    -- into Roblox's standard seated pose.
+    if rootPart.Parent then
+        local faceDirection = -awayDirection
+        local lookAt = rootPart.Position + faceDirection
+        rootPart.CFrame = CFrame.lookAt(rootPart.Position, lookAt)
+    end
+
+    humanoid:Move(Vector3.zero, false)
+end
+
 prompt.Triggered:Connect(function(player)
     if busy then
         return
@@ -135,7 +149,9 @@ prompt.Triggered:Connect(function(player)
 
     local character = player.Character
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not humanoid or humanoid.Health <= 0 or seat.Occupant then
+    local rootPart = character and character:FindFirstChild("HumanoidRootPart")
+
+    if not humanoid or not rootPart or humanoid.Health <= 0 or seat.Occupant then
         return
     end
 
@@ -152,7 +168,6 @@ prompt.Triggered:Connect(function(player)
         return
     end
 
-    -- Pull the chair backward and rotate it right in the SAME tween.
     local pulledBackTurnedPivot =
         CFrame.new(awayDirection * PULL_BACK_DISTANCE)
         * originalPivot
@@ -160,9 +175,12 @@ prompt.Triggered:Connect(function(player)
 
     tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
 
-    -- Let the player sit while the chair is pulled out and turned.
-    task.wait(0.15)
-    seat:Sit(humanoid)
+    -- Give the player a short, controlled step toward the seat.
+    guidePlayerToSeat(humanoid, rootPart, awayDirection)
+
+    if humanoid.Health > 0 and seat.Occupant == nil then
+        seat:Sit(humanoid)
+    end
 
     local seatWaitStarted = os.clock()
     while seat.Occupant ~= humanoid and os.clock() - seatWaitStarted < 2 do
@@ -171,16 +189,11 @@ prompt.Triggered:Connect(function(player)
 
     if seat.Occupant == humanoid then
         cameraEvent:FireClient(player, "SitDown")
-        if SIT_THUMP_SOUND_ID ~= "" then
-            sitThump:Play()
-        end
-
         task.wait(SEATED_PAUSE)
 
-        -- Return to the original position and straighten in one smooth move.
         tweenModelPivot(chair, pulledBackTurnedPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
     else
-        warn("ChairSitTest: Roblox did not register the player as seated. Chair remains pulled back for inspection.")
+        warn("ChairSitTest: Roblox did not register the player as seated. Check the Seat position and approach path.")
     end
 
     prompt.Enabled = true
