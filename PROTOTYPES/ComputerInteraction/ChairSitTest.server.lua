@@ -120,47 +120,63 @@ local function getAwayDirection(chairPivot, deskModel)
     return chairForward
 end
 
-local function createRightHandGrab(character, humanoid, awayDirection)
+local function createChairGrabIK(character, humanoid, awayDirection)
     local rightUpperArm = character:FindFirstChild("RightUpperArm")
     local rightHand = character:FindFirstChild("RightHand")
+    local leftUpperArm = character:FindFirstChild("LeftUpperArm")
+    local leftHand = character:FindFirstChild("LeftHand")
     local chairPart = chair:FindFirstChild("Part")
 
-    if not rightUpperArm or not rightHand or not chairPart or not chairPart:IsA("BasePart") then
-        warn("ChairSitTest: R15 RightUpperArm, RightHand, or Chair.Part was not found.")
-        return nil, nil
+    if not rightUpperArm or not rightHand or not leftUpperArm or not leftHand
+        or not chairPart or not chairPart:IsA("BasePart") then
+        warn("ChairSitTest: R15 arm/hand parts or Chair.Part were not found.")
+        return {}, {}
     end
 
-    -- Place the IK target near the upper backrest, behind the seat.
-    -- The target is parented to the chair's main mesh part, so it moves
-    -- with the chair throughout the pull.
-    local targetWorldPosition =
+    -- Two targets sit on opposite sides of the backrest, close to its face.
+    -- Because they are parented to Chair.Part, they move with the chair.
+    local chairRight = chair:GetPivot().RightVector
+    local backrestCenter =
         seat.Position
-        + awayDirection * BACKREST_REACH
-        + Vector3.new(0, BACKREST_HEIGHT, 0)
+        + awayDirection * 0.22
+        + Vector3.new(0, 0.82, 0)
 
-    local target = Instance.new("Attachment")
-    target.Name = "TemporaryRightHandGrabTarget"
-    target.Position = chairPart.CFrame:PointToObjectSpace(targetWorldPosition)
-    target.Parent = chairPart
+    local controls = {}
+    local targets = {}
+    local handSettings = {
+        { upperArm = rightUpperArm, hand = rightHand, side = 0.30, label = "Right" },
+        { upperArm = leftUpperArm, hand = leftHand, side = -0.30, label = "Left" },
+    }
 
-    local ik = Instance.new("IKControl")
-    ik.Name = "ChairPullRightHandIK"
-    ik.Type = Enum.IKControlType.Position
-    ik.ChainRoot = rightUpperArm
-    ik.EndEffector = rightHand
-    ik.Target = target
-    ik.Weight = 1
-    ik.SmoothTime = 0.12
-    ik.Enabled = true
-    ik.Parent = humanoid
+    for _, info in ipairs(handSettings) do
+        local targetWorldPosition = backrestCenter + chairRight * info.side
+        local target = Instance.new("Attachment")
+        target.Name = "Temporary" .. info.label .. "HandGrabTarget"
+        target.Position = chairPart.CFrame:PointToObjectSpace(targetWorldPosition)
+        target.Parent = chairPart
 
-    return ik, target
+        local ik = Instance.new("IKControl")
+        ik.Name = "ChairPull" .. info.label .. "HandIK"
+        ik.Type = Enum.IKControlType.Position
+        ik.ChainRoot = info.upperArm
+        ik.EndEffector = info.hand
+        ik.Target = target
+        ik.Weight = 1
+        ik.SmoothTime = 0.10
+        ik.Enabled = true
+        ik.Parent = humanoid
+
+        table.insert(controls, ik)
+        table.insert(targets, target)
+    end
+
+    return controls, targets
 end
 
 local function guidePlayerToSeat(humanoid, rootPart, awayDirection)
     -- The player approaches from the rear of the chair, on the side
     -- the chair was pulled toward. Keep the target at the player's height.
-    local targetPosition = seat.Position + awayDirection * 1.15
+    local targetPosition = seat.Position + awayDirection * 0.35
     targetPosition = Vector3.new(targetPosition.X, rootPart.Position.Y, targetPosition.Z)
 
     humanoid:MoveTo(targetPosition)
@@ -229,14 +245,21 @@ prompt.Triggered:Connect(function(player)
 
     -- The hand target is attached to Chair.Part, so IK keeps the hand
     -- following the backrest while the chair slides and turns.
+    -- Both R15 hands reach for opposite sides of the chair backrest.
+    local grabControls, grabTargets = createChairGrabIK(character, humanoid, awayDirection)
+    if #grabControls > 0 then
+        task.wait(HAND_REACH_PAUSE)
+    end
+
+    -- Both hand targets follow Chair.Part during the pull.
     tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
 
-    -- Release the chair before walking around to sit.
-    if grabIK then
-        grabIK:Destroy()
+    -- Release both hands before walking into the seat.
+    for _, control in ipairs(grabControls) do
+        control:Destroy()
     end
-    if grabTarget then
-        grabTarget:Destroy()
+    for _, target in ipairs(grabTargets) do
+        target:Destroy()
     end
 
     -- Give the player a short, controlled step toward the seat.
