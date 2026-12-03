@@ -168,10 +168,15 @@ prompt.Triggered:Connect(function(player)
         return
     end
 
+    -- Apply yaw around WORLD Y so the chair turns horizontally instead
+    -- of rotating around a potentially tilted model-pivot axis.
+    local targetPosition = originalPivot.Position + awayDirection * PULL_BACK_DISTANCE
+    local worldYaw = CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
     local pulledBackTurnedPivot =
-        CFrame.new(awayDirection * PULL_BACK_DISTANCE)
+        CFrame.new(targetPosition)
+        * worldYaw
+        * CFrame.new(-originalPivot.Position)
         * originalPivot
-        * CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
 
     tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
 
