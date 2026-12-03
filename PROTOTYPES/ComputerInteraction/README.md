@@ -1,37 +1,46 @@
 # Computer Interaction Prototype
 
-## Goal
-Build the first reusable interaction sequence for the desk chair:
-1. Approach the chair.
-2. Press E.
-3. Chair moves backward as one complete assembly.
-4. Character turns and sits.
-5. Chair moves forward.
-6. Camera transitions to a seated view.
+## Current chair sequence
 
-## Current status
-Scene inspection is in progress. No movement script is committed yet because the chair's model pivot, orientation, and exact marker hierarchy have not been confirmed. These details affect safe movement; guessing could move the chair in the wrong direction or separate imported components.
+1. Press **E** at the chair.
+2. The chair slides backward while turning slightly right.
+3. The character sits.
+4. The camera makes a small, smooth dip as the character sits.
+5. The character stays seated briefly.
+6. The chair slides back under the desk and straightens.
 
-## Expected scene objects
-The creator reports a model named “Computer Model Prototype” with:
-- Chair
-- Computer
-- Mouse
-- Table/desk
-- PC Part
-- keyboard
-- InteractionPoint (invisible positioning Part)
-- SeatPosition (invisible positioning Part)
+## Files
 
-The chair contains a Seat and a mesh Part joined by an enabled Weld. The mesh Part is anchored and the Seat is not, so the welded assembly is effectively anchored.
+- `ChairSitTest.server.lua` — server-side chair movement, seating, pause, and optional sound.
+- `ChairCamera.client.lua` — client-side camera movement during the sitting moment.
+- `ChairSlideTest.server.lua` — older movement-only test; keep this disabled while using ChairSitTest.
 
-## Implementation notes
-- Move the complete chair model with its model pivot, not only the Seat.
-- Do not change imported welds or Anchored properties without inspecting them first.
-- Use a server-side interaction for authoritative world movement.
-- Use a client-side camera controller for smooth camera transitions.
-- Keep animation and camera logic separate from the chair movement logic.
-- Test each phase independently before adding the next.
+## Install in Roblox Studio
 
-## Next information needed
-Please provide a screenshot of Explorer showing the complete contents of “Computer Model Prototype”, including InteractionPoint and SeatPosition, and a Studio viewport screenshot showing which way the chair faces relative to the desk. Also confirm whether the avatar is R15 (the default modern Roblox avatar rig).
+1. In **ServerScriptService**, replace the contents of the existing `ChairSitTest` Script with the latest `ChairSitTest.server.lua` from this folder.
+2. Make sure the old `ChairSlideTest` Script is disabled.
+3. In **StarterPlayer > StarterPlayerScripts**, create a **LocalScript** named `ChairCamera`.
+4. Paste the contents of `ChairCamera.client.lua` into that LocalScript.
+5. Press Play and test the E interaction.
+
+The server script creates the `ChairCameraEvent` RemoteEvent automatically in ReplicatedStorage. You do not need to create it yourself.
+
+## Optional sitting thump
+
+The sound object is created automatically under the chair's Seat. In `ChairSitTest.server.lua`, find:
+
+```lua
+local SIT_THUMP_SOUND_ID = ""
+```
+
+Paste a permitted Roblox audio asset ID between the quotation marks to enable the sound. It is intentionally blank until a suitable quiet thump sound is selected.
+
+## Scene requirements
+
+The workspace should contain `Computer Model Prototype`, with `Chair`, `Table`, and `Interaction point`. The Chair model must contain a Roblox `Seat`.
+
+## Notes
+
+- The camera effect is deliberately subtle. Roblox's normal camera continues following the seated character; the LocalScript adds a brief dip and settles back to the normal camera offset.
+- GitHub commits do not automatically install scripts into Roblox Studio. Copy each script into the matching Studio location above.
+- Test in Studio before treating the interaction as finished.
