@@ -118,7 +118,7 @@ local function getAwayDirection(chairPivot, deskModel)
 	return chairForward
 end
 
-local function createRightHandGrab(character, humanoid, awayDirection)
+local function createTwoHandGrab(character, humanoid, awayDirection)
 	local chairPart = chair:FindFirstChild("Part")
 
 	local rightUpperArm = character:FindFirstChild("RightUpperArm")
@@ -233,22 +233,46 @@ prompt.Triggered:Connect(function(player)
 		* CFrame.new(-originalPivot.Position)
 		* originalPivot
 
-	-- Both hands reach the backrest and follow it during the pull.
-	local grabInstances = createRightHandGrab(character, humanoid, awayDirection)
+	-- Freeze the character at the exact spot where E was pressed.
+	-- This keeps the body still while both arms reach and the chair is pulled out.
+	local oldAnchored = rootPart.Anchored
+	local oldWalkSpeed = humanoid.WalkSpeed
+	local oldAutoRotate = humanoid.AutoRotate
+	local oldUseJumpPower = humanoid.UseJumpPower
+	local oldJumpPower = humanoid.JumpPower
+	local oldJumpHeight = humanoid.JumpHeight
+	local startingCharacterCFrame = rootPart.CFrame
+
+	humanoid.WalkSpeed = 0
+	humanoid.AutoRotate = false
+	humanoid.JumpPower = 0
+	humanoid.JumpHeight = 0
+	rootPart.CFrame = startingCharacterCFrame
+	rootPart.Anchored = true
+
+	-- Both hands reach opposite sides of the backrest and follow it during the pull.
+	local grabInstances = createTwoHandGrab(character, humanoid, awayDirection)
 	if #grabInstances > 0 then
 		task.wait(HAND_REACH_PAUSE)
 	end
 
 	tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
 
-	-- Release both hands before the player walks into the chair.
+	-- Release both hands and unfreeze the character before moving forward.
 	for _, instance in ipairs(grabInstances) do
 		if instance and instance.Parent then
 			instance:Destroy()
 		end
 	end
 
-	-- Automatically face the chair and walk forward into it.
+	rootPart.Anchored = oldAnchored
+	humanoid.WalkSpeed = oldWalkSpeed
+	humanoid.AutoRotate = oldAutoRotate
+	humanoid.UseJumpPower = oldUseJumpPower
+	humanoid.JumpPower = oldJumpPower
+	humanoid.JumpHeight = oldJumpHeight
+
+	-- Turn toward the chair, then walk forward into the seat.
 	guidePlayerToSeat(humanoid, rootPart, awayDirection)
 
 	if humanoid.Health > 0 and seat.Occupant == nil then
