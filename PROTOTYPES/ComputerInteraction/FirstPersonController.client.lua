@@ -1,0 +1,206 @@
+-- FISHKEEPING SIMULATOR
+-- FIRST-PERSON CONTROLLER + CHAIR SITTING CAMERA SUPPORT
+-- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
+--
+-- This controller keeps the player's body visible and listens for
+-- ChairCameraEvent from ChairSitTest.server.lua.
+-- It replaces the older separate ChairCamera.client.lua effect.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+repeat task.wait() until Players.LocalPlayer.Character ~= nil
+
+-- << Settings >> --
+
+local CanToggleMouse = {
+	allowed = true;
+	activationkey = Enum.KeyCode.F;
+}
+
+local CanViewBody = true
+local Sensitivity = 0.2
+local Smoothness = 0.05
+local FieldOfView = 90
+
+-- << Services and player >> --
+
+local Player = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+local Mouse = Player:GetMouse()
+
+Mouse.Icon = "http://www.roblox.com/asset/?id=569021388"
+
+local Character = Player.Character or Player.CharacterAdded:Wait()
+local Humanoid = Character:WaitForChild("Humanoid")
+local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+local Head = Character:WaitForChild("Head")
+
+-- << Camera motion used by the chair interaction >> --
+
+local cameraEvent = ReplicatedStorage:WaitForChild("ChairCameraEvent")
+local cameraMotion = Instance.new("Vector3Value")
+cameraMotion.Name = "ChairCameraMotion"
+cameraMotion.Value = Vector3.zero
+
+local activeCameraTween
+
+local function playSitCameraEffect()
+	if activeCameraTween then
+		activeCameraTween:Cancel()
+		activeCameraTween = nil
+	end
+
+	cameraMotion.Value = Vector3.zero
+
+	local liftTween = TweenService:Create(
+		cameraMotion,
+		TweenInfo.new(0.20, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Value = Vector3.new(0, 0.18, 0.02) }
+	)
+
+	activeCameraTween = liftTween
+	liftTween:Play()
+	liftTween.Completed:Wait()
+
+	local landTween = TweenService:Create(
+		cameraMotion,
+		TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Value = Vector3.new(0, -0.14, 0.07) }
+	)
+
+	activeCameraTween = landTween
+	landTween:Play()
+	landTween.Completed:Wait()
+
+	local settleTween = TweenService:Create(
+		cameraMotion,
+		TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Value = Vector3.zero }
+	)
+
+	activeCameraTween = settleTween
+	settleTween:Play()
+	settleTween.Completed:Wait()
+
+	if activeCameraTween == settleTween then
+		activeCameraTween = nil
+	end
+end
+
+cameraEvent.OnClientEvent:Connect(function(action)
+	if action == "SitDown" then
+		task.spawn(playSitCameraEffect)
+	end
+end)
+
+-- << Camera variables >> --
+
+local CamPos = Camera.CFrame.Position
+local TargetCamPos = Camera.CFrame.Position
+
+local AngleX = 0
+local TargetAngleX = 0
+
+local AngleY = 0
+local TargetAngleY = 0
+
+local Running = true
+local FreeMouse = false
+
+-- << Character visibility >> --
+
+local function UpdateCharacter()
+	for _, v in pairs(Character:GetDescendants()) do
+		if v:IsA("BasePart") then
+			if CanViewBody and v.Name ~= "Head" then
+				v.LocalTransparencyModifier = 0
+			else
+				v.LocalTransparencyModifier = 1
+			end
+
+			if v.Name == "Head" then
+				v.CanCollide = false
+			end
+		end
+	end
+end
+
+-- << Mouse movement >> --
+
+UserInputService.InputChanged:Connect(function(InputObject)
+	if InputObject.UserInputType == Enum.UserInputType.MouseMovement then
+		local Delta = Vector2.new(
+			InputObject.Delta.X / Sensitivity,
+			InputObject.Delta.Y / Sensitivity
+		) * Smoothness
+
+		TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
+		TargetAngleY = (TargetAngleY - Delta.X) % 360
+	end
+end)
+
+-- << Free mouse toggle >> --
+
+UserInputService.InputBegan:Connect(function(InputObject)
+	if InputObject.UserInputType == Enum.UserInputType.Keyboard
+		and InputObject.KeyCode == CanToggleMouse.activationkey
+		and CanToggleMouse.allowed then
+
+		FreeMouse = not FreeMouse
+	end
+end)
+
+-- << First-person camera >> --
+
+RunService.RenderStepped:Connect(function()
+	if Running then
+		UpdateCharacter()
+
+		CamPos = CamPos + (TargetCamPos - CamPos) * 0.28
+		AngleX = AngleX + (TargetAngleX - AngleX) * 0.35
+
+		local Distance = TargetAngleY - AngleY
+		Distance = math.abs(Distance) > 180
+			and Distance - (Distance / math.abs(Distance)) * 360
+			or Distance
+
+		AngleY = (AngleY + Distance * 0.35) % 360
+
+		Camera.CameraType = Enum.CameraType.Scriptable
+
+		local baseCameraCFrame =
+			CFrame.new(Head.Position)
+			* CFrame.Angles(0, math.rad(AngleY), 0)
+			* CFrame.Angles(math.rad(AngleX), 0, 0)
+			* CFrame.new(0, 0.8, 0)
+
+		-- Apply the chair lift/dip AFTER building the normal first-person view.
+		Camera.CFrame = baseCameraCFrame * CFrame.new(cameraMotion.Value)
+		Camera.Focus = CFrame.new(Camera.CFrame.Position + Camera.CFrame.LookVector * 12)
+
+		-- Do not fight Roblox's seat weld by rotating the character root
+		-- while the player is actually seated.
+		if not Humanoid.SeatPart then
+			HumanoidRootPart.CFrame =
+				CFrame.new(HumanoidRootPart.Position)
+				* CFrame.Angles(0, math.rad(AngleY), 0)
+		end
+
+		Humanoid.AutoRotate = false
+	else
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+		Humanoid.AutoRotate = true
+	end
+
+	if FreeMouse or not CanToggleMouse.allowed then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	else
+		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+	end
+
+	Camera.FieldOfView = FieldOfView
+end)
