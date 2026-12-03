@@ -33,7 +33,7 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 assert(chairPart:IsA("BasePart"), '"Chair.Part" must be a BasePart.')
 
 local SLIDE_DISTANCE = 2.5
-local SLIDE_AND_TURN_TIME = 0.9
+local SLIDE_TIME = 0.9
 local RETURN_TIME = 1.0
 local HAND_REACH_PAUSE = 0.22
 local WALK_IN_TIMEOUT = 2.5
