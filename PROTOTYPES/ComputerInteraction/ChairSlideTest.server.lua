@@ -33,7 +33,7 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 assert(chairPart:IsA("BasePart"), '"Chair.Part" must be a BasePart.')
 
 local SLIDE_DISTANCE = 2.5
-local SLIDE_TIME = 0.9
+local SLIDE_AND_TURN_TIME = 0.9
 local RETURN_TIME = 1.0
 local HAND_REACH_PAUSE = 0.22
 local WALK_IN_TIMEOUT = 2.5
@@ -181,9 +181,9 @@ local function releaseGrab(instances)
 end
 
 local function walkIntoSeat(humanoid, rootPart, awayDirection)
-    -- Move close to the seat from behind the chair, then face the desk.
-    -- The final Seat:Sit call is only made after this short walk.
-    local targetPosition = seat.Position + awayDirection * 0.12
+    -- Walk forward from behind the chair toward the seat.
+    -- awayDirection points backward, so its negative is forward into the chair.
+    local targetPosition = seat.Position - awayDirection * 0.35
     targetPosition = Vector3.new(targetPosition.X, rootPart.Position.Y, targetPosition.Z)
 
     humanoid:MoveTo(targetPosition)
