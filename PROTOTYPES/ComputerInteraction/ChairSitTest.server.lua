@@ -1,16 +1,15 @@
 -- FISHKEEPING SIMULATOR
--- COMPUTER INTERACTION PROTOTYPE: CHAIR SIT TEST
+-- COMPUTER INTERACTION PROTOTYPE: CHAIR SIT + CAMERA ANGLE TEST
 -- Place this Script in ServerScriptService in Roblox Studio.
 --
 -- IMPORTANT:
--- Disable the older ChairSlideTest script before enabling this one,
--- because both scripts use the same ProximityPrompt.
+-- Disable the older ChairSlideTest script before enabling this one.
 --
 -- Test sequence:
 -- 1. Press E.
 -- 2. Chair slides backward.
 -- 3. Player is seated on the chair's Seat.
--- 4. Chair slides forward toward the desk with the player seated.
+-- 4. Chair slides forward while turning slightly toward the camera.
 --
 -- This is a first seating test. It does not yet add custom animations,
 -- a seated camera, hand placement, or computer interaction.
@@ -31,6 +30,10 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 local PULL_BACK_DISTANCE = 2.5
 local PULL_BACK_TIME = 0.8
 local SCOOT_FORWARD_TIME = 1.0
+
+-- Small final turn to improve the seated view.
+-- If the chair turns away from the camera, change 12 to -12.
+local CAMERA_TURN_DEGREES = 12
 
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
 if not prompt then
@@ -132,21 +135,23 @@ prompt.Triggered:Connect(function(player)
 
     local pulledBackPivot = CFrame.new(awayDirection * PULL_BACK_DISTANCE) * originalPivot
 
-    -- Make room, then seat the player.
     tweenModelPivot(chair, originalPivot, pulledBackPivot, PULL_BACK_TIME)
     task.wait(0.15)
 
     seat:Sit(humanoid)
 
-    -- Wait briefly for Roblox to register the seated occupant.
     local seatWaitStarted = os.clock()
     while seat.Occupant ~= humanoid and os.clock() - seatWaitStarted < 2 do
         task.wait(0.05)
     end
 
     if seat.Occupant == humanoid then
-        -- Move the chair and seated player back toward the desk.
-        tweenModelPivot(chair, pulledBackPivot, originalPivot, SCOOT_FORWARD_TIME)
+        -- Keep the chair at its original desk position, but rotate it a
+        -- little as it scoots forward. Rotation is around the model pivot.
+        local cameraAnglePivot =
+            originalPivot * CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
+
+        tweenModelPivot(chair, pulledBackPivot, cameraAnglePivot, SCOOT_FORWARD_TIME)
     else
         warn("ChairSitTest: Roblox did not register the player as seated. Chair remains pulled back for inspection.")
     end
