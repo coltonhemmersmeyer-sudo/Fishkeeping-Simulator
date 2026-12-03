@@ -9,10 +9,11 @@
 -- 1. Press E.
 -- 2. Chair slides backward.
 -- 3. Player is seated on the chair's Seat.
--- 4. Chair slides forward while turning slightly toward the camera.
+-- 4. Chair slides forward while turning slightly RIGHT.
+-- 5. Once in position, chair turns back to its normal straight orientation.
 --
--- This is a first seating test. It does not yet add custom animations,
--- a seated camera, hand placement, or computer interaction.
+-- This does not yet add custom animations, a seated camera,
+-- hand placement, or computer interaction.
 
 local TweenService = game:GetService("TweenService")
 
@@ -30,10 +31,11 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 local PULL_BACK_DISTANCE = 2.5
 local PULL_BACK_TIME = 0.8
 local SCOOT_FORWARD_TIME = 1.0
+local TURN_BACK_TIME = 0.35
 
--- Small final turn to improve the seated view.
--- If the chair turns away from the camera, change 12 to -12.
-local CAMERA_TURN_DEGREES = 12
+-- Negative yaw is the opposite turn from the previous version.
+-- If this still turns left in your view, change -12 to 12.
+local CAMERA_TURN_DEGREES = -12
 
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
 if not prompt then
@@ -146,12 +148,14 @@ prompt.Triggered:Connect(function(player)
     end
 
     if seat.Occupant == humanoid then
-        -- Keep the chair at its original desk position, but rotate it a
-        -- little as it scoots forward. Rotation is around the model pivot.
-        local cameraAnglePivot =
+        -- Scoot forward with a small temporary rightward turn.
+        local turnedAtDeskPivot =
             originalPivot * CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
 
-        tweenModelPivot(chair, pulledBackPivot, cameraAnglePivot, SCOOT_FORWARD_TIME)
+        tweenModelPivot(chair, pulledBackPivot, turnedAtDeskPivot, SCOOT_FORWARD_TIME)
+
+        -- Straighten the chair again without changing its final position.
+        tweenModelPivot(chair, turnedAtDeskPivot, originalPivot, TURN_BACK_TIME)
     else
         warn("ChairSitTest: Roblox did not register the player as seated. Chair remains pulled back for inspection.")
     end
