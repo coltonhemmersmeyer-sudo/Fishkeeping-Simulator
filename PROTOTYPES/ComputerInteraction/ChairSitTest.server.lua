@@ -1,19 +1,14 @@
 -- FISHKEEPING SIMULATOR
--- COMPUTER INTERACTION PROTOTYPE: CHAIR SIT + CAMERA ANGLE TEST
+-- COMPUTER INTERACTION PROTOTYPE: CHAIR SIT + COMBINED TURN
 -- Place this Script in ServerScriptService in Roblox Studio.
 --
--- IMPORTANT:
--- Disable the older ChairSlideTest script before enabling this one.
+-- IMPORTANT: Disable the older ChairSlideTest script.
 --
--- Test sequence:
--- 1. Press E.
--- 2. Chair slides backward.
--- 3. Player is seated on the chair's Seat.
--- 4. Chair slides forward while turning slightly RIGHT.
--- 5. Once in position, chair turns back to its normal straight orientation.
---
--- This does not yet add custom animations, a seated camera,
--- hand placement, or computer interaction.
+-- Sequence:
+-- 1. Press E; chair slides backward.
+-- 2. Player sits.
+-- 3. Chair slides toward the desk AND turns right at the same time.
+-- 4. Chair smoothly straightens after reaching the desk.
 
 local TweenService = game:GetService("TweenService")
 
@@ -30,11 +25,8 @@ assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 
 local PULL_BACK_DISTANCE = 2.5
 local PULL_BACK_TIME = 0.8
-local SCOOT_FORWARD_TIME = 1.0
-local TURN_BACK_TIME = 0.35
-
--- Negative yaw is the opposite turn from the previous version.
--- If this still turns left in your view, change -12 to 12.
+local SCOOT_AND_TURN_TIME = 1.0
+local STRAIGHTEN_TIME = 0.35
 local CAMERA_TURN_DEGREES = -12
 
 local prompt = interactionPoint:FindFirstChildOfClass("ProximityPrompt")
@@ -53,20 +45,22 @@ prompt.RequiresLineOfSight = false
 
 local busy = false
 
+-- Tween a model's full pivot using one shared progress value.
+-- CFrame:Lerp blends translation and rotation together throughout the tween.
 local function tweenModelPivot(model, startPivot, goalPivot, duration)
-    local pivotValue = Instance.new("CFrameValue")
-    pivotValue.Value = startPivot
+    local alpha = Instance.new("NumberValue")
+    alpha.Value = 0
 
-    local changedConnection = pivotValue:GetPropertyChangedSignal("Value"):Connect(function()
+    local changedConnection = alpha:GetPropertyChangedSignal("Value"):Connect(function()
         if model.Parent then
-            model:PivotTo(pivotValue.Value)
+            model:PivotTo(startPivot:Lerp(goalPivot, alpha.Value))
         end
     end)
 
     local tween = TweenService:Create(
-        pivotValue,
+        alpha,
         TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
-        { Value = goalPivot }
+        { Value = 1 }
     )
 
     tween:Play()
@@ -77,7 +71,7 @@ local function tweenModelPivot(model, startPivot, goalPivot, duration)
     end
 
     changedConnection:Disconnect()
-    pivotValue:Destroy()
+    alpha:Destroy()
 end
 
 local function getAwayDirection(chairPivot, deskModel)
@@ -114,11 +108,7 @@ prompt.Triggered:Connect(function(player)
 
     local character = player.Character
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not humanoid or humanoid.Health <= 0 then
-        return
-    end
-
-    if seat.Occupant then
+    if not humanoid or humanoid.Health <= 0 or seat.Occupant then
         return
     end
 
@@ -148,14 +138,15 @@ prompt.Triggered:Connect(function(player)
     end
 
     if seat.Occupant == humanoid then
-        -- Scoot forward with a small temporary rightward turn.
+        -- Position returns to the desk while the chair rotates right
+        -- in the SAME tween, not in a separate movement afterward.
         local turnedAtDeskPivot =
             originalPivot * CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
 
-        tweenModelPivot(chair, pulledBackPivot, turnedAtDeskPivot, SCOOT_FORWARD_TIME)
+        tweenModelPivot(chair, pulledBackPivot, turnedAtDeskPivot, SCOOT_AND_TURN_TIME)
 
-        -- Straighten the chair again without changing its final position.
-        tweenModelPivot(chair, turnedAtDeskPivot, originalPivot, TURN_BACK_TIME)
+        -- Once the chair reaches the desk, smoothly turn it straight again.
+        tweenModelPivot(chair, turnedAtDeskPivot, originalPivot, STRAIGHTEN_TIME)
     else
         warn("ChairSitTest: Roblox did not register the player as seated. Chair remains pulled back for inspection.")
     end
