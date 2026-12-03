@@ -114,16 +114,24 @@ local FreeMouse = false
 -- << Character visibility >> --
 
 local function UpdateCharacter()
-	for _, v in pairs(Character:GetDescendants()) do
+	for _, v in pairs(Character:GetChildren()) do
 		if v:IsA("BasePart") then
-			if CanViewBody and v.Name ~= "Head" then
-				v.LocalTransparencyModifier = 0
+			if CanViewBody then
+				if v.Name == "Head" then
+					v.LocalTransparencyModifier = 1
+					v.CanCollide = false
+				end
 			else
 				v.LocalTransparencyModifier = 1
-			end
-
-			if v.Name == "Head" then
 				v.CanCollide = false
+			end
+		end
+
+		if v:IsA("Accessory") then
+			local handle = v:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then
+				handle.LocalTransparencyModifier = 1
+				handle.CanCollide = false
 			end
 		end
 	end
