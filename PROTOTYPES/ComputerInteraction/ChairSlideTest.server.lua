@@ -67,22 +67,13 @@ end
 
 local busy = false
 
-local function tweenModelPivot(model, startPivot, goalPivot, duration)
-	-- Temporarily anchor the chair assembly while it is being moved.
-	-- This prevents seat/assembly physics from nudging the chair between
-	-- PivotTo updates, which can look like a small snap at the start/end.
-	local anchorStates = {}
-	for _, descendant in ipairs(model:GetDescendants()) do
-		if descendant:IsA("BasePart") then
-			anchorStates[descendant] = descendant.Anchored
-			descendant.Anchored = true
-		end
-	end
-
-	-- Use the live pivot at the instant the tween begins, rather than a
-	-- position saved before the seated character and seat weld settle.
+local function tweenModelPivot(model, _startPivot, goalPivot, duration)
+	-- Do not anchor the chair while it is moving. If a player is seated,
+	-- the Seat weld can connect the character to the chair assembly;
+	-- anchoring the chair can freeze or jerk the seated character.
+	-- Always begin from the chair's actual live pivot, then finish at the
+	-- exact requested goal pivot.
 	local actualStartPivot = model:GetPivot()
-	model:PivotTo(actualStartPivot)
 
 	local alpha = Instance.new("NumberValue")
 	alpha.Value = 0
@@ -103,20 +94,13 @@ local function tweenModelPivot(model, startPivot, goalPivot, duration)
 	tween.Completed:Wait()
 
 	if model.Parent then
+		-- Apply the exact endpoint to prevent accumulated interpolation drift.
 		model:PivotTo(goalPivot)
 	end
 
 	changedConnection:Disconnect()
 	alpha:Destroy()
-
-	-- Restore each part's original anchored state after the movement.
-	for part, wasAnchored in pairs(anchorStates) do
-		if part.Parent then
-			part.Anchored = wasAnchored
-		end
-	end
 end
-
 local function getAwayDirection(chairPivot, deskModel)
 	local deskCFrame = deskModel:GetBoundingBox()
 	local towardDesk = deskCFrame.Position - chairPivot.Position
