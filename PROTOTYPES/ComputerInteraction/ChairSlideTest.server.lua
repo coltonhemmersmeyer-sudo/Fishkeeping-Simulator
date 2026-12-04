@@ -252,7 +252,10 @@ prompt.Triggered:Connect(function(player)
 		cameraEvent:FireClient(player, "SitDown")
 		task.wait(SEATED_PAUSE)
 
-		tweenModelPivot(chair, pulledBackTurnedPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
+		-- Start from the chair's real current position. Sitting can slightly
+		-- change the assembly pivot, so using the earlier target can cause a snap.
+		local currentChairPivot = chair:GetPivot()
+		tweenModelPivot(chair, currentChairPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
 	else
 		warn("ChairSitTest: Roblox did not register the player as seated. Check the Seat position and approach path.")
 	end
