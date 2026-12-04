@@ -178,8 +178,10 @@ RunService.RenderStepped:Connect(function()
 
 		local isSeated = Humanoid.SeatPart ~= nil
 		if isSeated and not wasSeated then
-			-- Lock the camera's center direction to the character's seated facing.
-			seatedBaseYaw = AngleY
+			-- Use the character's actual seated facing as a fixed camera base.
+			-- Mouse movement will rotate only the camera relative to this direction.
+			local _, actualSeatedYaw, _ = HumanoidRootPart.CFrame:ToOrientation()
+			seatedBaseYaw = actualSeatedYaw
 			AngleY = 0
 			TargetAngleY = 0
 		elseif not isSeated and wasSeated then
