@@ -280,10 +280,17 @@ prompt.Triggered:Connect(function(player)
 		cameraEvent:FireClient(player, "SitDown")
 		task.wait(SEATED_PAUSE)
 
-		-- Turn the chair back to its straight, pulled-out orientation first.
-		-- Only after the turn is complete, slide it forward under the desk.
-		tweenModelPivot(chair, pulledBackTurnedPivot, pulledBackStraightPivot, CHAIR_TURN_TIME)
-		tweenModelPivot(chair, pulledBackStraightPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
+		-- Turn the chair back in place, using its live position so the
+		-- rotation cannot pull it forward before the slide begins.
+		local currentChairPivot = chair:GetPivot()
+		local straightenedAtCurrentPosition =
+			CFrame.new(currentChairPivot.Position) * pulledBackStraightPivot.Rotation
+		tweenModelPivot(chair, currentChairPivot, straightenedAtCurrentPosition, CHAIR_TURN_TIME)
+
+		-- Once the chair is straight again, slide it forward to its exact
+		-- original position and orientation.
+		local straightenedCurrentPivot = chair:GetPivot()
+		tweenModelPivot(chair, straightenedCurrentPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
 	else
 		warn("ChairSitTest: Roblox did not register the player as seated. Check the Seat position and approach path.")
 	end
