@@ -107,6 +107,8 @@ local TargetAngleX = 0
 
 local AngleY = 0
 local TargetAngleY = 0
+local seatedBaseYaw = nil
+local wasSeated = false
 
 local Running = true
 local FreeMouse = false
@@ -147,7 +149,13 @@ UserInputService.InputChanged:Connect(function(InputObject)
 		) * Smoothness
 
 		TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
-		TargetAngleY = (TargetAngleY - Delta.X) % 360
+
+		if Humanoid.SeatPart then
+			-- While seated, allow only a small left/right camera turn.
+			TargetAngleY = math.clamp(TargetAngleY - Delta.X, -30, 30)
+		else
+			TargetAngleY = (TargetAngleY - Delta.X) % 360
+		end
 	end
 end)
 
@@ -168,6 +176,21 @@ RunService.RenderStepped:Connect(function()
 	if Running then
 		UpdateCharacter()
 
+		local isSeated = Humanoid.SeatPart ~= nil
+		if isSeated and not wasSeated then
+			-- Lock the camera's center direction to the character's seated facing.
+			seatedBaseYaw = AngleY
+			AngleY = 0
+			TargetAngleY = 0
+		elseif not isSeated and wasSeated then
+			-- Preserve the final view direction when standing up.
+			local finalYaw = ((seatedBaseYaw or 0) + AngleY) % 360
+			AngleY = finalYaw
+			TargetAngleY = finalYaw
+			seatedBaseYaw = nil
+		end
+		wasSeated = isSeated
+
 		CamPos = CamPos + (TargetCamPos - CamPos) * 0.28
 		AngleX = AngleX + (TargetAngleX - AngleX) * 0.35
 
@@ -182,7 +205,7 @@ RunService.RenderStepped:Connect(function()
 
 		local baseCameraCFrame =
 			CFrame.new(Head.Position)
-			* CFrame.Angles(0, math.rad(AngleY), 0)
+			* CFrame.Angles(0, math.rad((seatedBaseYaw or 0) + AngleY), 0)
 			* CFrame.Angles(math.rad(AngleX), 0, 0)
 			* CFrame.new(0, 0.8, 0)
 
