@@ -282,8 +282,8 @@ prompt.Triggered:Connect(function(player)
 
 		-- Turn the chair back to its straight, pulled-out orientation first.
 		-- Only after the turn is complete, slide it forward under the desk.
-		tweenModelPivot(chair, pulledBackStraightPivot, CHAIR_TURN_TIME)
-		tweenModelPivot(chair, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
+		tweenModelPivot(chair, pulledBackTurnedPivot, pulledBackStraightPivot, CHAIR_TURN_TIME)
+		tweenModelPivot(chair, pulledBackStraightPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
 	else
 		warn("ChairSitTest: Roblox did not register the player as seated. Check the Seat position and approach path.")
 	end
