@@ -30,7 +30,8 @@ assert(interactionPoint:IsA("BasePart"), '"Interaction point" must be a Part.')
 assert(seat:IsA("Seat"), '"Chair.Seat" must be a Roblox Seat.')
 
 local PULL_BACK_DISTANCE = 2.5
-local PULL_BACK_AND_TURN_TIME = 0.9
+local PULL_BACK_TIME = 0.9
+local CHAIR_TURN_TIME = 0.35
 local RETURN_AND_STRAIGHTEN_TIME = 1.0
 local APPROACH_TIMEOUT = 2.0
 local APPROACH_STOP_DISTANCE = 1.0
@@ -231,15 +232,18 @@ prompt.Triggered:Connect(function(player)
 		return
 	end
 
-	-- Apply yaw around WORLD Y so the chair turns horizontally instead
-	-- of rotating around a potentially tilted model-pivot axis.
+	-- Split the chair movement into separate stages:
+	-- 1. Slide straight backward.
+	-- 2. Turn in place.
+	-- 3. After the player sits, turn back in place.
+	-- 4. Slide straight forward to the original position.
 	local targetPosition = originalPivot.Position + awayDirection * PULL_BACK_DISTANCE
+	local pulledBackStraightPivot = CFrame.new(targetPosition) * originalPivot.Rotation
 	local worldYaw = CFrame.Angles(0, math.rad(CAMERA_TURN_DEGREES), 0)
 	local pulledBackTurnedPivot =
 		CFrame.new(targetPosition)
 		* worldYaw
-		* CFrame.new(-originalPivot.Position)
-		* originalPivot
+		* originalPivot.Rotation
 
 	-- Reach back and place the R15 right hand on the chair backrest.
 	local grabIK, grabTarget = createRightHandGrab(character, humanoid, awayDirection)
@@ -247,9 +251,10 @@ prompt.Triggered:Connect(function(player)
 		task.wait(HAND_REACH_PAUSE)
 	end
 
-	-- The hand target is attached to Chair.Part, so IK keeps the hand
-	-- following the backrest while the chair slides and turns.
-	tweenModelPivot(chair, originalPivot, pulledBackTurnedPivot, PULL_BACK_AND_TURN_TIME)
+	-- The hand target is attached to Chair.Part, so IK follows the
+	-- backrest during the straight backward slide and the separate turn.
+	tweenModelPivot(chair, originalPivot, pulledBackStraightPivot, PULL_BACK_TIME)
+	tweenModelPivot(chair, pulledBackStraightPivot, pulledBackTurnedPivot, CHAIR_TURN_TIME)
 
 	-- Release the chair before walking around to sit.
 	if grabIK then
@@ -275,10 +280,10 @@ prompt.Triggered:Connect(function(player)
 		cameraEvent:FireClient(player, "SitDown")
 		task.wait(SEATED_PAUSE)
 
-		-- Start from the chair's real current position. Sitting can slightly
-		-- change the assembly pivot, so using the earlier target can cause a snap.
-		local currentChairPivot = chair:GetPivot()
-		tweenModelPivot(chair, currentChairPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
+		-- Turn the chair back to its straight, pulled-out orientation first.
+		-- Only after the turn is complete, slide it forward under the desk.
+		tweenModelPivot(chair, pulledBackStraightPivot, CHAIR_TURN_TIME)
+		tweenModelPivot(chair, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
 	else
 		warn("ChairSitTest: Roblox did not register the player as seated. Check the Seat position and approach path.")
 	end
