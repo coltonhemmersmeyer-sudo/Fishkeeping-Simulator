@@ -80,12 +80,16 @@ end
 
 local function walletSnapshot(player, success, message)
 	local wallet = getWallet(player)
+	local delivery = activeDelivery[player]
+	local packageAtDoor = delivery ~= nil and
+		(delivery.state == "WaitingForPickup" or delivery.state == "PickingUp")
 	return {
 		success = success,
 		message = message,
 		moneyCents = wallet.moneyCents,
 		purchased = copyOwnership(wallet.purchased),
 		lastActivity = wallet.lastActivity,
+		packageAtDoor = packageAtDoor,
 	}
 end
 
@@ -235,11 +239,12 @@ economyRemote.OnServerInvoke = function(player, action, productKey)
 			return walletSnapshot(player, false, "That product cannot be purchased.")
 		end
 
-		-- Only allow one active or queued package per player at a time.
-		-- Reject the purchase before charging if another delivery is unfinished.
-		local queuedDeliveries = deliveryQueues[player]
-		if activeDelivery[player] or busyByPlayer[player] or (queuedDeliveries and #queuedDeliveries > 0) then
-			return walletSnapshot(player, false, "Finish your current package delivery before ordering another item.")
+		-- Lock purchases only while a package is waiting at the front door.
+		-- Once it is picked up, the player may order another item; it will queue
+		-- until the current package has been unboxed.
+		local delivery = activeDelivery[player]
+		if delivery and (delivery.state == "WaitingForPickup" or delivery.state == "PickingUp") then
+			return walletSnapshot(player, false, "Pick up the package at your front door before ordering anything else.")
 		end
 
 		local wallet = getWallet(player)
