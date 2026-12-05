@@ -23,7 +23,7 @@ local screenPart = computer:WaitForChild("MonitorScreenSurface")
 local chair = setup:WaitForChild("Chair")
 local seat = chair:WaitForChild("Seat")
 local humanoid = (player.Character or player.CharacterAdded:Wait()):WaitForChild("Humanoid")
-local economyRemote = ReplicatedStorage:WaitForChild("EconomyRemote")
+local economyRemote = ReplicatedStorage:FindFirstChild("EconomyRemote")
 
 assert(screenPart:IsA("BasePart"), "MonitorScreenSurface must be a BasePart.")
 
@@ -213,6 +213,13 @@ local function applyEconomyState(state)
 end
 
 local function requestEconomyState()
+	-- The display must still start if the optional shop server script is absent
+	-- or has not created its RemoteFunction yet.
+	economyRemote = economyRemote or ReplicatedStorage:FindFirstChild("EconomyRemote")
+	if not economyRemote or not economyRemote:IsA("RemoteFunction") then
+		return
+	end
+
 	local ok, state = pcall(function()
 		return economyRemote:InvokeServer("GetState")
 	end)
@@ -663,6 +670,15 @@ local function attemptPurchase()
 	purchaseBusy = true
 	purchaseButton.Active = false
 	purchaseButton.Text = "Processing..."
+
+	economyRemote = economyRemote or ReplicatedStorage:FindFirstChild("EconomyRemote")
+	if not economyRemote or not economyRemote:IsA("RemoteFunction") then
+		purchaseBusy = false
+		purchaseButton.Active = true
+		purchaseButton.Text = "Shop unavailable"
+		purchaseMessage.Text = "The shop server is not running."
+		return
+	end
 
 	local ok, result = pcall(function()
 		return economyRemote:InvokeServer("Purchase", currentProductKey)
