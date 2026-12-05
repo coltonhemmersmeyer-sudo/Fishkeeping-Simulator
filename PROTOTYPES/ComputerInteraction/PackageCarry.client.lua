@@ -55,6 +55,20 @@ local function getCharacter()
 	return character, humanoid
 end
 
+local function getGripPositions(box, primary)
+	-- Use the full model bounds so the hands land on the visible package,
+	-- even when its PrimaryPart is smaller than the overall box.
+	local boundsCFrame, boundsSize = box:GetBoundingBox()
+	local leftWorld = boundsCFrame:PointToWorldSpace(Vector3.new(
+		-boundsSize.X * 0.32, 0, -boundsSize.Z * 0.52
+	))
+	local rightWorld = boundsCFrame:PointToWorldSpace(Vector3.new(
+		boundsSize.X * 0.32, 0, -boundsSize.Z * 0.52
+	))
+	return primary.CFrame:PointToObjectSpace(leftWorld),
+		primary.CFrame:PointToObjectSpace(rightWorld)
+end
+
 carryRemote.OnClientEvent:Connect(function(action, box)
 	if action == "PickupBegin" then
 		clearIK()
@@ -71,8 +85,10 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 		local primary = box.PrimaryPart or box:FindFirstChildWhichIsA("BasePart", true)
 		if not primary then return end
 		local character, humanoid = getCharacter()
-		-- Right hand physically grips the package; left hand supports the opposite side.
-		addHandIK(character, humanoid, "Left", primary, Vector3.new(-0.35, 0, 0), "PackageCarryLeftIK")
+		-- Both hands grip the front of the package while it is held against the torso.
+		local leftGrip, rightGrip = getGripPositions(box, primary)
+		addHandIK(character, humanoid, "Left", primary, leftGrip, "PackageCarryLeftIK")
+		addHandIK(character, humanoid, "Right", primary, rightGrip, "PackageCarryRightIK")
 
 	elseif action == "PlaceBegin" then
 		clearIK()
@@ -80,8 +96,9 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 		local primary = box.PrimaryPart or box:FindFirstChildWhichIsA("BasePart", true)
 		if not primary then return end
 		local character, humanoid = getCharacter()
-		addHandIK(character, humanoid, "Right", primary, Vector3.new(0, 0.25, 0), "PackagePlaceRightIK")
-		addHandIK(character, humanoid, "Left", primary, Vector3.new(-0.25, 0.2, 0), "PackagePlaceLeftIK")
+		local leftGrip, rightGrip = getGripPositions(box, primary)
+		addHandIK(character, humanoid, "Right", primary, rightGrip, "PackagePlaceRightIK")
+		addHandIK(character, humanoid, "Left", primary, leftGrip, "PackagePlaceLeftIK")
 
 	elseif action == "Placed" then
 		clearIK()
