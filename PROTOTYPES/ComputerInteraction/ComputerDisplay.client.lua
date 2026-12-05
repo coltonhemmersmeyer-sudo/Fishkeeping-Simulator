@@ -447,7 +447,7 @@ local reviewsTitle = make("TextLabel", {
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.fromScale(0.04,0.73), Size = UDim2.fromScale(0.90,0.24),
+	Position = UDim2.fromScale(0.04,0.73), Size = UDim2.fromScale(0.90,0.18),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
@@ -479,6 +479,8 @@ local fakeVirusClose = make("TextButton", {
 }, fakeVirusPopup)
 corner(fakeVirusClose, 5)
 
+local botScamLink
+
 local function showProduct(isBowl)
 	productDetail.Visible = true
 	shopWebsite.Visible = false
@@ -507,7 +509,7 @@ local function showProduct(isBowl)
 	end
 end
 
-local botScamLink = make("TextButton", {
+botScamLink = make("TextButton", {
 	Position = UDim2.fromScale(0.04,0.92), Size = UDim2.fromScale(0.90,0.055),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "WANT 999,999,999 ROBUX???  CLICK HERE!!!",
@@ -540,7 +542,7 @@ end
 local productGrid = make("ScrollingFrame", {
 	Name = "ProductGrid", Position = UDim2.fromScale(0.035,0.56),
 	Size = UDim2.fromScale(0.93,0.40), BackgroundTransparency = 1,
-	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,1050),
+	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,126),
 	ScrollBarThickness = 12, ScrollBarImageColor3 = Color3.fromRGB(90,110,145),
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, shopWebsite)
