@@ -1,18 +1,14 @@
 -- FISHKEEPING SIMULATOR
--- PHYSICAL MONITOR DISPLAY + BOOT SEQUENCE + ON-SCREEN MOUSE CURSOR
+-- GENERIC PC DESKTOP + BROWSER APP + PHYSICAL MONITOR CURSOR
 -- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
 --
--- Required objects:
---   Workspace > Computer Model Prototype > Computer > MonitorScreenSurface
---   Workspace > Computer Model Prototype > Chair > Seat
+-- Required:
+-- Workspace > Computer Model Prototype > Computer > MonitorScreenSurface
+-- Workspace > Computer Model Prototype > Chair > Seat
 --
--- MonitorScreenSurface is a transparent Part fitted over the monitor's
--- visible screen. Its Orientation is 0,0,0 in the current prototype, so
--- the visible side faces +Z (SurfaceGui Face = Back).
---
--- This is a SurfaceGui attached to the 3D monitor, NOT a fullscreen GUI.
--- Physical mouse movement moves the cursor; physical left-click activates
--- desktop buttons beneath that cursor.
+-- SurfaceGui is attached to the physical monitor surface, not the player's screen.
+-- The first desktop app is BROWSER. Search text entry works locally; live internet
+-- results are not connected in this prototype.
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
@@ -20,7 +16,6 @@ local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-
 local setup = workspace:WaitForChild("Computer Model Prototype")
 local computer = setup:WaitForChild("Computer")
 local screenPart = computer:WaitForChild("MonitorScreenSurface")
@@ -30,29 +25,21 @@ local humanoid = (player.Character or player.CharacterAdded:Wait()):WaitForChild
 
 assert(screenPart:IsA("BasePart"), "MonitorScreenSurface must be a BasePart.")
 
-local CANVAS_WIDTH = 1000
-local CANVAS_HEIGHT = 600
-local CURSOR_SPEED_X = 0.0043
-local CURSOR_SPEED_Y = 0.0045
-
-local cursorX = CANVAS_WIDTH * 0.5
-local cursorY = CANVAS_HEIGHT * 0.5
+local WIDTH, HEIGHT = 1000, 600
+local cursorX, cursorY = WIDTH * 0.5, HEIGHT * 0.5
 local powered = setup:GetAttribute("ComputerPowered") == true
-local booting = false
-local desktopReady = false
-local appOpen = false
+local booting, desktopReady = false, false
+local browserOpen = false
 
-local oldDisplay = playerGui:FindFirstChild("ComputerMonitorDisplay")
-if oldDisplay then
-	oldDisplay:Destroy()
-end
+local old = playerGui:FindFirstChild("ComputerMonitorDisplay")
+if old then old:Destroy() end
 
 local display = Instance.new("SurfaceGui")
 display.Name = "ComputerMonitorDisplay"
 display.Adornee = screenPart
 display.Face = Enum.NormalId.Back
 display.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
-display.CanvasSize = Vector2.new(CANVAS_WIDTH, CANVAS_HEIGHT)
+display.CanvasSize = Vector2.new(WIDTH, HEIGHT)
 display.LightInfluence = 0
 display.Brightness = 2
 display.AlwaysOnTop = true
@@ -60,363 +47,352 @@ display.ZOffset = 1
 display.Enabled = powered
 display.Parent = playerGui
 
-local function make(className, properties, parent)
+local function make(className, props, parent)
 	local object = Instance.new(className)
-	for property, value in pairs(properties) do
-		object[property] = value
-	end
+	for key, value in pairs(props) do object[key] = value end
 	object.Parent = parent
 	return object
 end
 
-local black = Color3.fromRGB(9, 13, 19)
-local dark = Color3.fromRGB(18, 27, 38)
-local panel = Color3.fromRGB(29, 43, 57)
-local blue = Color3.fromRGB(52, 132, 190)
-local white = Color3.fromRGB(230, 239, 245)
-local muted = Color3.fromRGB(150, 171, 188)
+local function corner(parent, radius)
+	make("UICorner", {CornerRadius = UDim.new(0, radius)}, parent)
+end
 
-local offScreen = make("Frame", {
-	Name = "OffScreen",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(2, 3, 5),
-	BorderSizePixel = 0,
+local C = {
+	black = Color3.fromRGB(8, 10, 14),
+	navy = Color3.fromRGB(19, 27, 39),
+	navy2 = Color3.fromRGB(29, 40, 56),
+	blue = Color3.fromRGB(65, 139, 220),
+	white = Color3.fromRGB(239, 243, 248),
+	muted = Color3.fromRGB(159, 171, 187),
+}
+
+local off = make("Frame", {
+	Name = "OffScreen", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.new(0,0,0), BorderSizePixel = 0,
 }, display)
 
-local bootScreen = make("Frame", {
-	Name = "BootScreen",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = black,
-	BorderSizePixel = 0,
-	Visible = false,
+-- Neutral PC startup screen: no aquarium branding.
+local boot = make("Frame", {
+	Name = "BootScreen", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = C.black, BorderSizePixel = 0, Visible = false,
 }, display)
 
-make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.08, 0.34),
-	Size = UDim2.fromScale(0.84, 0.13),
-	Font = Enum.Font.GothamBold,
-	Text = "FISHKEEPING",
-	TextColor3 = white,
-	TextScaled = true,
-}, bootScreen)
+local logo = make("Frame", {
+	AnchorPoint = Vector2.new(0.5,0.5), Position = UDim2.fromScale(0.5,0.38),
+	Size = UDim2.fromOffset(42,42), BackgroundTransparency = 1,
+}, boot)
+for i = 1,4 do
+	local x = (i-1)%2
+	local y = math.floor((i-1)/2)
+	make("Frame", {
+		Position = UDim2.fromOffset(4+x*18,4+y*18),
+		Size = UDim2.fromOffset(15,15),
+		BackgroundColor3 = i%2==0 and Color3.fromRGB(105,174,235) or Color3.fromRGB(225,232,242),
+		BorderSizePixel = 0,
+	}, logo)
+end
 
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.08, 0.48),
-	Size = UDim2.fromScale(0.84, 0.06),
-	Font = Enum.Font.Gotham,
-	Text = "PERSONAL AQUARIUM SYSTEM",
-	TextColor3 = muted,
-	TextScaled = true,
-}, bootScreen)
+	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.48), Size = UDim2.fromScale(0.5,0.07),
+	Font = Enum.Font.Gotham, Text = "Starting up",
+	TextColor3 = C.white, TextScaled = true,
+}, boot)
 
 local bootTrack = make("Frame", {
-	Position = UDim2.fromScale(0.36, 0.62),
-	Size = UDim2.fromScale(0.28, 0.012),
-	BackgroundColor3 = panel,
+	AnchorPoint = Vector2.new(0.5,0), Position = UDim2.fromScale(0.5,0.60),
+	Size = UDim2.fromScale(0.22,0.009), BackgroundColor3 = C.navy2,
 	BorderSizePixel = 0,
-}, bootScreen)
-
+}, boot)
 local bootFill = make("Frame", {
-	Size = UDim2.fromScale(0, 1),
-	BackgroundColor3 = blue,
-	BorderSizePixel = 0,
+	Size = UDim2.fromScale(0,1), BackgroundColor3 = C.blue, BorderSizePixel = 0,
 }, bootTrack)
 
+-- Desktop
 local desktop = make("Frame", {
-	Name = "Desktop",
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = dark,
-	BorderSizePixel = 0,
-	Visible = false,
+	Name = "Desktop", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(22,39,62), BorderSizePixel = 0, Visible = false,
 }, display)
 
 local wallpaper = make("Frame", {
-	Size = UDim2.fromScale(1, 1),
-	BackgroundColor3 = Color3.fromRGB(22, 58, 77),
-	BorderSizePixel = 0,
+	Size = UDim2.fromScale(1,1), BorderSizePixel = 0,
+	BackgroundColor3 = Color3.fromRGB(25,57,91),
 }, desktop)
-
 make("UIGradient", {
 	Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(20, 76, 96)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 29, 48)),
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(42,91,139)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(13,25,43)),
 	}),
 	Rotation = 35,
 }, wallpaper)
 
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.045, 0.045),
-	Size = UDim2.fromScale(0.55, 0.09),
-	Font = Enum.Font.GothamBold,
-	Text = "Good afternoon.",
-	TextColor3 = white,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextScaled = true,
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.04),
+	Size = UDim2.fromScale(0.45,0.07), Font = Enum.Font.Gotham,
+	Text = " ", TextColor3 = C.white, TextScaled = true,
 }, desktop)
 
-make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.047, 0.125),
-	Size = UDim2.fromScale(0.55, 0.045),
-	Font = Enum.Font.Gotham,
-	Text = "Your aquarium workspace is ready.",
-	TextColor3 = Color3.fromRGB(190, 213, 224),
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextScaled = true,
-}, desktop)
-
-local appButton = make("TextButton", {
-	Name = "FishkeepingAppButton",
-	Position = UDim2.fromScale(0.075, 0.27),
-	Size = UDim2.fromScale(0.16, 0.23),
-	BackgroundColor3 = Color3.fromRGB(29, 79, 99),
-	BorderSizePixel = 0,
+-- First desktop shortcut: BROWSER.
+local browserShortcut = make("TextButton", {
+	Name = "BrowserShortcut", Position = UDim2.fromScale(0.045,0.12),
+	Size = UDim2.fromScale(0.105,0.19), BackgroundColor3 = Color3.fromRGB(34,57,82),
+	BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "",
 	AutoButtonColor = false,
-	Text = "",
 }, desktop)
-make("UICorner", { CornerRadius = UDim.new(0, 12) }, appButton)
-
+corner(browserShortcut, 10)
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.12, 0.10),
-	Size = UDim2.fromScale(0.76, 0.48),
-	Font = Enum.Font.GothamBold,
-	Text = "AQUA",
-	TextColor3 = Color3.fromRGB(133, 220, 222),
-	TextScaled = true,
-}, appButton)
-
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.12,0.07),
+	Size = UDim2.fromScale(0.76,0.56), Font = Enum.Font.GothamBold,
+	Text = "B", TextColor3 = Color3.fromRGB(130,190,245), TextScaled = true,
+}, browserShortcut)
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.05, 0.63),
-	Size = UDim2.fromScale(0.90, 0.23),
-	Font = Enum.Font.Gotham,
-	Text = "Fishkeeping",
-	TextColor3 = white,
-	TextScaled = true,
-}, appButton)
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.68),
+	Size = UDim2.fromScale(0.92,0.22), Font = Enum.Font.Gotham,
+	Text = "Browser", TextColor3 = C.white, TextScaled = true,
+}, browserShortcut)
 
 local taskbar = make("Frame", {
-	Position = UDim2.fromScale(0, 0.925),
-	Size = UDim2.fromScale(1, 0.075),
-	BackgroundColor3 = Color3.fromRGB(10, 18, 27),
-	BackgroundTransparency = 0.08,
-	BorderSizePixel = 0,
+	Name = "Taskbar", Position = UDim2.fromScale(0,0.925),
+	Size = UDim2.fromScale(1,0.075), BackgroundColor3 = Color3.fromRGB(12,18,28),
+	BackgroundTransparency = 0.08, BorderSizePixel = 0,
 }, desktop)
-
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.025, 0.12),
-	Size = UDim2.fromScale(0.35, 0.76),
-	Font = Enum.Font.GothamBold,
-	Text = "AQUA  |  DESKTOP",
-	TextColor3 = white,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextScaled = true,
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.12),
+	Size = UDim2.fromScale(0.25,0.76), Font = Enum.Font.GothamBold,
+	Text = "▦", TextColor3 = C.white, TextScaled = true,
 }, taskbar)
+local taskBrowser = make("TextButton", {
+	Position = UDim2.fromScale(0.085,0.12), Size = UDim2.fromScale(0.16,0.76),
+	BackgroundColor3 = Color3.fromRGB(38,53,72), BorderSizePixel = 0,
+	Text = "BROWSER", TextColor3 = C.white, Font = Enum.Font.Gotham,
+	TextScaled = true, AutoButtonColor = false,
+}, taskbar)
+corner(taskBrowser, 5)
 
-local appWindow = make("Frame", {
-	Name = "FishkeepingWindow",
-	Position = UDim2.fromScale(0.22, 0.16),
-	Size = UDim2.fromScale(0.58, 0.67),
-	BackgroundColor3 = Color3.fromRGB(236, 242, 244),
-	BorderSizePixel = 0,
-	Visible = false,
+-- Browser application window.
+local browser = make("Frame", {
+	Name = "BrowserWindow", Position = UDim2.fromScale(0.12,0.09),
+	Size = UDim2.fromScale(0.76,0.79), BackgroundColor3 = Color3.fromRGB(242,245,249),
+	BorderSizePixel = 0, Visible = false,
 }, desktop)
-make("UICorner", { CornerRadius = UDim.new(0, 10) }, appWindow)
+corner(browser, 9)
 
-local titleBar = make("Frame", {
-	Size = UDim2.fromScale(1, 0.15),
-	BackgroundColor3 = Color3.fromRGB(25, 66, 83),
+local browserTop = make("Frame", {
+	Size = UDim2.fromScale(1,0.13), BackgroundColor3 = Color3.fromRGB(225,231,239),
 	BorderSizePixel = 0,
-}, appWindow)
+}, browser)
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.04, 0.12),
-	Size = UDim2.fromScale(0.75, 0.72),
-	Font = Enum.Font.GothamBold,
-	Text = "Fishkeeping Simulator",
-	TextColor3 = white,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	TextScaled = true,
-}, titleBar)
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.13),
+	Size = UDim2.fromScale(0.65,0.72), Font = Enum.Font.GothamBold,
+	Text = "Browser", TextColor3 = Color3.fromRGB(42,52,66),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, browserTop)
 
-local closeButton = make("TextButton", {
-	Position = UDim2.fromScale(0.91, 0.12),
-	Size = UDim2.fromScale(0.06, 0.72),
-	BackgroundColor3 = Color3.fromRGB(170, 61, 61),
+local close = make("TextButton", {
+	Position = UDim2.fromScale(0.92,0.14), Size = UDim2.fromScale(0.055,0.70),
+	BackgroundColor3 = Color3.fromRGB(194,69,69), BorderSizePixel = 0,
+	Text = "×", TextColor3 = C.white, Font = Enum.Font.GothamBold,
+	TextScaled = true, AutoButtonColor = false,
+}, browserTop)
+corner(close, 5)
+
+local address = make("Frame", {
+	Position = UDim2.fromScale(0.025,0.16), Size = UDim2.fromScale(0.95,0.105),
+	BackgroundColor3 = Color3.fromRGB(229,234,241), BorderSizePixel = 0,
+}, browser)
+corner(address, 7)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.12),
+	Size = UDim2.fromScale(0.12,0.76), Font = Enum.Font.Gotham,
+	Text = "⌕", TextColor3 = Color3.fromRGB(100,112,128), TextScaled = true,
+}, address)
+local addressText = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.13,0.12),
+	Size = UDim2.fromScale(0.82,0.76), Font = Enum.Font.Gotham,
+	Text = "browser://home", TextColor3 = Color3.fromRGB(73,85,101),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, address)
+
+local browserHome = make("Frame", {
+	Name = "BrowserHome", Position = UDim2.fromScale(0,0.30),
+	Size = UDim2.fromScale(1,0.70), BackgroundColor3 = Color3.fromRGB(248,250,252),
 	BorderSizePixel = 0,
-	Font = Enum.Font.GothamBold,
-	Text = "X",
-	TextColor3 = white,
-	TextScaled = true,
-	AutoButtonColor = false,
-}, titleBar)
+}, browser)
 
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.07, 0.30),
-	Size = UDim2.fromScale(0.86, 0.22),
-	Font = Enum.Font.GothamBold,
-	Text = "Welcome to your aquarium computer.",
-	TextColor3 = Color3.fromRGB(28, 49, 59),
-	TextScaled = true,
-}, appWindow)
-
+	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.16), Size = UDim2.fromScale(0.8,0.17),
+	Font = Enum.Font.GothamBold, Text = "BROWSER",
+	TextColor3 = Color3.fromRGB(47,91,139), TextScaled = true,
+}, browserHome)
 make("TextLabel", {
-	BackgroundTransparency = 1,
-	Position = UDim2.fromScale(0.10, 0.55),
-	Size = UDim2.fromScale(0.80, 0.18),
-	Font = Enum.Font.Gotham,
-	Text = "The desktop is running. More applications will be added here.",
-	TextColor3 = Color3.fromRGB(69, 91, 101),
-	TextWrapped = true,
-	TextScaled = true,
-}, appWindow)
+	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.33), Size = UDim2.fromScale(0.8,0.07),
+	Font = Enum.Font.Gotham, Text = "A simpler place to start exploring.",
+	TextColor3 = Color3.fromRGB(100,112,128), TextScaled = true,
+}, browserHome)
 
+local searchBox = make("TextBox", {
+	Name = "SearchBox", AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.47), Size = UDim2.fromScale(0.62,0.12),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
+	Font = Enum.Font.Gotham, Text = "", PlaceholderText = "Search the web",
+	PlaceholderColor3 = Color3.fromRGB(135,146,160), TextColor3 = Color3.fromRGB(40,50,63),
+	TextSize = 20, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
+}, browserHome)
+corner(searchBox, 18)
+make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, searchBox)
+
+local searchButton = make("TextButton", {
+	AnchorPoint = Vector2.new(0.5,0), Position = UDim2.fromScale(0.5,0.65),
+	Size = UDim2.fromScale(0.19,0.11), BackgroundColor3 = Color3.fromRGB(55,112,174),
+	BorderSizePixel = 0, Text = "Search", TextColor3 = C.white,
+	Font = Enum.Font.Gotham, TextScaled = true, AutoButtonColor = false,
+}, browserHome)
+corner(searchButton, 7)
+
+local resultPanel = make("Frame", {
+	Name = "SearchResult", Position = UDim2.fromScale(0.07,0.80),
+	Size = UDim2.fromScale(0.86,0.15), BackgroundColor3 = Color3.fromRGB(235,240,246),
+	BorderSizePixel = 0, Visible = false,
+}, browserHome)
+corner(resultPanel, 6)
+local resultText = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
+	Size = UDim2.fromScale(0.95,0.84), Font = Enum.Font.Gotham,
+	Text = "", TextColor3 = Color3.fromRGB(70,82,98),
+	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+	TextScaled = true,
+}, resultPanel)
+
+local function showSearch()
+	local query = string.gsub(searchBox.Text, "^%s*(.-)%s*$", "%1")
+	if query == "" then return end
+	addressText.Text = "browser://search/" .. query
+	resultText.Text = "Search for:  " .. query .. "\nLive web results are not connected in this game prototype yet."
+	resultPanel.Visible = true
+end
+searchButton.Activated:Connect(showSearch)
+searchBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then showSearch() end
+end)
+
+-- Cursor is part of the monitor's SurfaceGui.
 local cursor = make("TextLabel", {
-	Name = "HardwareCursor",
-	BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(cursorX, cursorY),
-	Size = UDim2.fromOffset(34, 42),
-	AnchorPoint = Vector2.new(0.12, 0.08),
-	Font = Enum.Font.GothamBold,
-	Text = "➤",
-	TextColor3 = Color3.fromRGB(255, 255, 255),
-	TextStrokeColor3 = Color3.fromRGB(12, 22, 30),
-	TextStrokeTransparency = 0,
-	TextSize = 36,
-	Rotation = -25,
-	ZIndex = 100,
-	Visible = false,
+	Name = "HardwareCursor", Position = UDim2.fromOffset(cursorX,cursorY),
+	Size = UDim2.fromOffset(28,36), AnchorPoint = Vector2.new(0.12,0.08),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = "➤",
+	TextColor3 = Color3.new(1,1,1), TextStrokeColor3 = Color3.fromRGB(15,22,31),
+	TextStrokeTransparency = 0, TextSize = 32, Rotation = -25,
+	ZIndex = 100, Visible = false,
 }, desktop)
 
-local function setCursorPosition()
-	cursor.Position = UDim2.fromOffset(cursorX, cursorY)
+local function setCursor()
+	cursor.Position = UDim2.fromOffset(cursorX,cursorY)
 end
 
-local function isInside(guiObject)
-	local topLeft = guiObject.AbsolutePosition
-	local size = guiObject.AbsoluteSize
-	return cursorX >= topLeft.X
-		and cursorX <= topLeft.X + size.X
-		and cursorY >= topLeft.Y
-		and cursorY <= topLeft.Y + size.Y
+local function inside(gui)
+	local p, s = gui.AbsolutePosition, gui.AbsoluteSize
+	return cursorX >= p.X and cursorX <= p.X+s.X and cursorY >= p.Y and cursorY <= p.Y+s.Y
 end
 
-local function updateDesktopVisibility()
+local function setVisible()
 	display.Enabled = powered
-	offScreen.Visible = not powered
-	bootScreen.Visible = powered and booting
+	off.Visible = not powered
+	boot.Visible = powered and booting
 	desktop.Visible = powered and desktopReady
 end
 
-local function beginBoot()
-	if booting or desktopReady then
-		return
-	end
-
-	powered = true
-	booting = true
-	desktopReady = false
-	cursorX = CANVAS_WIDTH * 0.5
-	cursorY = CANVAS_HEIGHT * 0.5
-	setCursorPosition()
-	updateDesktopVisibility()
-
-	bootFill.Size = UDim2.fromScale(0, 1)
+local function bootPC()
+	if booting or desktopReady then return end
+	powered, booting, desktopReady = true, true, false
+	cursorX, cursorY = WIDTH*0.5, HEIGHT*0.5
+	setCursor()
+	setVisible()
+	bootFill.Size = UDim2.fromScale(0,1)
 	task.spawn(function()
-		local started = os.clock()
-		while booting and os.clock() - started < 2.4 do
-			local alpha = math.clamp((os.clock() - started) / 2.4, 0, 1)
-			bootFill.Size = UDim2.fromScale(alpha, 1)
+		local start = os.clock()
+		while booting and os.clock()-start < 2.8 do
+			bootFill.Size = UDim2.fromScale(math.clamp((os.clock()-start)/2.8,0,1),1)
 			task.wait(0.03)
 		end
 		if powered then
-			bootFill.Size = UDim2.fromScale(1, 1)
-			booting = false
-			desktopReady = true
-			cursor.Visible = true
-			updateDesktopVisibility()
+			bootFill.Size = UDim2.fromScale(1,1)
+			booting, desktopReady = false, true
+			setVisible()
+			cursor.Visible = humanoid.SeatPart == seat
 		end
 	end)
 end
 
-local function handleDesktopClick()
-	if not desktopReady or not cursor.Visible then
-		return
-	end
+local function openBrowser()
+	if not desktopReady then return end
+	browser.Visible = true
+	browserOpen = true
+end
 
-	if appWindow.Visible and isInside(closeButton) then
-		appWindow.Visible = false
-		appOpen = false
-		return
-	end
+local function clickAtCursor()
+	if not desktopReady or not cursor.Visible then return end
 
-	if not appWindow.Visible and isInside(appButton) then
-		appWindow.Visible = true
-		appOpen = true
+	if browser.Visible then
+		if inside(close) then
+			browser.Visible = false
+			browserOpen = false
+			searchBox:ReleaseFocus()
+		elseif inside(searchBox) then
+			searchBox:CaptureFocus()
+		elseif inside(searchButton) then
+			showSearch()
+			searchBox:ReleaseFocus()
+		end
+	else
+		if inside(browserShortcut) or inside(taskBrowser) then
+			openBrowser()
+		end
 	end
 end
 
-appButton.MouseEnter:Connect(function()
-	appButton.BackgroundColor3 = Color3.fromRGB(42, 105, 125)
+browserShortcut.MouseEnter:Connect(function()
+	browserShortcut.BackgroundColor3 = Color3.fromRGB(55,83,115)
 end)
-appButton.MouseLeave:Connect(function()
-	appButton.BackgroundColor3 = Color3.fromRGB(29, 79, 99)
+browserShortcut.MouseLeave:Connect(function()
+	browserShortcut.BackgroundColor3 = Color3.fromRGB(34,57,82)
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-	if input.UserInputType ~= Enum.UserInputType.MouseMovement then
-		return
-	end
-	if humanoid and humanoid.SeatPart == seat and powered and desktopReady then
-		cursorX = math.clamp(cursorX + input.Delta.X * 2.0, 8, CANVAS_WIDTH - 8)
-		cursorY = math.clamp(cursorY + input.Delta.Y * 2.0, 8, CANVAS_HEIGHT - 8)
-		setCursorPosition()
+	if input.UserInputType == Enum.UserInputType.MouseMovement
+		and humanoid.SeatPart == seat and powered and desktopReady then
+		cursorX = math.clamp(cursorX + input.Delta.X*2, 5, WIDTH-5)
+		cursorY = math.clamp(cursorY + input.Delta.Y*2, 5, HEIGHT-5)
+		setCursor()
 	end
 end)
 
 UserInputService.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1
-		and humanoid and humanoid.SeatPart == seat and powered and desktopReady then
-		handleDesktopClick()
+		and humanoid.SeatPart == seat and powered and desktopReady then
+		clickAtCursor()
 	end
 end)
 
-local function onPowerChanged()
-	local newPowered = setup:GetAttribute("ComputerPowered") == true
-	if newPowered and not powered then
-		beginBoot()
-	elseif not newPowered then
-		powered = false
-		booting = false
-		desktopReady = false
+setup:GetAttributeChangedSignal("ComputerPowered"):Connect(function()
+	local state = setup:GetAttribute("ComputerPowered") == true
+	if state and not powered then
+		bootPC()
+	elseif not state then
+		powered, booting, desktopReady = false, false, false
+		browser.Visible = false
+		browserOpen = false
 		cursor.Visible = false
-		appWindow.Visible = false
-		appOpen = false
-		updateDesktopVisibility()
+		searchBox:ReleaseFocus()
+		setVisible()
 	end
-end
+end)
 
-setup:GetAttributeChangedSignal("ComputerPowered"):Connect(onPowerChanged)
-
-if powered then
-	beginBoot()
-else
-	updateDesktopVisibility()
-end
+if powered then bootPC() else setVisible() end
 
 RunService.RenderStepped:Connect(function()
-	if not powered or not desktopReady then
-		return
-	end
-	if humanoid.SeatPart ~= seat then
-		cursor.Visible = false
-	else
-		cursor.Visible = true
-	end
+	if not powered or not desktopReady then return end
+	cursor.Visible = humanoid.SeatPart == seat
 end)
