@@ -118,7 +118,7 @@ local function setPrompt(prompt, actionText, holdDuration)
 	prompt.ObjectText = "Delivery Package"
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = holdDuration
-	prompt.MaxActivationDistance = 9
+	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
 	prompt.Enabled = true
 end
@@ -177,26 +177,21 @@ local function spawnNextDelivery(player)
 
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local rightHand = character and character:FindFirstChild("RightHand")
-		if not humanoid or humanoid.Health <= 0 or not rightHand then return end
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not humanoid or humanoid.Health <= 0 or not root then return end
 
 		busyByPlayer[player] = true
 		pickupPrompt.Enabled = false
 		delivery.state = "PickingUp"
-		carryRemote:FireClient(player, "PickupBegin", box)
-
-		task.wait(0.65)
-		if not box.Parent or not rightHand.Parent then
+		task.wait(0.35)
+		if not box.Parent or not root.Parent then
 			busyByPlayer[player] = nil
 			return
 		end
 
-		local oldPivot = box:GetPivot()
-		local primaryOffset = oldPivot:ToObjectSpace(primary.CFrame)
-		local desiredPrimary = rightHand.CFrame
-			* CFrame.new(0, -0.12, -0.62)
-			* CFrame.Angles(0, math.rad(90), 0)
-		box:PivotTo(desiredPrimary * primaryOffset:Inverse())
+		-- Keep the package centered in front of the torso instead of hanging from one hand.
+		local carryPivot = root.CFrame * CFrame.new(0, -0.12, -1.35)
+		box:PivotTo(carryPivot)
 
 		for _, descendant in ipairs(box:GetDescendants()) do
 			if descendant:IsA("BasePart") then
@@ -207,12 +202,12 @@ local function spawnNextDelivery(player)
 		end
 		weldModelInternals(box, primary)
 
-		local handWeld = Instance.new("WeldConstraint")
-		handWeld.Name = "PlayerPackageGrip"
-		handWeld.Part0 = rightHand
-		handWeld.Part1 = primary
-		handWeld.Parent = primary
-		delivery.weld = handWeld
+		local bodyWeld = Instance.new("WeldConstraint")
+		bodyWeld.Name = "PlayerPackageCarryWeld"
+		bodyWeld.Part0 = root
+		bodyWeld.Part1 = primary
+		bodyWeld.Parent = primary
+		delivery.weld = bodyWeld
 		delivery.state = "Carried"
 		busyByPlayer[player] = nil
 		carryRemote:FireClient(player, "CarryStart", box)
@@ -272,15 +267,20 @@ end)
 
 -- Set the shared stand prompt's default text and keep it disabled until a delivery arrives.
 standPrompt = standPart:FindFirstChild("PackageStandPrompt")
+if standPrompt and not standPrompt:IsA("ProximityPrompt") then
+	standPrompt:Destroy()
+	standPrompt = nil
+end
 if not standPrompt then
 	standPrompt = createPrompt(standPart, "PackageStandPrompt", "Place package", 1.15)
-	standPrompt.Enabled = false
+else
+	standPrompt.Parent = standPart
+	setPrompt(standPrompt, "Place package", 1.15)
 end
+standPrompt.Enabled = false
 
--- Connect the stand prompt once, outside individual deliveries.
-if not standPrompt:GetAttribute("PackagePromptConnected") then
-	standPrompt:SetAttribute("PackagePromptConnected", true)
-	standPrompt.Triggered:Connect(function(player)
+-- This server script runs once, so connect the stand prompt directly.
+standPrompt.Triggered:Connect(function(player)
 		local delivery = activeDelivery[player]
 		if not delivery or delivery.standPrompt ~= standPrompt or busyByPlayer[player] then return end
 
@@ -345,7 +345,6 @@ if not standPrompt:GetAttribute("PackagePromptConnected") then
 			task.delay(1.25, function() spawnNextDelivery(player) end)
 		end
 	end)
-end
 
 setPrompt(standPrompt, "Place package", 1.15)
 standPrompt.Enabled = false
