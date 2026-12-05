@@ -386,7 +386,7 @@ local detailImagePanel = make("Frame", {
 corner(detailImagePanel, 10)
 local detailImage = make("TextLabel", {
 	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 92, TextScaled = false,
+	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 150, TextScaled = false,
 }, detailImagePanel)
 local detailPrice = make("TextLabel", {
 	Position = UDim2.fromScale(0.38,0.27), Size = UDim2.fromScale(0.29,0.07),
@@ -441,7 +441,7 @@ local reviewsText = make("TextLabel", {
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
-	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 16, TextScaled = false,
+	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 23, TextScaled = false,
 }, productDetail)
 corner(reviewsText, 6)
 
