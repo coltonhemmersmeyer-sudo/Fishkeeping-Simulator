@@ -23,10 +23,9 @@ local handTarget = setup:WaitForChild("MouseHandTarget")
 assert(mouseProp:IsA("PVInstance"), "Mouse must be a Model or BasePart.")
 assert(handTarget:IsA("BasePart"), "MouseHandTarget must be a Part or other BasePart.")
 
--- Mouse model pivot supplied by the user.
-local mouseBaseCFrame =
-	CFrame.new(-0.773, 3.469, -34.591)
-	* CFrame.Angles(0, math.rad(180), 0)
+-- Use the mouse prop's actual position and rotation from Studio.
+-- This avoids sending it to stale world coordinates if the computer is moved.
+local mouseBaseCFrame = mouseProp:GetPivot()
 
 local MAX_TRAVEL_X = 0.28
 local MAX_TRAVEL_Z = 0.36
