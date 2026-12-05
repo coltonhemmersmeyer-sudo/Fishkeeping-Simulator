@@ -390,9 +390,14 @@ local detailImagePanel = make("Frame", {
 	BackgroundColor3 = Color3.fromRGB(242,246,248), BorderSizePixel = 0,
 }, productDetail)
 corner(detailImagePanel, 10)
-local detailImage = make("TextLabel", {
+local detailImage = make("ImageLabel", {
 	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 150,
+	Image = "rbxassetid://138768747288548",
+	ScaleType = Enum.ScaleType.Fit, Visible = false,
+}, detailImagePanel)
+local detailEmoji = make("TextLabel", {
+	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
+	Font = Enum.Font.Gotham, Text = "🐠", TextSize = 150, Visible = false,
 }, detailImagePanel)
 
 -- Tall, narrow sidebar advertisement. It remains entirely inside the page width.
@@ -509,7 +514,9 @@ local function showProduct(isBowl)
 	botScamLink.Visible = isBowl
 	if isBowl then
 		detailTitle.Text = "Glass Fish Bowl"
-		detailImage.Text = "🐠"
+		detailImage.Visible = false
+		detailEmoji.Visible = true
+		detailEmoji.Text = "🐠"
 		detailPrice.Text = "$29.99"
 		detailRating.Text = "★ 1.5 out of 5 (6 reviews)"
 		detailDescription.Text = "A decorative glass bowl advertised as an easy fish home. The reviews warn that it is cramped, difficult to maintain, and unsuitable for most fish."
@@ -518,7 +525,8 @@ local function showProduct(isBowl)
 		addressText.Text = "https://fishbowl-deals.local"
 	else
 		detailTitle.Text = "5 Gallon Fish Tank"
-		detailImage.Text = "🐟"
+		detailImage.Visible = true
+		detailEmoji.Visible = false
 		detailPrice.Text = "$39.99"
 		detailRating.Text = "★ 4.1 out of 5 (6 reviews)"
 		detailDescription.Text = "A compact glass aquarium with a clear viewing panel and simple rectangular design. Five gallons is only appropriate for species with suitable small-tank needs; it is far too small for goldfish."
@@ -581,9 +589,10 @@ for i, product in ipairs(productData) do
 		BackgroundColor3 = product.color, BorderSizePixel = 0,
 	}, card)
 	corner(artPanel, 8)
-	make("TextLabel", {
+	make("ImageLabel", {
 		BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
-		Font = Enum.Font.Gotham, Text = product.art, TextScaled = true,
+		Image = "rbxassetid://138768747288548",
+		ScaleType = Enum.ScaleType.Fit,
 	}, artPanel)
 	make("TextLabel", {
 		BackgroundTransparency = 1, Position = UDim2.fromScale(0.23,0.16),
