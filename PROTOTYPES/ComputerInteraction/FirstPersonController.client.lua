@@ -207,20 +207,21 @@ UserInputService.InputChanged:Connect(function(InputObject)
 			InputObject.Delta.Y / Sensitivity
 		) * Smoothness
 
-		TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
-
-		-- While seated at this computer, move the hand target across the mouse.
+		-- At the computer, mouse movement moves the hand across the mouse
+		-- instead of turning the camera. Elsewhere, keep normal mouse-look.
 		if Humanoid.SeatPart == computerSeat then
 			mouseOffsetX = math.clamp(mouseOffsetX + InputObject.Delta.X * 0.0015, -mouseRangeX, mouseRangeX)
 			mouseOffsetZ = math.clamp(mouseOffsetZ + InputObject.Delta.Y * 0.0015, -mouseRangeZ, mouseRangeZ)
 			updateMouseHandTarget()
-		end
-
-		if Humanoid.SeatPart then
-			-- While seated, allow only a small left/right camera turn.
-			TargetAngleY = math.clamp(TargetAngleY - Delta.X, -30, 30)
 		else
-			TargetAngleY = (TargetAngleY - Delta.X) % 360
+			TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
+
+			if Humanoid.SeatPart then
+				-- While seated elsewhere, allow only a small left/right camera turn.
+				TargetAngleY = math.clamp(TargetAngleY - Delta.X, -30, 30)
+			else
+				TargetAngleY = (TargetAngleY - Delta.X) % 360
+			end
 		end
 	end
 end)
