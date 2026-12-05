@@ -12,7 +12,7 @@
 -- 5. Camera performs a small lift/dip.
 -- 6. Chair returns and straightens.
 --
--- The pull uses an R15 IKControl so the right hand reaches the chair backrest
+-- The pull uses an R15 IKControl so the left hand reaches the chair backrest
 -- and follows it while the chair moves. This is an IK pose, not a physics grip.
 
 local TweenService = game:GetService("TweenService")
@@ -162,13 +162,13 @@ local function getAwayDirection(chairPivot, deskModel)
 	return chairForward
 end
 
-local function createRightHandGrab(character, humanoid, awayDirection)
-	local rightUpperArm = character:FindFirstChild("RightUpperArm")
-	local rightHand = character:FindFirstChild("RightHand")
+local function createLeftHandGrab(character, humanoid, awayDirection)
+	local rightUpperArm = character:FindFirstChild("LeftUpperArm")
+	local rightHand = character:FindFirstChild("LeftHand")
 	local chairPart = chair:FindFirstChild("Part")
 
 	if not rightUpperArm or not rightHand or not chairPart or not chairPart:IsA("BasePart") then
-		warn("ChairSitTest: R15 right arm or Chair.Part was not found.")
+		warn("ChairSitTest: R15 left arm or Chair.Part was not found.")
 		return nil, nil
 	end
 
@@ -178,12 +178,12 @@ local function createRightHandGrab(character, humanoid, awayDirection)
 		+ Vector3.new(0, BACKREST_HEIGHT, 0)
 
 	local target = Instance.new("Attachment")
-	target.Name = "TemporaryRightHandGrabTarget"
+	target.Name = "TemporaryLeftHandGrabTarget"
 	target.Position = chairPart.CFrame:PointToObjectSpace(targetWorldPosition)
 	target.Parent = chairPart
 
 	local ik = Instance.new("IKControl")
-	ik.Name = "ChairPullRightHandIK"
+	ik.Name = "ChairPullLeftHandIK"
 	ik.Type = Enum.IKControlType.Position
 	ik.ChainRoot = rightUpperArm
 	ik.EndEffector = rightHand
@@ -263,8 +263,8 @@ prompt.Triggered:Connect(function(player)
 		* worldYaw
 		* originalPivot.Rotation
 
-	-- Reach back and place the R15 right hand on the chair backrest.
-	local grabIK, grabTarget = createRightHandGrab(character, humanoid, awayDirection)
+	-- Reach back and place the R15 left hand on the chair backrest.
+	local grabIK, grabTarget = createLeftHandGrab(character, humanoid, awayDirection)
 	if grabIK then
 		task.wait(HAND_REACH_PAUSE)
 	end
