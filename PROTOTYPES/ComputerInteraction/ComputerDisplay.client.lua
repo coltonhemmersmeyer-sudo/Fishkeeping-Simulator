@@ -451,8 +451,8 @@ make("TextLabel", {
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, shopResult)
 make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.055,0.50),
-	Size = UDim2.fromScale(0.88,0.13), Font = Enum.Font.Gotham,
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.055,0.76),
+	Size = UDim2.fromScale(0.88,0.10), Font = Enum.Font.Gotham,
 	Text = "Browse useful products for your home, desk, and everyday life.",
 	TextColor3 = Color3.fromRGB(0,0,0), TextXAlignment = Enum.TextXAlignment.Left,
 	TextScaled = true,
