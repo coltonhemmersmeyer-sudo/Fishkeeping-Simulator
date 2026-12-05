@@ -55,36 +55,18 @@ mouseHandTarget.Anchored = true
 mouseHandTarget.CanCollide = false
 mouseHandTarget.Transparency = 1
 
-local function getMouseSurface()
-	if computerMouse:IsA("Model") then
-		local surfaceCFrame, surfaceSize = computerMouse:GetBoundingBox()
-		if surfaceSize.Magnitude > 0.01 then
-			return surfaceCFrame, surfaceSize
-		end
-	elseif computerMouse:IsA("BasePart") then
-		return computerMouse.CFrame, computerMouse.Size
-	end
-
-	-- Fallback for a decorative model with no measurable part bounds.
-	return computerMouse:GetPivot(), Vector3.new(0.5, 0.2, 0.7)
-end
-
-local mouseSurfaceCFrame, mouseSurfaceSize = getMouseSurface()
-local mouseRangeX = math.max(mouseSurfaceSize.X * 0.28, 0.03)
-local mouseRangeZ = math.max(mouseSurfaceSize.Z * 0.28, 0.03)
+-- Use the exact world position and orientation supplied for the moved mouse.
+-- The decorative Mouse model has no measurable BasePart bounds, so relying on
+-- Model:GetBoundingBox() would leave the IK target at an unusable fallback.
+local mouseSurfaceCFrame = CFrame.new(-0.773, 3.469, -34.591)
+	* CFrame.Angles(0, math.rad(180), 0)
+local mouseSurfaceSize = Vector3.new(0.5, 0.2, 0.7)
+local mouseRangeX = mouseSurfaceSize.X * 0.28
+local mouseRangeZ = mouseSurfaceSize.Z * 0.28
 local mouseOffsetX = 0
 local mouseOffsetZ = 0
 
 local function updateMouseHandTarget()
-	-- Refresh the decorative mouse's bounds so moving the model in Studio
-	-- or repositioning it later does not leave the hand target behind.
-	mouseSurfaceCFrame, mouseSurfaceSize = getMouseSurface()
-	mouseRangeX = math.max(mouseSurfaceSize.X * 0.28, 0.03)
-	mouseRangeZ = math.max(mouseSurfaceSize.Z * 0.28, 0.03)
-
-	mouseOffsetX = math.clamp(mouseOffsetX, -mouseRangeX, mouseRangeX)
-	mouseOffsetZ = math.clamp(mouseOffsetZ, -mouseRangeZ, mouseRangeZ)
-
 	mouseHandTarget.CFrame = mouseSurfaceCFrame * CFrame.new(
 		mouseOffsetX,
 		mouseSurfaceSize.Y * 0.5 + 0.06,
