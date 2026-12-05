@@ -159,7 +159,9 @@ UserInputService.InputChanged:Connect(function(InputObject)
 		-- ComputerMouseHand.client.lua independently uses the same physical
 		-- mouse movement to move the right hand across the mouse prop.
 		if Humanoid.SeatPart == computerSeat then
-			-- Intentionally do not change camera angles while using the computer.
+			-- Ignore all mouse-look input at the computer. Mouse movement is
+			-- reserved for the separate computer-hand controller.
+			return
 		else
 			TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
 
@@ -226,6 +228,13 @@ RunService.RenderStepped:Connect(function()
 			seatedBaseYaw = nil
 		end
 		wasSeated = isSeated
+
+		-- Hard-lock both pitch values while using the computer so no
+		-- leftover or incoming mouse-look angle can tilt the monitor view.
+		if Humanoid.SeatPart == computerSeat then
+			AngleX = 0
+			TargetAngleX = 0
+		end
 
 		CamPos = CamPos + (TargetCamPos - CamPos) * 0.28
 		AngleX = AngleX + (TargetAngleX - AngleX) * 0.35
