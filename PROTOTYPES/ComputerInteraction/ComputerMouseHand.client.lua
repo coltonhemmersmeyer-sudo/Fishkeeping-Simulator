@@ -30,9 +30,9 @@ local mouseBaseCFrame =
 -- Maximum travel from the center of the mouse, in its local X/Z directions.
 -- These limits keep the hand on the mouse instead of following the cursor
 -- across the whole desk.
-local MAX_TRAVEL_X = 0.20
-local MAX_TRAVEL_Z = 0.27
-local MOVEMENT_SCALE = 0.0018
+local MAX_TRAVEL_X = 0.28
+local MAX_TRAVEL_Z = 0.36
+local MOVEMENT_SCALE = 0.0024
 local TARGET_HEIGHT = 0.17
 
 local offsetX = 0
