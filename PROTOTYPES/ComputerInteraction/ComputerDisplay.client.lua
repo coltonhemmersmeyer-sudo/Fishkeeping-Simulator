@@ -510,8 +510,8 @@ local function showProduct(isBowl)
 	searchResults.Visible = false
 	searchHome.Visible = false
 	fakeVirusPopup.Visible = false
-	adPanel.Visible = not isBowl
-	botScamLink.Visible = isBowl
+	adPanel.Visible = isBowl ~= "bowl"
+	botScamLink.Visible = isBowl == "bowl"
 	if isBowl == "bowl" then
 		detailTitle.Text = "Glass Fish Bowl"
 		detailImage.Image = "rbxassetid://106155051201015"
