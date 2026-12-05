@@ -534,8 +534,6 @@ botScamLink = make("TextButton", {
 	TextColor3 = Color3.fromRGB(25,85,190), TextSize = 27,
 	Visible = false, AutoButtonColor = false,
 }, productDetail)
-botScamLink.Activated:Connect(triggerFakeVirusLink)
-
 local function showShopListing()
 	productDetail.Visible = false
 	shopWebsite.Visible = true
@@ -556,6 +554,8 @@ local function triggerFakeVirusLink()
 		end
 	end)
 end
+
+botScamLink.Activated:Connect(triggerFakeVirusLink)
 
 local productGrid = make("ScrollingFrame", {
 	Name = "ProductGrid", Position = UDim2.fromScale(0.035,0.56),
