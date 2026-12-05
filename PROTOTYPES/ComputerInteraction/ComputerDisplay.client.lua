@@ -26,6 +26,7 @@ local computer = setup:WaitForChild("Computer")
 local screenPart = computer:WaitForChild("MonitorScreenSurface")
 local chair = setup:WaitForChild("Chair")
 local seat = chair:WaitForChild("Seat")
+local humanoid = (player.Character or player.CharacterAdded:Wait()):WaitForChild("Humanoid")
 
 assert(screenPart:IsA("BasePart"), "MonitorScreenSurface must be a BasePart.")
 
@@ -373,8 +374,8 @@ UserInputService.InputChanged:Connect(function(input)
 		return
 	end
 	if humanoid and humanoid.SeatPart == seat and powered and desktopReady then
-		cursorX = math.clamp(cursorX + input.Delta.X / CURSOR_SPEED_X * 0.0043, 8, CANVAS_WIDTH - 8)
-		cursorY = math.clamp(cursorY + input.Delta.Y / CURSOR_SPEED_Y * 0.0045, 8, CANVAS_HEIGHT - 8)
+		cursorX = math.clamp(cursorX + input.Delta.X * 2.0, 8, CANVAS_WIDTH - 8)
+		cursorY = math.clamp(cursorY + input.Delta.Y * 2.0, 8, CANVAS_HEIGHT - 8)
 		setCursorPosition()
 	end
 end)
@@ -409,7 +410,6 @@ else
 	updateDesktopVisibility()
 end
 
-local humanoid = (player.Character or player.CharacterAdded:Wait()):WaitForChild("Humanoid")
 RunService.RenderStepped:Connect(function()
 	if not powered or not desktopReady then
 		return
