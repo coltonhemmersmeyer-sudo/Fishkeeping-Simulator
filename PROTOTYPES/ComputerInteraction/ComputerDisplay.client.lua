@@ -1471,6 +1471,21 @@ UserInputService.InputChanged:Connect(function(input)
 		cursorX = math.clamp(cursorX + input.Delta.X*2, 5, WIDTH-5)
 		cursorY = math.clamp(cursorY + input.Delta.Y*2, 5, HEIGHT-5)
 		setCursor()
+
+		-- Text fields only keep focus while the cursor is over them. Moving
+		-- away releases focus automatically, preventing the monitor mouse
+		-- from getting stuck in typing mode.
+		local focusedBox = UserInputService:GetFocusedTextBox()
+		if focusedBox
+			and not inside(webSearchBox)
+			and not inside(shopSearchBox)
+			and not inside(fishTubeSearch)
+			and not inside(channelNameBox) then
+			webSearchBox:ReleaseFocus()
+			shopSearchBox:ReleaseFocus()
+			fishTubeSearch:ReleaseFocus()
+			channelNameBox:ReleaseFocus()
+		end
 	end
 end)
 
