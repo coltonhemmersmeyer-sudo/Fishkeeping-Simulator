@@ -218,10 +218,9 @@ local function spawnNextDelivery(player)
 		busyByPlayer[player] = nil
 		carryRemote:FireClient(player, "CarryStart", box)
 
-		delivery.standPrompt = standPrompt
-		if standPrompt then
-			standPrompt.ObjectText = "Package Stand"
-			standPrompt.Enabled = true
+		delivery.standPrompt = standPrompts[productKey]
+		if delivery.standPrompt then
+			delivery.standPrompt.Enabled = true
 		end
 	end)
 end
