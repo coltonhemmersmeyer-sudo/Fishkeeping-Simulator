@@ -426,17 +426,25 @@ local adHeading = make("TextLabel", {
 	TextSize = 23, TextWrapped = true,
 }, adPanel)
 local adMessage = make("TextLabel", {
-	Position = UDim2.fromOffset(10,130), Size = UDim2.new(1,-20,0,145),
+	Position = UDim2.fromOffset(10,105), Size = UDim2.new(1,-20,0,75),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "GET A FISH BOWL NOW!", TextColor3 = Color3.fromRGB(110,55,20),
 	TextSize = 25, TextWrapped = true,
 }, adPanel)
 local adLinkText = make("TextLabel", {
-	Position = UDim2.fromOffset(10,300), Size = UDim2.new(1,-20,0,55),
+	Position = UDim2.fromOffset(10,330), Size = UDim2.new(1,-20,0,45),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "SEE THE DEAL  →", TextColor3 = Color3.fromRGB(110,55,20),
 	TextSize = 21, TextWrapped = true,
 }, adPanel)
+local adFishBowlImage = make("ImageLabel", {
+	Name = "FishBowlAdImage",
+	Position = UDim2.fromOffset(38,185), Size = UDim2.new(1,-76,0,125),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BackgroundTransparency = 0,
+	Image = "rbxassetid://117074832145193", ScaleType = Enum.ScaleType.Fit,
+	BorderSizePixel = 0,
+}, adPanel)
+corner(adFishBowlImage, 7)
 
 local detailPrice = make("TextLabel", {
 	Position = UDim2.new(0.035,0,0,535), Size = UDim2.new(0.92,0,0,48),
@@ -514,7 +522,7 @@ local function showProduct(isBowl)
 	botScamLink.Visible = isBowl == "bowl"
 	if isBowl == "bowl" then
 		detailTitle.Text = "Glass Fish Bowl"
-		detailImage.Image = "rbxassetid://115211451921981"
+		detailImage.Image = "rbxassetid://117074832145193"
 		detailImage.Visible = true
 		detailEmoji.Visible = false
 		detailPrice.Text = "$29.99"
@@ -525,7 +533,7 @@ local function showProduct(isBowl)
 		addressText.Text = "https://fishbowl-deals.local"
 	elseif isBowl == "luxury" then
 		detailTitle.Text = "Luxurious Aquarium"
-		detailImage.Image = "rbxassetid://117074832145193"
+		detailImage.Image = "rbxassetid://115211451921981"
 		detailImage.Visible = true
 		detailEmoji.Visible = false
 		detailPrice.Text = "Coming soon"
@@ -587,8 +595,8 @@ local productGrid = make("ScrollingFrame", {
 }, shopWebsite)
 local productData = {
 	{name = "5 Gallon Fish Tank", price = "$39.99", image = "rbxassetid://137147437894899", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium", productKey = "tank"},
-	{name = "Glass Fish Bowl", price = "$29.99", image = "rbxassetid://115211451921981", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Decorative glass bowl", productKey = "bowl"},
-	{name = "Luxurious Aquarium", price = "Coming soon", image = "rbxassetid://117074832145193", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Large premium aquarium", productKey = "luxury"},
+	{name = "Glass Fish Bowl", price = "$29.99", image = "rbxassetid://117074832145193", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Decorative glass bowl", productKey = "bowl"},
+	{name = "Luxurious Aquarium", price = "Coming soon", image = "rbxassetid://115211451921981", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Large premium aquarium", productKey = "luxury"},
 }
 local productCardButtons = {}
 for i, product in ipairs(productData) do
@@ -789,7 +797,7 @@ local function clickAtCursor()
 			elseif adPanel.Visible and inside(adClose) then
 				adPanel.Visible = false
 			elseif adPanel.Visible and inside(adButton) then
-				showProduct(true)
+				showProduct("bowl")
 			elseif inside(botScamLink) and botScamLink.Visible then
 				triggerFakeVirusLink()
 			elseif inside(fakeVirusText) and fakeVirusPopup.Visible then
