@@ -415,10 +415,28 @@ local didYouMean = make("TextButton", {
 	Visible = false, AutoButtonColor = false,
 }, searchResults)
 local shopResult = make("TextButton", {
-	Position = UDim2.fromScale(0.055,0.23), Size = UDim2.fromScale(0.88,0.25),
+	Position = UDim2.fromScale(0.055,0.20), Size = UDim2.fromScale(0.88,0.23),
 	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0,
 	Text = "", AutoButtonColor = false,
 }, searchResults)
+local videoResult = make("TextButton", {
+	Position = UDim2.fromScale(0.055,0.47), Size = UDim2.fromScale(0.88,0.23),
+	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0,
+	Text = "", AutoButtonColor = false, Visible = false,
+}, searchResults)
+corner(videoResult, 7)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
+	Size = UDim2.fromScale(0.94,0.34), Font = Enum.Font.Gotham,
+	Text = "fishtube.local", TextColor3 = Color3.fromRGB(52,168,83),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, videoResult)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.43),
+	Size = UDim2.fromScale(0.94,0.43), Font = Enum.Font.GothamBold,
+	Text = "FishTube — Fish videos, tanks, and creators", TextColor3 = Color3.fromRGB(45,102,165),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, videoResult)
 corner(shopResult, 7)
 make("TextLabel", {
 	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
@@ -444,6 +462,156 @@ local shopWebsite = make("Frame", {
 	Name = "ShopWebsite", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0, Visible = false,
 }, pageArea)
+
+-- FishTube: a fictional fish-video website. This is a local prototype UI;
+-- video thumbnails and playback are placeholders until the camera system is connected.
+local fishTube = make("Frame", {
+	Name = "FishTubeWebsite", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(248,248,248), BorderSizePixel = 0, Visible = false,
+}, pageArea)
+local fishTubeHeader = make("Frame", {
+	Size = UDim2.fromScale(1,0.15), BackgroundColor3 = Color3.fromRGB(255,255,255),
+	BorderSizePixel = 0,
+}, fishTube)
+make("Frame", {
+	Position = UDim2.fromScale(0,0.98), Size = UDim2.fromScale(1,0.02),
+	BackgroundColor3 = Color3.fromRGB(225,225,225), BorderSizePixel = 0,
+}, fishTubeHeader)
+local fishTubeMark = make("Frame", {
+	Position = UDim2.fromScale(0.025,0.22), Size = UDim2.fromScale(0.065,0.55),
+	BackgroundColor3 = Color3.fromRGB(224,35,35), BorderSizePixel = 0,
+}, fishTubeHeader)
+corner(fishTubeMark, 8)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.02,0.20),
+	Size = UDim2.fromScale(0.075,0.55), Font = Enum.Font.GothamBold,
+	Text = "▶", TextColor3 = Color3.new(1,1,1), TextScaled = true,
+}, fishTubeMark)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.10,0.20),
+	Size = UDim2.fromScale(0.22,0.58), Font = Enum.Font.GothamBold,
+	Text = "FishTube", TextColor3 = Color3.fromRGB(30,30,30),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubeHeader)
+local fishTubeSearch = make("TextBox", {
+	Name = "FishTubeSearch", AnchorPoint = Vector2.new(0.5,0.5),
+	Position = UDim2.fromScale(0.61,0.50), Size = UDim2.fromScale(0.39,0.55),
+	BackgroundColor3 = Color3.fromRGB(247,247,247), BorderSizePixel = 0,
+	Font = Enum.Font.Gotham, Text = "", PlaceholderText = "Search fish videos",
+	PlaceholderColor3 = Color3.fromRGB(110,110,110), TextColor3 = Color3.fromRGB(25,25,25),
+	TextScaled = true, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubeHeader)
+corner(fishTubeSearch, 18)
+make("UIPadding", {PaddingLeft = UDim.new(0,12), PaddingRight = UDim.new(0,8)}, fishTubeSearch)
+local fishTubeHome = make("Frame", {
+	Name = "FishTubeHome", Position = UDim2.fromScale(0.04,0.17),
+	Size = UDim2.fromScale(0.94,0.81), BackgroundTransparency = 1,
+}, fishTube)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.015,0.01),
+	Size = UDim2.fromScale(0.95,0.10), Font = Enum.Font.GothamBold,
+	Text = "Recommended fish videos", TextColor3 = Color3.fromRGB(30,30,30),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubeHome)
+local fishVideoData = {
+	{title = "Setting Up a Healthy Goldfish Aquarium", creator = "Aquarium Guide", views = "128K views", age = "2 days ago", duration = "12:48", color = Color3.fromRGB(72,145,170), symbol = "🐟"},
+	{title = "My Ranchu Goldfish Are Growing!", creator = "The Goldfish Room", views = "42K views", age = "1 week ago", duration = "8:21", color = Color3.fromRGB(202,139,73), symbol = "🐠"},
+	{title = "Aquarium Cleaning Day — Full Tank Reset", creator = "Fin Friends", views = "16K views", age = "3 days ago", duration = "15:06", color = Color3.fromRGB(65,125,100), symbol = "♻"},
+	{title = "Choosing the Right Filter for Goldfish", creator = "Tank Talk", views = "9.4K views", age = "5 days ago", duration = "10:32", color = Color3.fromRGB(80,105,160), symbol = "💧"},
+}
+local fishVideoButtons = {}
+for index, video in ipairs(fishVideoData) do
+	local column = (index-1)%2
+	local row = math.floor((index-1)/2)
+	local card = make("TextButton", {
+		Name = "FishVideoCard"..index,
+		Position = UDim2.fromScale(column*0.51,0.14+row*0.43),
+		Size = UDim2.fromScale(0.48,0.39),
+		BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
+		Text = "", AutoButtonColor = false,
+	}, fishTubeHome)
+	local thumb = make("Frame", {
+		Position = UDim2.fromScale(0,0), Size = UDim2.fromScale(1,0.65),
+		BackgroundColor3 = video.color, BorderSizePixel = 0,
+	}, card)
+	corner(thumb, 8)
+	make("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
+		Font = Enum.Font.GothamBold, Text = video.symbol,
+		TextColor3 = Color3.new(1,1,1), TextScaled = true,
+	}, thumb)
+	make("TextLabel", {
+		BackgroundColor3 = Color3.fromRGB(25,25,25), BackgroundTransparency = 0.12,
+		AnchorPoint = Vector2.new(1,1), Position = UDim2.fromScale(0.97,0.61),
+		Size = UDim2.fromScale(0.20,0.15), Font = Enum.Font.GothamBold,
+		Text = video.duration, TextColor3 = Color3.new(1,1,1), TextScaled = true,
+	}, thumb)
+	make("TextLabel", {
+		BackgroundTransparency = 1, Position = UDim2.fromScale(0.02,0.68),
+		Size = UDim2.fromScale(0.96,0.17), Font = Enum.Font.GothamBold,
+		Text = video.title, TextColor3 = Color3.fromRGB(30,30,30),
+		TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+	}, card)
+	make("TextLabel", {
+		BackgroundTransparency = 1, Position = UDim2.fromScale(0.02,0.86),
+		Size = UDim2.fromScale(0.96,0.12), Font = Enum.Font.Gotham,
+		Text = video.creator.." • "..video.views.." • "..video.age,
+		TextColor3 = Color3.fromRGB(105,105,105), TextScaled = true,
+		TextXAlignment = Enum.TextXAlignment.Left,
+	}, card)
+	table.insert(fishVideoButtons, card)
+end
+local fishTubePlayer = make("Frame", {
+	Name = "FishTubePlayer", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(248,248,248), BorderSizePixel = 0, Visible = false,
+}, fishTube)
+local fishTubeBack = make("TextButton", {
+	Position = UDim2.fromScale(0.025,0.025), Size = UDim2.fromScale(0.12,0.08),
+	BackgroundColor3 = Color3.fromRGB(232,232,232), BorderSizePixel = 0,
+	Text = "← Back", TextColor3 = Color3.fromRGB(30,30,30),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, fishTubePlayer)
+corner(fishTubeBack, 6)
+local fishTubeVideoScreen = make("Frame", {
+	Position = UDim2.fromScale(0.04,0.13), Size = UDim2.fromScale(0.92,0.56),
+	BackgroundColor3 = Color3.fromRGB(20,25,30), BorderSizePixel = 0,
+}, fishTubePlayer)
+make("TextLabel", {
+	BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
+	Font = Enum.Font.GothamBold, Text = "▶", TextColor3 = Color3.fromRGB(235,235,235),
+	TextScaled = true,
+}, fishTubeVideoScreen)
+local fishTubeVideoTitle = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.72),
+	Size = UDim2.fromScale(0.92,0.10), Font = Enum.Font.GothamBold,
+	Text = "Video title", TextColor3 = Color3.fromRGB(25,25,25),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubePlayer)
+local fishTubeVideoMeta = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.83),
+	Size = UDim2.fromScale(0.92,0.08), Font = Enum.Font.Gotham,
+	Text = "Creator • 0 views", TextColor3 = Color3.fromRGB(105,105,105),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubePlayer)
+
+local function openFishTubeVideo(index)
+	local video = fishVideoData[index]
+	if not video then return end
+	fishTubeHome.Visible = false
+	fishTubePlayer.Visible = true
+	fishTubeVideoTitle.Text = video.title
+	fishTubeVideoMeta.Text = video.creator.." • "..video.views.." • "..video.age
+end
+for index, card in ipairs(fishVideoButtons) do
+	card.Activated:Connect(function() openFishTubeVideo(index) end)
+end
+fishTubeBack.Activated:Connect(function()
+	fishTubePlayer.Visible = false
+	fishTubeHome.Visible = true
+end)
+fishTubeSearch.FocusLost:Connect(function(enterPressed)
+	if enterPressed then fishTubeSearch:ReleaseFocus() end
+end)
 local shopBanner = make("Frame", {
 	Size = UDim2.fromScale(1,0.36), BackgroundColor3 = Color3.fromRGB(43,112,190),
 	BorderSizePixel = 0,
@@ -848,15 +1016,21 @@ local function submitWebSearch()
 	resultsQuery.Text = 'Search results for "' .. query .. '"'
 	local normalized = string.lower(query):gsub("%s+", "")
 	local typo = normalized == "shof" or normalized == "shpo" or normalized == "shp"
+	local wantsVideos = normalized:find("video", 1, true) ~= nil
+		or normalized:find("fishtube", 1, true) ~= nil
+		or normalized:find("youtube", 1, true) ~= nil
 	didYouMean.Visible = typo
 	if typo then
 		didYouMean.Text = "Did you mean: Shop?"
 	else
 		didYouMean.Text = ""
 	end
+	videoResult.Visible = wantsVideos
+	shopResult.Visible = not wantsVideos
 	addressText.Text = "https://search.local/?q=" .. query
 	searchHome.Visible = false
 	shopWebsite.Visible = false
+	fishTube.Visible = false
 	searchResults.Visible = true
 end
 webSearchButton.Activated:Connect(submitWebSearch)
@@ -874,10 +1048,24 @@ end)
 local function openShopResult()
 	searchResults.Visible = false
 	searchHome.Visible = false
+	fishTube.Visible = false
 	shopWebsite.Visible = true
 	addressText.Text = "https://shop.local"
 end
 shopResult.Activated:Connect(openShopResult)
+
+local function openFishTube()
+	searchResults.Visible = false
+	searchHome.Visible = false
+	shopWebsite.Visible = false
+	productDetail.Visible = false
+	fishTube.Visible = true
+	fishTubeHome.Visible = true
+	fishTubePlayer.Visible = false
+	fishTubeSearch.Text = ""
+	addressText.Text = "https://fishtube.local"
+end
+videoResult.Activated:Connect(openFishTube)
 
 local function submitShopSearch()
 	local query = string.gsub(shopSearchBox.Text, "^%s*(.-)%s*$", "%1")
@@ -895,6 +1083,12 @@ local function resetBrowserPage()
 	searchResults.Visible = false
 	shopWebsite.Visible = false
 	productDetail.Visible = false
+	fishTube.Visible = false
+	fishTubeHome.Visible = true
+	fishTubePlayer.Visible = false
+	fishTubeSearch.Text = ""
+	videoResult.Visible = false
+	shopResult.Visible = true
 	fakeVirusPopup.Visible = false
 	webSearchBox.Text = ""
 	shopSearchBox.Text = ""
@@ -1015,9 +1209,22 @@ local function clickAtCursor()
 		elseif inside(webSearchButton) then
 			submitWebSearch()
 			webSearchBox:ReleaseFocus()
-		elseif inside(shopResult) and searchResults.Visible then
+		elseif inside(shopResult) and searchResults.Visible and shopResult.Visible then
 			openShopResult()
 			webSearchBox:ReleaseFocus()
+		elseif inside(videoResult) and searchResults.Visible and videoResult.Visible then
+			openFishTube()
+			webSearchBox:ReleaseFocus()
+		elseif fishTube.Visible and fishTubeHome.Visible then
+			if inside(fishTubeSearch) then
+				fishTubeSearch:CaptureFocus()
+			else
+				for index, card in ipairs(fishVideoButtons) do
+					if inside(card) then openFishTubeVideo(index) break end
+				end
+			end
+		elseif fishTube.Visible and fishTubePlayer.Visible and inside(fishTubeBack) then
+			fishTubeBack:Activate()
 		elseif inside(shopSearchBox) and shopWebsite.Visible then
 			shopSearchBox:CaptureFocus()
 		elseif shopWebsite.Visible then
@@ -1078,6 +1285,7 @@ humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
 	if humanoid.SeatPart ~= seat then
 		webSearchBox:ReleaseFocus()
 		shopSearchBox:ReleaseFocus()
+		fishTubeSearch:ReleaseFocus()
 		cursor.Visible = false
 	end
 end)
@@ -1087,6 +1295,7 @@ UserInputService.InputBegan:Connect(function(input)
 		and UserInputService:GetFocusedTextBox() ~= nil then
 		webSearchBox:ReleaseFocus()
 		shopSearchBox:ReleaseFocus()
+		fishTubeSearch:ReleaseFocus()
 		humanoid.Jump = true
 	end
 end)
@@ -1109,6 +1318,7 @@ setup:GetAttributeChangedSignal("ComputerPowered"):Connect(function()
 		cursor.Visible = false
 		webSearchBox:ReleaseFocus()
 		shopSearchBox:ReleaseFocus()
+		fishTubeSearch:ReleaseFocus()
 		setVisible()
 	end
 end)
