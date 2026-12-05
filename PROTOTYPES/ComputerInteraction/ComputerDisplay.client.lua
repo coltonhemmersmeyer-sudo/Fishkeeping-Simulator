@@ -365,13 +365,13 @@ make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)},
 local productDetail = make("ScrollingFrame", {
 	Name = "ProductDetail", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0, Visible = false,
-	CanvasSize = UDim2.fromOffset(900,1320), CanvasPosition = Vector2.new(0,0),
+	CanvasSize = UDim2.new(0,0,0,1320), CanvasPosition = Vector2.new(0,0),
 	ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 18,
 	ScrollBarImageColor3 = Color3.fromRGB(105,125,150), AutomaticCanvasSize = Enum.AutomaticSize.None,
 }, pageArea)
 
 local detailBack = make("TextButton", {
-	Position = UDim2.fromOffset(28,16), Size = UDim2.fromOffset(125,44),
+	Position = UDim2.new(0.035,0,0,16), Size = UDim2.new(0.16,0,0,44),
 	BackgroundColor3 = Color3.fromRGB(232,237,243), BorderSizePixel = 0,
 	Text = "← Back", TextColor3 = Color3.fromRGB(0,0,0),
 	Font = Enum.Font.GothamBold, TextSize = 26, AutoButtonColor = false,
@@ -379,14 +379,14 @@ local detailBack = make("TextButton", {
 corner(detailBack, 7)
 
 local detailTitle = make("TextLabel", {
-	Position = UDim2.fromOffset(32,68), Size = UDim2.fromOffset(820,52),
+	Position = UDim2.new(0.035,0,0,68), Size = UDim2.new(0.92,0,0,52),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "5 Gallon Fish Tank", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 36,
 }, productDetail)
 
 local detailImagePanel = make("Frame", {
-	Position = UDim2.fromOffset(32,132), Size = UDim2.fromOffset(570,270),
+	Position = UDim2.new(0.035,0,0,132), Size = UDim2.new(0.63,0,0,270),
 	BackgroundColor3 = Color3.fromRGB(242,246,248), BorderSizePixel = 0,
 }, productDetail)
 corner(detailImagePanel, 10)
@@ -397,7 +397,7 @@ local detailImage = make("TextLabel", {
 
 -- Tall, narrow sidebar advertisement. It remains entirely inside the page width.
 local adPanel = make("Frame", {
-	Position = UDim2.fromOffset(635,132), Size = UDim2.fromOffset(205,390),
+	Position = UDim2.new(0.70,0,0,132), Size = UDim2.new(0.265,0,0,390),
 	BackgroundColor3 = Color3.fromRGB(255,244,204), BorderSizePixel = 0,
 }, productDetail)
 corner(adPanel, 9)
@@ -434,19 +434,19 @@ local adLinkText = make("TextLabel", {
 }, adPanel)
 
 local detailPrice = make("TextLabel", {
-	Position = UDim2.fromOffset(34,535), Size = UDim2.fromOffset(800,48),
+	Position = UDim2.new(0.035,0,0,535), Size = UDim2.new(0.92,0,0,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "$39.99", TextColor3 = Color3.fromRGB(25,115,67),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 38,
 }, productDetail)
 local detailRating = make("TextLabel", {
-	Position = UDim2.fromOffset(34,585), Size = UDim2.fromOffset(800,45),
+	Position = UDim2.new(0.035,0,0,585), Size = UDim2.new(0.92,0,0,45),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "★ 4.1 out of 5 (6 reviews)", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 29,
 }, productDetail)
 local detailDescription = make("TextLabel", {
-	Position = UDim2.fromOffset(34,640), Size = UDim2.fromOffset(800,180),
+	Position = UDim2.new(0.035,0,0,640), Size = UDim2.new(0.92,0,0,180),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "A compact starter aquarium.",
 	TextColor3 = Color3.fromRGB(0,0,0), TextWrapped = true,
@@ -457,13 +457,13 @@ corner(detailDescription, 7)
 make("UIPadding", {PaddingLeft = UDim.new(0,14), PaddingRight = UDim.new(0,14), PaddingTop = UDim.new(0,12), PaddingBottom = UDim.new(0,10)}, detailDescription)
 
 local reviewsTitle = make("TextLabel", {
-	Position = UDim2.fromOffset(34,845), Size = UDim2.fromOffset(800,48),
+	Position = UDim2.new(0.035,0,0,845), Size = UDim2.new(0.92,0,0,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 32,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.fromOffset(34,900), Size = UDim2.fromOffset(800,280),
+	Position = UDim2.new(0.035,0,0,900), Size = UDim2.new(0.92,0,0,280),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
@@ -529,7 +529,7 @@ local function showProduct(isBowl)
 end
 
 botScamLink = make("TextButton", {
-	Position = UDim2.fromOffset(34,1200), Size = UDim2.fromOffset(800,70),
+	Position = UDim2.new(0.035,0,0,1200), Size = UDim2.new(0.92,0,0,70),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "WANT 999,999,999 ROBUX???  CLICK HERE!!!",
 	TextColor3 = Color3.fromRGB(25,85,190), TextSize = 28, TextWrapped = true,
@@ -761,7 +761,7 @@ local function clickAtCursor()
 			if fakeVirusPopup.Visible and inside(fakeVirusClose) then
 				fakeVirusClose:Activate()
 			elseif inside(detailBack) then
-				detailBack:Activate()
+				showShopListing()
 			elseif adPanel.Visible and inside(adClose) then
 				adPanel.Visible = false
 			elseif adPanel.Visible and inside(adButton) then
