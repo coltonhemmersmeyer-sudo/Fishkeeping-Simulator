@@ -193,7 +193,7 @@ make("TextLabel", {
 
 -- Wallet and ownership are server-authoritative. The server also queues deliveries.
 local moneyCents = 10000
-local purchased = {tank = false, bowl = false}
+local purchased = {tank = false, bowl = false, camera = false}
 local lastPurchaseAt = 0
 local purchaseBusy = false
 local lastBankActivity = "No transactions yet."
@@ -207,6 +207,7 @@ local function applyEconomyState(state)
 	if type(state.purchased) == "table" then
 		purchased.tank = state.purchased.tank == true
 		purchased.bowl = state.purchased.bowl == true
+		purchased.camera = state.purchased.camera == true
 	end
 	purchaseBlockedByDoorstepPackage = state.packageAtDoor == true
 	if type(state.lastActivity) == "string" then
@@ -933,7 +934,8 @@ corner(fakeVirusClose, 5)
 local botScamLink
 
 local function refreshPurchaseButton(productKey)
-	local price = productKey == "tank" and 3999 or 2999
+	local prices = {tank = 3999, bowl = 2999, camera = 4999}
+	local price = prices[productKey] or 0
 	if purchased[productKey] then
 		purchaseButton.Text = "Already Purchased"
 		purchaseButton.BackgroundColor3 = Color3.fromRGB(105,119,132)
@@ -957,7 +959,7 @@ end
 local currentProductKey = nil
 local function attemptPurchase()
 	if purchaseBusy or not currentProductKey then return end
-	if currentProductKey ~= "tank" and currentProductKey ~= "bowl" then return end
+	if currentProductKey ~= "tank" and currentProductKey ~= "bowl" and currentProductKey ~= "camera" then return end
 	if purchaseBlockedByDoorstepPackage then
 		refreshPurchaseButton(currentProductKey)
 		return
@@ -1006,8 +1008,8 @@ local function attemptPurchase()
 end
 
 local function showProduct(isBowl)
-	currentProductKey = (isBowl == "bowl" and "bowl") or (isBowl == "luxury" and "luxury") or "tank"
-	purchaseButton.Visible = currentProductKey == "tank" or currentProductKey == "bowl"
+	currentProductKey = (isBowl == "bowl" and "bowl") or (isBowl == "camera" and "camera") or (isBowl == "luxury" and "luxury") or "tank"
+	purchaseButton.Visible = currentProductKey == "tank" or currentProductKey == "bowl" or currentProductKey == "camera"
 	purchaseMessage.Visible = purchaseButton.Visible
 	purchaseMessage.Text = ""
 	requestEconomyState()
@@ -1020,7 +1022,18 @@ local function showProduct(isBowl)
 	fakeVirusPopup.Visible = false
 	adPanel.Visible = isBowl ~= "bowl"
 	botScamLink.Visible = isBowl == "bowl"
-	if isBowl == "bowl" then
+	if isBowl == "camera" then
+		detailTitle.Text = "Digital Fish Camera"
+		detailImage.Visible = false
+		detailEmoji.Text = "📷"
+		detailEmoji.Visible = true
+		detailPrice.Text = "$49.99"
+		detailRating.Text = "★ 4.5 out of 5 (8 reviews)"
+		detailDescription.Text = "A simple digital camera for capturing photos and videos of your fish. Compact, easy to use, and ready for your next aquarium update."
+		reviewsTitle.Text = "Customer reviews — 4.5 / 5"
+		reviewsText.Text = "★★★★★  Great little camera! The pictures of my fish come out clear.\n★★★★★  Easy to use and perfect for recording my aquarium.\n★★★★☆  Good quality for the price.\n★★★★☆  Setup was simple, and it works just as expected."
+		addressText.Text = "https://shop.local/product/digital-fish-camera"
+	elseif isBowl == "bowl" then
 		detailTitle.Text = "Glass Fish Bowl"
 		detailImage.Image = "rbxassetid://117074832145193"
 		detailImage.Visible = true
@@ -1089,7 +1102,7 @@ botScamLink.Activated:Connect(triggerFakeVirusLink)
 local productGrid = make("ScrollingFrame", {
 	Name = "ProductGrid", Position = UDim2.fromScale(0.035,0.56),
 	Size = UDim2.fromScale(0.93,0.40), BackgroundTransparency = 1,
-	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,378),
+	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,504),
 	ScrollBarThickness = 12, ScrollBarImageColor3 = Color3.fromRGB(90,110,145),
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, shopWebsite)
@@ -1097,6 +1110,7 @@ local productData = {
 	{name = "5 Gallon Fish Tank", price = "$39.99", image = "rbxassetid://137147437894899", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium", productKey = "tank"},
 	{name = "Glass Fish Bowl", price = "$29.99", image = "rbxassetid://117074832145193", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Decorative glass bowl", productKey = "bowl"},
 	{name = "Luxurious Aquarium", price = "Coming soon", image = "rbxassetid://115211451921981", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Large premium aquarium", productKey = "luxury"},
+	{name = "Digital Fish Camera", price = "$49.99", image = "", emoji = "📷", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Capture fish photos and videos", productKey = "camera"},
 }
 local productCardButtons = {}
 for i, product in ipairs(productData) do
@@ -1111,11 +1125,19 @@ for i, product in ipairs(productData) do
 		BackgroundColor3 = product.color, BorderSizePixel = 0,
 	}, card)
 	corner(artPanel, 8)
-	make("ImageLabel", {
-		BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
-		Image = product.image,
-		ScaleType = Enum.ScaleType.Fit,
-	}, artPanel)
+	if product.image ~= "" then
+		make("ImageLabel", {
+			BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
+			Image = product.image,
+			ScaleType = Enum.ScaleType.Fit,
+		}, artPanel)
+	else
+		make("TextLabel", {
+			BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
+			Font = Enum.Font.Gotham, Text = product.emoji or "📷",
+			TextScaled = true,
+		}, artPanel)
+	end
 	make("TextLabel", {
 		BackgroundTransparency = 1, Position = UDim2.fromScale(0.23,0.16),
 		Size = UDim2.fromScale(0.73,0.25), Font = Enum.Font.GothamBold,
