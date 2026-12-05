@@ -29,7 +29,7 @@ local WIDTH, HEIGHT = 1000, 600
 local cursorX, cursorY = WIDTH * 0.5, HEIGHT * 0.5
 local powered = setup:GetAttribute("ComputerPowered") == true
 local booting, desktopReady = false, false
-local browserOpen = false
+local shopOpen = false
 
 local old = playerGui:FindFirstChild("ComputerMonitorDisplay")
 if old then old:Destroy() end
@@ -140,7 +140,7 @@ local shopShortcut = make("TextButton", {
 	BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "",
 	AutoButtonColor = false,
 }, desktop)
-corner(browserShortcut, 10)
+corner(shopShortcut, 10)
 make("TextLabel", {
 	BackgroundTransparency = 1, Position = UDim2.fromScale(0.12,0.07),
 	Size = UDim2.fromScale(0.76,0.56), Font = Enum.Font.GothamBold,
@@ -150,7 +150,7 @@ make("TextLabel", {
 	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.68),
 	Size = UDim2.fromScale(0.92,0.22), Font = Enum.Font.Gotham,
 	Text = "Shop", TextColor3 = C.white, TextScaled = true,
-}, browserShortcut)
+}, shopShortcut)
 
 local taskbar = make("Frame", {
 	Name = "Taskbar", Position = UDim2.fromScale(0,0.925),
@@ -176,7 +176,7 @@ local shopWindow = make("Frame", {
 	Size = UDim2.fromScale(0.76,0.79), BackgroundColor3 = Color3.fromRGB(242,245,249),
 	BorderSizePixel = 0, Visible = false,
 }, desktop)
-corner(browser, 9)
+corner(shopWindow, 9)
 
 local shopTop = make("Frame", {
 	Size = UDim2.fromScale(1,0.13), BackgroundColor3 = Color3.fromRGB(225,231,239),
@@ -194,7 +194,7 @@ local close = make("TextButton", {
 	BackgroundColor3 = Color3.fromRGB(194,69,69), BorderSizePixel = 0,
 	Text = "×", TextColor3 = C.white, Font = Enum.Font.GothamBold,
 	TextScaled = true, AutoButtonColor = false,
-}, browserTop)
+}, shopTop)
 corner(close, 5)
 
 local address = make("Frame", {
@@ -223,7 +223,7 @@ local shopHome = make("Frame", {
 make("TextLabel", {
 	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
 	Position = UDim2.fromScale(0.5,0.16), Size = UDim2.fromScale(0.8,0.17),
-	Font = Enum.Font.GothamBold, Text = "BROWSER",
+	Font = Enum.Font.GothamBold, Text = "SHOP",
 	TextColor3 = Color3.fromRGB(47,91,139), TextScaled = true,
 }, shopHome)
 make("TextLabel", {
@@ -249,14 +249,14 @@ local searchButton = make("TextButton", {
 	Size = UDim2.fromScale(0.19,0.11), BackgroundColor3 = Color3.fromRGB(55,112,174),
 	BorderSizePixel = 0, Text = "Search", TextColor3 = C.white,
 	Font = Enum.Font.Gotham, TextScaled = true, AutoButtonColor = false,
-}, browserHome)
+}, shopHome)
 corner(searchButton, 7)
 
 local resultPanel = make("Frame", {
 	Name = "ProductResults", Position = UDim2.fromScale(0.07,0.80),
 	Size = UDim2.fromScale(0.86,0.15), BackgroundColor3 = Color3.fromRGB(235,240,246),
 	BorderSizePixel = 0, Visible = false,
-}, browserHome)
+}, shopHome)
 corner(resultPanel, 6)
 local resultText = make("TextLabel", {
 	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
@@ -279,13 +279,11 @@ searchBox.FocusLost:Connect(function(enterPressed)
 end)
 
 -- Cursor is part of the monitor's SurfaceGui.
-local cursor = make("TextLabel", {
+local cursor = make("ImageLabel", {
 	Name = "HardwareCursor", Position = UDim2.fromOffset(cursorX,cursorY),
-	Size = UDim2.fromOffset(28,36), AnchorPoint = Vector2.new(0.12,0.08),
-	BackgroundTransparency = 1, Font = Enum.Font.GothamBold, Text = "➤",
-	TextColor3 = Color3.new(1,1,1), TextStrokeColor3 = Color3.fromRGB(15,22,31),
-	TextStrokeTransparency = 0, TextSize = 32, Rotation = -25,
-	ZIndex = 100, Visible = false,
+	Size = UDim2.fromOffset(25,34), AnchorPoint = Vector2.new(0.08,0.06),
+	BackgroundTransparency = 1, Image = "rbxassetid://569021388",
+	ImageColor3 = Color3.new(1,1,1), ZIndex = 100, Visible = false,
 }, desktop)
 
 local function setCursor()
@@ -340,8 +338,8 @@ end
 
 local function openShop()
 	if not desktopReady then return end
-	browser.Visible = true
-	browserOpen = true
+	shopWindow.Visible = true
+	shopOpen = true
 end
 
 local function clickAtCursor()
@@ -350,7 +348,7 @@ local function clickAtCursor()
 	if shopWindow.Visible then
 		if inside(close) then
 			shopWindow.Visible = false
-			browserOpen = false
+			shopOpen = false
 			searchBox:ReleaseFocus()
 		elseif inside(searchBox) then
 			searchBox:CaptureFocus()
@@ -359,8 +357,8 @@ local function clickAtCursor()
 			searchBox:ReleaseFocus()
 		end
 	else
-		if inside(browserShortcut) or inside(taskBrowser) then
-			openBrowser()
+		if inside(shopShortcut) or inside(taskShop) then
+			openShop()
 		end
 	end
 end
@@ -395,7 +393,7 @@ setup:GetAttributeChangedSignal("ComputerPowered"):Connect(function()
 	elseif not state then
 		powered, booting, desktopReady = false, false, false
 		shopWindow.Visible = false
-		browserOpen = false
+		shopOpen = false
 		cursor.Visible = false
 		searchBox:ReleaseFocus()
 		setVisible()
