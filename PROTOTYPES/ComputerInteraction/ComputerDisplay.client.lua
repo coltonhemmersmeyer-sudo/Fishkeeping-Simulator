@@ -430,7 +430,10 @@ local function submitWebSearch()
 end
 webSearchButton.Activated:Connect(submitWebSearch)
 webSearchBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then submitWebSearch() end
+	if enterPressed then
+		submitWebSearch()
+		webSearchBox:ReleaseFocus()
+	end
 end)
 didYouMean.Activated:Connect(function()
 	webSearchBox.Text = "Shop"
@@ -450,7 +453,10 @@ local function submitShopSearch()
 	if query ~= "" then shopSearchBox.Text = query end
 end
 shopSearchBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then submitShopSearch() end
+	if enterPressed then
+		submitShopSearch()
+		shopSearchBox:ReleaseFocus()
+	end
 end)
 
 local function resetBrowserPage()
@@ -589,6 +595,25 @@ UserInputService.InputChanged:Connect(function(input)
 		cursorX = math.clamp(cursorX + input.Delta.X*2, 5, WIDTH-5)
 		cursorY = math.clamp(cursorY + input.Delta.Y*2, 5, HEIGHT-5)
 		setCursor()
+	end
+end)
+
+-- Release browser text focus when leaving the computer.
+-- Space also lets the seated player exit if a text field still has focus.
+humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
+	if humanoid.SeatPart ~= seat then
+		webSearchBox:ReleaseFocus()
+		shopSearchBox:ReleaseFocus()
+		cursor.Visible = false
+	end
+end)
+
+UserInputService.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.Space and humanoid.SeatPart == seat
+		and UserInputService:GetFocusedTextBox() ~= nil then
+		webSearchBox:ReleaseFocus()
+		shopSearchBox:ReleaseFocus()
+		humanoid.Jump = true
 	end
 end)
 
