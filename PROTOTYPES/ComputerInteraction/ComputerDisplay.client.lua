@@ -374,74 +374,92 @@ local detailBack = make("TextButton", {
 }, productDetail)
 corner(detailBack, 6)
 local detailTitle = make("TextLabel", {
-	Position = UDim2.fromScale(0.04,0.12), Size = UDim2.fromScale(0.62,0.10),
+	Position = UDim2.fromScale(0.04,0.105), Size = UDim2.fromScale(0.72,0.075),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "5 Gallon Fish Tank", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local detailImagePanel = make("Frame", {
-	Position = UDim2.fromScale(0.04,0.25), Size = UDim2.fromScale(0.30,0.40),
+	Position = UDim2.fromScale(0.04,0.19), Size = UDim2.fromScale(0.92,0.30),
 	BackgroundColor3 = Color3.fromRGB(222,239,245), BorderSizePixel = 0,
 }, productDetail)
 corner(detailImagePanel, 10)
 local detailImage = make("TextLabel", {
 	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 150, TextScaled = false,
+	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 190, TextScaled = true,
 }, detailImagePanel)
 local detailPrice = make("TextLabel", {
-	Position = UDim2.fromScale(0.38,0.27), Size = UDim2.fromScale(0.29,0.07),
+	Position = UDim2.fromScale(0.04,0.505), Size = UDim2.fromScale(0.70,0.055),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "$39.99", TextColor3 = Color3.fromRGB(25,115,67),
-	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 30, TextScaled = false,
 }, productDetail)
 local detailRating = make("TextLabel", {
-	Position = UDim2.fromScale(0.38,0.35), Size = UDim2.fromScale(0.29,0.07),
+	Position = UDim2.fromScale(0.04,0.565), Size = UDim2.fromScale(0.72,0.055),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "★ 4.1 out of 5 (6 reviews)", TextColor3 = Color3.fromRGB(0,0,0),
-	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 23, TextScaled = false,
 }, productDetail)
 local detailDescription = make("TextLabel", {
-	Position = UDim2.fromScale(0.38,0.44), Size = UDim2.fromScale(0.29,0.19),
+	Position = UDim2.fromScale(0.04,0.63), Size = UDim2.fromScale(0.72,0.16),
 	BackgroundTransparency = 1, Font = Enum.Font.Gotham,
 	Text = "A compact starter aquarium for small spaces. Check the actual care needs of any fish before choosing a tank; five gallons is not suitable for goldfish.",
 	TextColor3 = Color3.fromRGB(0,0,0), TextWrapped = true,
 	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-	TextScaled = true,
+	TextSize = 20, TextScaled = false,
 }, productDetail)
 
 local adPanel = make("Frame", {
-	Position = UDim2.fromScale(0.79,0.12), Size = UDim2.fromScale(0.17,0.72),
+	Position = UDim2.fromScale(0.80,0.515), Size = UDim2.fromScale(0.16,0.285),
 	BackgroundColor3 = Color3.fromRGB(255,244,204), BorderSizePixel = 0,
 }, productDetail)
 corner(adPanel, 8)
 make("UIStroke", {Color = Color3.fromRGB(224,184,89), Thickness = 2}, adPanel)
 local adClose = make("TextButton", {
-	Position = UDim2.fromScale(0.78,0.015), Size = UDim2.fromScale(0.19,0.09),
+	Position = UDim2.fromScale(0.76,0.015), Size = UDim2.fromScale(0.21,0.12),
 	BackgroundColor3 = Color3.fromRGB(225,225,225), BorderSizePixel = 0,
 	Text = "×", TextColor3 = Color3.fromRGB(0,0,0),
 	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
 }, adPanel)
 corner(adClose, 5)
 local adButton = make("TextButton", {
-	Position = UDim2.fromScale(0.08,0.15), Size = UDim2.fromScale(0.84,0.80),
+	Position = UDim2.fromScale(0.04,0.15), Size = UDim2.fromScale(0.92,0.82),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
-	Text = "SPECIAL OFFER\n\nGET A FISH BOWL NOW!\n\n\nSEE THE DEAL  →", TextColor3 = Color3.fromRGB(110,55,20),
-	Font = Enum.Font.GothamBold, TextWrapped = true, TextScaled = true, AutoButtonColor = false,
+	Text = "", TextColor3 = Color3.fromRGB(110,55,20),
+	Font = Enum.Font.GothamBold, TextWrapped = true, TextScaled = false, AutoButtonColor = false,
 }, adPanel)
 corner(adButton, 6)
+local adHeading = make("TextLabel", {
+	Position = UDim2.fromScale(0.08,0.20), Size = UDim2.fromScale(0.84,0.20),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "SPECIAL OFFER", TextColor3 = Color3.fromRGB(110,55,20),
+	TextSize = 18, TextWrapped = true,
+}, adPanel)
+local adMessage = make("TextLabel", {
+	Position = UDim2.fromScale(0.08,0.43), Size = UDim2.fromScale(0.84,0.30),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "GET A FISH BOWL NOW!", TextColor3 = Color3.fromRGB(110,55,20),
+	TextSize = 17, TextWrapped = true,
+}, adPanel)
+local adLinkText = make("TextLabel", {
+	Position = UDim2.fromScale(0.08,0.76), Size = UDim2.fromScale(0.84,0.16),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "SEE THE DEAL  →", TextColor3 = Color3.fromRGB(110,55,20),
+	TextSize = 16, TextWrapped = true,
+}, adPanel)
 
 local reviewsTitle = make("TextLabel", {
-	Position = UDim2.fromScale(0.04,0.68), Size = UDim2.fromScale(0.70,0.07),
+	Position = UDim2.fromScale(0.04,0.80), Size = UDim2.fromScale(0.92,0.05),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.fromScale(0.04,0.76), Size = UDim2.fromScale(0.92,0.21),
+	Position = UDim2.fromScale(0.04,0.855), Size = UDim2.fromScale(0.92,0.135),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
-	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 23, TextScaled = false,
+	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 18, TextScaled = false,
 }, productDetail)
 corner(reviewsText, 6)
 
