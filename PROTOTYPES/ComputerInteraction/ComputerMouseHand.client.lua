@@ -42,7 +42,7 @@ local interactionReady = false
 local wasAtComputer = false
 
 local function computerPowered()
-	return setup:GetAttribute("ComputerPowered") == true
+	return setup:GetAttribute("ComputerMouseReady") == true
 end
 
 local cameraEvent = ReplicatedStorage:WaitForChild("ChairCameraEvent")
