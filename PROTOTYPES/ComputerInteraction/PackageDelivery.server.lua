@@ -5,7 +5,8 @@
 -- Required Workspace objects:
 --   DeliveryBox (Model template)
 --   PackageSpawn (invisible BasePart outside the apartment door)
---   PackageStand (BasePart where the package is placed)
+--   PackageStand (BasePart for the 5-gallon tank)
+--   PackageFishBowlStand (BasePart for the fishbowl)
 --
 -- Required ServerStorage models:
 --   FishBowl (Model)
@@ -19,11 +20,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 local spawnPart = workspace:WaitForChild("PackageSpawn")
-local standPart = workspace:WaitForChild("PackageStand")
+local tankStandPart = workspace:WaitForChild("PackageStand")
+local fishBowlStandPart = workspace:WaitForChild("PackageFishBowlStand")
 local boxTemplate = workspace:WaitForChild("DeliveryBox")
 
 assert(spawnPart:IsA("BasePart"), "PackageSpawn must be a BasePart.")
-assert(standPart:IsA("BasePart"), "PackageStand must be a BasePart.")
+assert(tankStandPart:IsA("BasePart"), "PackageStand must be a BasePart.")
+assert(fishBowlStandPart:IsA("BasePart"), "PackageFishBowlStand must be a BasePart.")
 assert(boxTemplate:IsA("Model"), "DeliveryBox must be a Model.")
 
 local economyRemote = ReplicatedStorage:FindFirstChild("EconomyRemote")
@@ -44,7 +47,7 @@ local walletByPlayer = {}
 local activeDelivery = {}
 local deliveryQueues = {}
 local busyByPlayer = {}
-local standPrompt = nil
+local standPrompts = {}
 
 local PRICE_CENTS = {tank = 3999, bowl = 2999}
 local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl"}
@@ -268,24 +271,38 @@ Players.PlayerRemoving:Connect(function(player)
 	walletByPlayer[player] = nil
 end)
 
--- Set the shared stand prompt's default text and keep it disabled until a delivery arrives.
-standPrompt = standPart:FindFirstChild("PackageStandPrompt")
-if standPrompt and not standPrompt:IsA("ProximityPrompt") then
-	standPrompt:Destroy()
-	standPrompt = nil
-end
-if not standPrompt then
-	standPrompt = createPrompt(standPart, "PackageStandPrompt", "Place package", 1.15)
-else
-	standPrompt.Parent = standPart
-	setPrompt(standPrompt, "Place package", 1.15)
-end
-standPrompt.Enabled = false
+-- Create a dedicated stand prompt for each product.
+-- PackageStand is ONLY for the 5-gallon tank.
+-- PackageFishBowlStand is ONLY for the fishbowl.
+local standDefinitions = {
+	tank = {part = tankStandPart, promptName = "PackageStandPrompt", objectText = "5 Gallon Tank Stand"},
+	bowl = {part = fishBowlStandPart, promptName = "PackageFishBowlStandPrompt", objectText = "Fishbowl Stand"},
+}
 
--- This server script runs once, so connect the stand prompt directly.
-standPrompt.Triggered:Connect(function(player)
+for productKey, definition in pairs(standDefinitions) do
+	local part = definition.part
+	local prompt = part:FindFirstChild(definition.promptName)
+	if prompt and not prompt:IsA("ProximityPrompt") then
+		prompt:Destroy()
+		prompt = nil
+	end
+	if not prompt then
+		prompt = createPrompt(part, definition.promptName, "Place package", 1.15)
+	else
+		prompt.Parent = part
+		setPrompt(prompt, "Place package", 1.15)
+	end
+
+	prompt.ObjectText = definition.objectText
+	prompt.Enabled = false
+	standPrompts[productKey] = prompt
+
+	prompt.Triggered:Connect(function(player)
 		local delivery = activeDelivery[player]
-		if not delivery or delivery.standPrompt ~= standPrompt or busyByPlayer[player] then return end
+		if not delivery or delivery.productKey ~= productKey or
+			delivery.standPrompt ~= prompt or busyByPlayer[player] then
+			return
+		end
 
 		if delivery.state == "Carried" then
 			local character = player.Character
@@ -300,21 +317,25 @@ standPrompt.Triggered:Connect(function(player)
 			if delivery.weld then delivery.weld:Destroy() delivery.weld = nil end
 			if delivery.box and delivery.box.Parent then
 				local _, bounds = delivery.box:GetBoundingBox()
-				local targetPosition = standPart.Position + Vector3.new(0, standPart.Size.Y/2 + bounds.Y/2, 0)
+				local targetPosition = part.Position + Vector3.new(0, part.Size.Y / 2 + bounds.Y / 2, 0)
 				delivery.box:PivotTo(CFrame.new(targetPosition) * delivery.box:GetPivot().Rotation)
 				setModelAnchored(delivery.box, true)
-				for _, part in ipairs(delivery.box:GetDescendants()) do
-					if part:IsA("BasePart") then part.CanCollide = true part.Massless = false end
+				for _, packagePart in ipairs(delivery.box:GetDescendants()) do
+					if packagePart:IsA("BasePart") then
+						packagePart.CanCollide = true
+						packagePart.Massless = false
+					end
 				end
 				delivery.state = "Placed"
-				setPrompt(standPrompt, "Unbox", 1.15)
+				setPrompt(prompt, "Unbox", 1.15)
 				carryRemote:FireClient(player, "Placed", delivery.box)
 			end
 			busyByPlayer[player] = nil
+
 		elseif delivery.state == "Placed" then
 			busyByPlayer[player] = true
 			delivery.state = "Unboxing"
-			standPrompt.Enabled = false
+			prompt.Enabled = false
 			carryRemote:FireClient(player, "UnboxBegin", delivery.box)
 			task.wait(0.85)
 
@@ -323,8 +344,8 @@ standPrompt.Triggered:Connect(function(player)
 			if not template or not template:IsA("Model") then
 				warn("PackageDelivery: Put a Model named " .. modelName .. " in ServerStorage.")
 				delivery.state = "Placed"
-				setPrompt(standPrompt, "Unbox", 1.15)
-				standPrompt.Enabled = true
+				setPrompt(prompt, "Unbox", 1.15)
+				prompt.Enabled = true
 				busyByPlayer[player] = nil
 				carryRemote:FireClient(player, "UnboxFailed")
 				return
@@ -335,7 +356,7 @@ standPrompt.Triggered:Connect(function(player)
 			local primary = getPrimaryPart(product)
 			if primary then
 				setModelAnchored(product, true)
-				placeModelOnPart(product, standPart)
+				placeModelOnPart(product, part)
 			else
 				warn("PackageDelivery: " .. modelName .. " has no BasePart.")
 				product:Destroy()
@@ -348,6 +369,4 @@ standPrompt.Triggered:Connect(function(player)
 			task.delay(1.25, function() spawnNextDelivery(player) end)
 		end
 	end)
-
-setPrompt(standPrompt, "Place package", 1.15)
-standPrompt.Enabled = false
+end
