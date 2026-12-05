@@ -7,10 +7,12 @@
 --   PackageSpawn (invisible BasePart outside the apartment door)
 --   PackageStand (BasePart for the 5-gallon tank)
 --   PackageFishBowlStand (BasePart for the fishbowl)
+--   PackageCameraStand (BasePart for the camera)
 --
 -- Required ServerStorage models:
 --   FishBowl (Model)
 --   5GallonFishTank (Model)
+--   Camera (Model)
 --
 -- The DeliveryBox template is moved into ServerStorage at runtime. Each accepted
 -- purchase queues a delivery. A player must pick up, carry, place, then unbox it.
@@ -22,11 +24,13 @@ local ServerStorage = game:GetService("ServerStorage")
 local spawnPart = workspace:WaitForChild("PackageSpawn")
 local tankStandPart = workspace:WaitForChild("PackageStand")
 local fishBowlStandPart = workspace:WaitForChild("PackageFishBowlStand")
+local cameraStandPart = workspace:WaitForChild("PackageCameraStand")
 local boxTemplate = workspace:WaitForChild("DeliveryBox")
 
 assert(spawnPart:IsA("BasePart"), "PackageSpawn must be a BasePart.")
 assert(tankStandPart:IsA("BasePart"), "PackageStand must be a BasePart.")
 assert(fishBowlStandPart:IsA("BasePart"), "PackageFishBowlStand must be a BasePart.")
+assert(cameraStandPart:IsA("BasePart"), "PackageCameraStand must be a BasePart.")
 assert(boxTemplate:IsA("Model"), "DeliveryBox must be a Model.")
 
 local economyRemote = ReplicatedStorage:FindFirstChild("EconomyRemote")
@@ -49,9 +53,9 @@ local deliveryQueues = {}
 local busyByPlayer = {}
 local standPrompts = {}
 
-local PRICE_CENTS = {tank = 3999, bowl = 2999}
-local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl"}
-local PRODUCT_MODELS = {tank = "5GallonFishTank", bowl = "FishBowl"}
+local PRICE_CENTS = {tank = 3999, bowl = 2999, camera = 4999}
+local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl", camera = "Digital Fish Camera"}
+local PRODUCT_MODELS = {tank = "5GallonFishTank", bowl = "FishBowl", camera = "Camera"}
 
 local templateFolder = ServerStorage:FindFirstChild("DeliveryTemplates")
 if not templateFolder then
@@ -66,7 +70,7 @@ local function getWallet(player)
 	if not wallet then
 		wallet = {
 			moneyCents = 10000,
-			purchased = {tank = false, bowl = false},
+			purchased = {tank = false, bowl = false, camera = false},
 			lastActivity = "No transactions yet.",
 		}
 		walletByPlayer[player] = wallet
@@ -75,7 +79,7 @@ local function getWallet(player)
 end
 
 local function copyOwnership(owned)
-	return {tank = owned.tank == true, bowl = owned.bowl == true}
+	return {tank = owned.tank == true, bowl = owned.bowl == true, camera = owned.camera == true}
 end
 
 local function walletSnapshot(player, success, message)
@@ -235,7 +239,7 @@ economyRemote.OnServerInvoke = function(player, action, productKey)
 	end
 
 	if action == "Purchase" then
-		if productKey ~= "tank" and productKey ~= "bowl" then
+		if productKey ~= "tank" and productKey ~= "bowl" and productKey ~= "camera" then
 			return walletSnapshot(player, false, "That product cannot be purchased.")
 		end
 
@@ -288,6 +292,7 @@ end)
 local standDefinitions = {
 	tank = {part = tankStandPart, promptName = "PackageStandPrompt", objectText = "5 Gallon Tank Stand"},
 	bowl = {part = fishBowlStandPart, promptName = "PackageFishBowlStandPrompt", objectText = "Fishbowl Stand"},
+	camera = {part = cameraStandPart, promptName = "PackageCameraStandPrompt", objectText = "Camera Stand"},
 }
 
 for productKey, definition in pairs(standDefinitions) do
