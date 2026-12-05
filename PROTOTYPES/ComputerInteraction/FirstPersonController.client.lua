@@ -23,7 +23,7 @@ local CanViewBody = true
 local Sensitivity = 0.2
 local Smoothness = 0.05
 local FieldOfView = 90
-local ComputerFieldOfView = 38
+local ComputerFieldOfView = 25
 
 -- << Services and player >> --
 
