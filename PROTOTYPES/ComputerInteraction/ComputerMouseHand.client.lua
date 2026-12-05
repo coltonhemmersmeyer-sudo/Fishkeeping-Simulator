@@ -65,7 +65,7 @@ handIK.ChainRoot = rightUpperArm
 handIK.EndEffector = rightHand
 handIK.Target = handTarget
 handIK.Weight = 1
-handIK.SmoothTime = 0.08
+handIK.SmoothTime = 0.02
 handIK.Enabled = false
 handIK.Parent = humanoid
 
@@ -96,7 +96,7 @@ UserInputService.InputChanged:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.MouseMovement then
 		return
 	end
-	if humanoid.SeatPart ~= seat then
+	if humanoid.SeatPart ~= seat or not interactionReady then
 		return
 	end
 
