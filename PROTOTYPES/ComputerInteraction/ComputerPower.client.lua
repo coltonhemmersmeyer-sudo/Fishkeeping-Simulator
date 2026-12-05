@@ -90,6 +90,7 @@ cameraEvent.OnClientEvent:Connect(function(action)
 		if powered then
 			moveLeftHandToKeyboard()
 			setup:SetAttribute("ComputerMouseReady", true)
+			setup:SetAttribute("ComputerZoomed", true)
 		end
 	end
 end)
@@ -101,7 +102,18 @@ UserInputService.InputBegan:Connect(function(input)
 	if not ready or humanoid.SeatPart ~= seat then
 		return
 	end
-	if sequenceRunning or powered then
+	if sequenceRunning then
+		return
+	end
+
+	if powered then
+		sequenceRunning = true
+		powerEvent:FireServer()
+		powered = false
+		setup:SetAttribute("ComputerMouseReady", false)
+		setup:SetAttribute("ComputerZoomed", false)
+		leftIK.Enabled = false
+		sequenceRunning = false
 		return
 	end
 
@@ -130,6 +142,7 @@ UserInputService.InputBegan:Connect(function(input)
 
 	powered = true
 	setup:SetAttribute("ComputerMouseReady", true)
+	setup:SetAttribute("ComputerZoomed", true)
 	sequenceRunning = false
 end)
 
@@ -140,6 +153,7 @@ humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
 		ready = false
 		sequenceRunning = false
 		setup:SetAttribute("ComputerMouseReady", false)
+		setup:SetAttribute("ComputerZoomed", false)
 		leftIK.Enabled = false
 	end
 end)
