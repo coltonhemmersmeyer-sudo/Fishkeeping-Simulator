@@ -422,23 +422,11 @@ local adClose = make("TextButton", {
 	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
 }, adPanel)
 corner(adClose, 5)
-make("TextLabel", {
-	Position = UDim2.fromScale(0.08,0.15), Size = UDim2.fromScale(0.84,0.18),
-	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
-	Text = "SPECIAL OFFER", TextColor3 = Color3.fromRGB(165,85,20),
-	TextScaled = true,
-}, adPanel)
-make("TextLabel", {
-	Position = UDim2.fromScale(0.08,0.36), Size = UDim2.fromScale(0.84,0.30),
-	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
-	Text = "GET A FISH BOWL NOW!", TextColor3 = Color3.fromRGB(0,0,0),
-	TextWrapped = true, TextScaled = true,
-}, adPanel)
 local adButton = make("TextButton", {
-	Position = UDim2.fromScale(0.07,0.15), Size = UDim2.fromScale(0.86,0.80),
-	BackgroundColor3 = Color3.fromRGB(218,105,49), BorderSizePixel = 0,
-	Text = "SEE THE DEAL", TextColor3 = Color3.new(1,1,1),
-	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+	Position = UDim2.fromScale(0.08,0.15), Size = UDim2.fromScale(0.84,0.80),
+	BackgroundTransparency = 1, BorderSizePixel = 0,
+	Text = "SPECIAL OFFER\n\nGET A FISH BOWL NOW!\n\n\nSEE THE DEAL  →", TextColor3 = Color3.fromRGB(110,55,20),
+	Font = Enum.Font.GothamBold, TextWrapped = true, TextScaled = true, AutoButtonColor = false,
 }, adPanel)
 corner(adButton, 6)
 
@@ -747,9 +735,9 @@ local function clickAtCursor()
 			elseif inside(detailBack) then
 				detailBack:Activate()
 			elseif adPanel.Visible and inside(adClose) then
-				adClose:Activate()
+				adPanel.Visible = false
 			elseif adPanel.Visible and inside(adButton) then
-				adButton:Activate()
+				showProduct(true)
 			elseif inside(botScamLink) and botScamLink.Visible then
 				triggerFakeVirusLink()
 			elseif inside(fakeVirusText) and fakeVirusPopup.Visible then
