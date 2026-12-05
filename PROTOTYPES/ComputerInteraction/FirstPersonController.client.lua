@@ -155,9 +155,12 @@ UserInputService.InputChanged:Connect(function(InputObject)
 			InputObject.Delta.Y / Sensitivity
 		) * Smoothness
 
-		-- The separate mouse-hand script reads mouse movement while seated
-		-- at this chair. Keep the camera still in that specific seat.
-		if Humanoid.SeatPart ~= computerSeat then
+		-- The separate mouse-hand script also reads this movement to move
+		-- the right hand. The camera can still look around while seated.
+		if Humanoid.SeatPart == computerSeat then
+			TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -18, 18)
+			TargetAngleY = math.clamp(TargetAngleY - Delta.X, -35, 35)
+		else
 			TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
 
 			if Humanoid.SeatPart then
@@ -189,10 +192,30 @@ RunService.RenderStepped:Connect(function()
 
 		local isSeated = Humanoid.SeatPart ~= nil
 		if isSeated and not wasSeated then
-			-- Use the character's actual seated facing as a fixed camera base.
-			-- Mouse movement will rotate only the camera relative to this direction.
-			local _, actualSeatedYaw, _ = HumanoidRootPart.CFrame:ToOrientation()
+			-- When sitting at the computer, initially face the monitor rather
+			-- than inheriting whatever direction the player was looking before.
+			local baseFacing = HumanoidRootPart.CFrame
+			if Humanoid.SeatPart == computerSeat then
+				local monitor = computerSetup:FindFirstChild("Computer")
+				if monitor then
+					local monitorPosition
+					if monitor:IsA("Model") then
+						monitorPosition = monitor:GetPivot().Position
+					elseif monitor:IsA("BasePart") then
+						monitorPosition = monitor.Position
+					end
+					if monitorPosition then
+						local flatTarget = Vector3.new(monitorPosition.X, HumanoidRootPart.Position.Y, monitorPosition.Z)
+						if (flatTarget - HumanoidRootPart.Position).Magnitude > 0.05 then
+							baseFacing = CFrame.lookAt(HumanoidRootPart.Position, flatTarget)
+						end
+					end
+				end
+			end
+			local _, actualSeatedYaw, _ = baseFacing:ToOrientation()
 			seatedBaseYaw = actualSeatedYaw
+			AngleX = 0
+			TargetAngleX = 0
 			AngleY = 0
 			TargetAngleY = 0
 		elseif not isSeated and wasSeated then
