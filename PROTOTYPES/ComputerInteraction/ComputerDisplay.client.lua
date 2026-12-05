@@ -207,7 +207,7 @@ local close = make("TextButton", {
 	TextScaled = true, AutoButtonColor = false,
 }, browserTop)
 
-maximize.Activated:Connect(function()
+local function toggleBrowserMaximize()
 	maximized = not maximized
 	if maximized then
 		browserWindow.Position = UDim2.fromScale(0.015,0.015)
@@ -218,7 +218,8 @@ maximize.Activated:Connect(function()
 		browserWindow.Size = normalBrowserSize
 		maximize.Text = "□"
 	end
-end)
+end
+maximize.Activated:Connect(toggleBrowserMaximize)
 
 local address = make("Frame", {
 	Position = UDim2.fromScale(0.025,0.16), Size = UDim2.fromScale(0.95,0.105),
@@ -358,6 +359,184 @@ local shopSearchBox = make("TextBox", {
 corner(shopSearchBox, 12)
 make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, shopSearchBox)
 
+-- Product detail page, including intentionally suspicious fictional ads/reviews.
+local productDetail = make("Frame", {
+	Name = "ProductDetail", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0, Visible = false,
+}, pageArea)
+local detailBack = make("TextButton", {
+	Position = UDim2.fromScale(0.025,0.025), Size = UDim2.fromScale(0.12,0.075),
+	BackgroundColor3 = Color3.fromRGB(232,237,243), BorderSizePixel = 0,
+	Text = "← Back", TextColor3 = Color3.fromRGB(0,0,0),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, productDetail)
+corner(detailBack, 6)
+local detailTitle = make("TextLabel", {
+	Position = UDim2.fromScale(0.04,0.12), Size = UDim2.fromScale(0.62,0.10),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "5 Gallon Fish Tank", TextColor3 = Color3.fromRGB(0,0,0),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, productDetail)
+local detailImagePanel = make("Frame", {
+	Position = UDim2.fromScale(0.04,0.25), Size = UDim2.fromScale(0.30,0.36),
+	BackgroundColor3 = Color3.fromRGB(222,239,245), BorderSizePixel = 0,
+}, productDetail)
+corner(detailImagePanel, 10)
+local detailImage = make("TextLabel", {
+	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
+	Font = Enum.Font.Gotham, Text = "🐟", TextScaled = true,
+}, detailImagePanel)
+local detailPrice = make("TextLabel", {
+	Position = UDim2.fromScale(0.38,0.27), Size = UDim2.fromScale(0.27,0.07),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "$39.99", TextColor3 = Color3.fromRGB(25,115,67),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, productDetail)
+local detailRating = make("TextLabel", {
+	Position = UDim2.fromScale(0.38,0.35), Size = UDim2.fromScale(0.27,0.07),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "★ 4.1 out of 5 (6 reviews)", TextColor3 = Color3.fromRGB(0,0,0),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, productDetail)
+local detailDescription = make("TextLabel", {
+	Position = UDim2.fromScale(0.38,0.44), Size = UDim2.fromScale(0.27,0.19),
+	BackgroundTransparency = 1, Font = Enum.Font.Gotham,
+	Text = "A compact starter aquarium for small spaces. Check the actual care needs of any fish before choosing a tank; five gallons is not suitable for goldfish.",
+	TextColor3 = Color3.fromRGB(0,0,0), TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
+	TextScaled = true,
+}, productDetail)
+
+local adPanel = make("Frame", {
+	Position = UDim2.fromScale(0.70,0.13), Size = UDim2.fromScale(0.26,0.49),
+	BackgroundColor3 = Color3.fromRGB(255,244,204), BorderSizePixel = 0,
+}, productDetail)
+corner(adPanel, 8)
+make("UIStroke", {Color = Color3.fromRGB(224,184,89), Thickness = 2}, adPanel)
+local adClose = make("TextButton", {
+	Position = UDim2.fromScale(0.84,0.025), Size = UDim2.fromScale(0.13,0.12),
+	BackgroundColor3 = Color3.fromRGB(225,225,225), BorderSizePixel = 0,
+	Text = "×", TextColor3 = Color3.fromRGB(0,0,0),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, adPanel)
+corner(adClose, 5)
+make("TextLabel", {
+	Position = UDim2.fromScale(0.07,0.15), Size = UDim2.fromScale(0.86,0.18),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "SPECIAL OFFER!", TextColor3 = Color3.fromRGB(165,85,20),
+	TextScaled = true,
+}, adPanel)
+make("TextLabel", {
+	Position = UDim2.fromScale(0.07,0.36), Size = UDim2.fromScale(0.86,0.25),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "GET A FISH BOWL NOW!", TextColor3 = Color3.fromRGB(0,0,0),
+	TextWrapped = true, TextScaled = true,
+}, adPanel)
+local adButton = make("TextButton", {
+	Position = UDim2.fromScale(0.10,0.70), Size = UDim2.fromScale(0.80,0.20),
+	BackgroundColor3 = Color3.fromRGB(218,105,49), BorderSizePixel = 0,
+	Text = "SEE THE DEAL", TextColor3 = Color3.new(1,1,1),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, adPanel)
+corner(adButton, 6)
+
+local reviewsTitle = make("TextLabel", {
+	Position = UDim2.fromScale(0.04,0.66), Size = UDim2.fromScale(0.90,0.07),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, productDetail)
+local reviewsText = make("TextLabel", {
+	Position = UDim2.fromScale(0.04,0.73), Size = UDim2.fromScale(0.90,0.24),
+	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
+	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
+	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+	TextYAlignment = Enum.TextYAlignment.Top, TextScaled = true,
+}, productDetail)
+corner(reviewsText, 6)
+
+local fakeVirusPopup = make("Frame", {
+	Name = "FakeVirusPopup", AnchorPoint = Vector2.new(0.5,0.5),
+	Position = UDim2.fromScale(0.5,0.5), Size = UDim2.fromScale(0.52,0.34),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
+	Visible = false, ZIndex = 30,
+}, productDetail)
+corner(fakeVirusPopup, 9)
+make("UIStroke", {Color = Color3.fromRGB(195,45,45), Thickness = 3}, fakeVirusPopup)
+local fakeVirusText = make("TextLabel", {
+	Position = UDim2.fromScale(0.06,0.10), Size = UDim2.fromScale(0.88,0.68),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "SECURITY WARNING\nThis suspicious link was blocked. No file was downloaded.",
+	TextColor3 = Color3.fromRGB(35,35,35), TextWrapped = true,
+	TextScaled = true, ZIndex = 31,
+}, fakeVirusPopup)
+local fakeVirusClose = make("TextButton", {
+	Position = UDim2.fromScale(0.25,0.79), Size = UDim2.fromScale(0.50,0.14),
+	BackgroundColor3 = Color3.fromRGB(55,105,165), BorderSizePixel = 0,
+	Text = "Close", TextColor3 = Color3.new(1,1,1),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+	ZIndex = 31,
+}, fakeVirusPopup)
+corner(fakeVirusClose, 5)
+
+local function showProduct(isBowl)
+	productDetail.Visible = true
+	shopWebsite.Visible = false
+	searchResults.Visible = false
+	searchHome.Visible = false
+	fakeVirusPopup.Visible = false
+	adPanel.Visible = not isBowl
+	if isBowl then
+		detailTitle.Text = "Glass Fish Bowl"
+		detailImage.Text = "🐠"
+		detailPrice.Text = "$29.99"
+		detailRating.Text = "★ 1.5 out of 5 (6 reviews)"
+		detailDescription.Text = "A decorative glass bowl advertised as an easy fish home. The reviews warn that it is cramped, difficult to maintain, and unsuitable for most fish."
+		reviewsTitle.Text = "Customer reviews — 1.5 / 5"
+		reviewsText.Text = "★☆☆☆☆  Scam. This is not a proper home for a fish.\n\n★☆☆☆☆  Waste of money. Much smaller than the ad made it look.\n\n★★☆☆☆  Looks cute, but it is hard to keep clean.\n\n★☆☆☆☆  The listing leaves out important care information.\n\n★★☆☆☆  Arrived safely, but I would not put a fish in it.\n\n★☆☆☆☆  Do not recommend."
+		addressText.Text = "https://shop.local/product/fish-bowl"
+	else
+		detailTitle.Text = "5 Gallon Fish Tank"
+		detailImage.Text = "🐟"
+		detailPrice.Text = "$39.99"
+		detailRating.Text = "★ 4.1 out of 5 (6 reviews)"
+		detailDescription.Text = "A compact glass aquarium with a clear viewing panel and simple rectangular design. Five gallons is only appropriate for species with suitable small-tank needs; it is far too small for goldfish."
+		reviewsTitle.Text = "Customer reviews — 4.1 / 5"
+		reviewsText.Text = "★★★★★  Nice clear glass and a good size for my desk.\n\n★★★★☆  Looks good, but the lid could fit better.\n\n★★★★☆  Easy to set up. I bought a separate filter.\n\n★★★★★  Great little tank for the right setup.\n\n★★★☆☆  A few scratches, but it works.\n\n★★★★☆  Good value. Read the size before buying."
+		addressText.Text = "https://shop.local/product/5-gallon-tank"
+	end
+end
+
+local botScamLink = make("TextButton", {
+	Position = UDim2.fromScale(0.04,0.92), Size = UDim2.fromScale(0.90,0.055),
+	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
+	Text = "WANT 999,999,999 ROBUX???  CLICK HERE!!!",
+	TextColor3 = Color3.fromRGB(25,85,190), TextScaled = true,
+	Visible = false, AutoButtonColor = false,
+}, productDetail)
+botScamLink.Activated:Connect(triggerFakeVirusLink)
+
+local function showShopListing()
+	productDetail.Visible = false
+	shopWebsite.Visible = true
+	fakeVirusPopup.Visible = false
+	addressText.Text = "https://shop.local"
+end
+detailBack.Activated:Connect(showShopListing)
+adClose.Activated:Connect(function() adPanel.Visible = false end)
+adButton.Activated:Connect(function() showProduct(true) end)
+fakeVirusClose.Activated:Connect(function() fakeVirusPopup.Visible = false end)
+
+local function triggerFakeVirusLink()
+	fakeVirusPopup.Visible = true
+	fakeVirusText.Text = "SECURITY WARNING\nSuspicious link blocked. No file was downloaded. This fake alert will disappear in 15 seconds."
+	task.delay(15, function()
+		if fakeVirusPopup.Parent and fakeVirusPopup.Visible then
+			fakeVirusPopup.Visible = false
+		end
+	end)
+end
+
 local productGrid = make("ScrollingFrame", {
 	Name = "ProductGrid", Position = UDim2.fromScale(0.035,0.56),
 	Size = UDim2.fromScale(0.93,0.40), BackgroundTransparency = 1,
@@ -366,15 +545,9 @@ local productGrid = make("ScrollingFrame", {
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, shopWebsite)
 local productData = {
-	{name = "Desk Lamp", price = "$24.99", art = "💡", color = Color3.fromRGB(255,225,156), accent = Color3.fromRGB(197,128,32), detail = "Adjustable light for your desk"},
-	{name = "Headphones", price = "$39.99", art = "🎧", color = Color3.fromRGB(194,222,255), accent = Color3.fromRGB(55,112,174), detail = "Comfortable everyday headphones"},
-	{name = "Desk Organizer", price = "$14.50", art = "🗂️", color = Color3.fromRGB(205,239,218), accent = Color3.fromRGB(48,139,91), detail = "Keep your workspace tidy"},
-	{name = "Travel Backpack", price = "$32.00", art = "🎒", color = Color3.fromRGB(255,207,218), accent = Color3.fromRGB(174,73,111), detail = "Room for school and daily essentials"},
-	{name = "Water Bottle", price = "$12.99", art = "🧴", color = Color3.fromRGB(197,238,239), accent = Color3.fromRGB(35,132,145), detail = "Reusable bottle for everyday use"},
-	{name = "Desk Clock", price = "$18.75", art = "⏰", color = Color3.fromRGB(229,213,255), accent = Color3.fromRGB(116,76,174), detail = "A simple clock for your desk"},
-	{name = "Notebook Set", price = "$9.99", art = "📚", color = Color3.fromRGB(255,229,190), accent = Color3.fromRGB(176,111,42), detail = "Colorful notebooks for notes and plans"},
-	{name = "Mini Plant", price = "$16.25", art = "🪴", color = Color3.fromRGB(207,239,194), accent = Color3.fromRGB(74,135,59), detail = "A little greenery for your room"},
+	{name = "5 Gallon Fish Tank", price = "$39.99", art = "🐟", color = Color3.fromRGB(204,232,240), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium"},
 }
+local productCardButton
 for i, product in ipairs(productData) do
 	local card = make("Frame", {
 		Position = UDim2.fromOffset(0,(i-1)*126), Size = UDim2.new(1,-14,0,112),
@@ -409,8 +582,12 @@ for i, product in ipairs(productData) do
 		Text = product.price, TextColor3 = product.accent,
 		TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
 	}, card)
+	productCardButton = make("TextButton", {
+		Name = "OpenFiveGallonTank", Size = UDim2.fromScale(1,1),
+		BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
+	}, card)
+	productCardButton.Activated:Connect(function() showProduct(false) end)
 end
-
 local function submitWebSearch()
 	local query = string.gsub(webSearchBox.Text, "^%s*(.-)%s*$", "%1")
 	if query == "" then return end
@@ -463,6 +640,8 @@ local function resetBrowserPage()
 	searchHome.Visible = true
 	searchResults.Visible = false
 	shopWebsite.Visible = false
+	productDetail.Visible = false
+	fakeVirusPopup.Visible = false
 	webSearchBox.Text = ""
 	shopSearchBox.Text = ""
 	resultsQuery.Text = "Search results"
@@ -547,8 +726,22 @@ local function clickAtCursor()
 	if not desktopReady or not cursor.Visible then return end
 
 	if browserWindow.Visible then
-		if inside(maximize) then
-			maximize:Activate()
+		if productDetail.Visible then
+			if fakeVirusPopup.Visible and inside(fakeVirusClose) then
+				fakeVirusClose:Activate()
+			elseif inside(detailBack) then
+				detailBack:Activate()
+			elseif adPanel.Visible and inside(adClose) then
+				adClose:Activate()
+			elseif adPanel.Visible and inside(adButton) then
+				adButton:Activate()
+			elseif inside(botScamLink) and botScamLink.Visible then
+				triggerFakeVirusLink()
+			elseif inside(fakeVirusText) and fakeVirusPopup.Visible then
+				triggerFakeVirusLink()
+			end
+		elseif inside(maximize) then
+			toggleBrowserMaximize()
 		elseif inside(close) then
 			browserWindow.Visible = false
 			browserOpen = false
@@ -565,6 +758,8 @@ local function clickAtCursor()
 			webSearchBox:ReleaseFocus()
 		elseif inside(shopSearchBox) and shopWebsite.Visible then
 			shopSearchBox:CaptureFocus()
+		elseif shopWebsite.Visible and productCardButton and inside(productCardButton) then
+			showProduct(false)
 		end
 	else
 		if inside(browserShortcut) or inside(taskBrowser) then
