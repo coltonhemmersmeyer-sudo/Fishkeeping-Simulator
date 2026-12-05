@@ -61,7 +61,21 @@ handIK.Enabled = false
 handIK.Parent = humanoid
 
 local function updateTarget()
-	handTarget.CFrame = mouseBaseCFrame * CFrame.new(
+	-- Bring the resting hand target slightly toward the seated player.
+	-- This compensates for the chair being a little farther from the desk,
+	-- without moving the mouse prop or changing the cursor travel limits.
+	local towardPlayer = Vector3.zero
+	if humanoid.RootPart then
+		local flatDirection = humanoid.RootPart.Position - mouseBaseCFrame.Position
+		flatDirection = Vector3.new(flatDirection.X, 0, flatDirection.Z)
+		if flatDirection.Magnitude > 0.001 then
+			towardPlayer = flatDirection.Unit * 0.22
+		end
+	end
+
+	local targetPosition = mouseBaseCFrame.Position + towardPlayer
+	local targetRotation = mouseBaseCFrame.Rotation
+	handTarget.CFrame = CFrame.new(targetPosition) * targetRotation * CFrame.new(
 		offsetX,
 		TARGET_HEIGHT,
 		offsetZ
