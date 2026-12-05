@@ -41,6 +41,10 @@ local clickHeld = false
 local interactionReady = false
 local wasAtComputer = false
 
+local function computerPowered()
+	return setup:GetAttribute("ComputerPowered") == true
+end
+
 local cameraEvent = ReplicatedStorage:WaitForChild("ChairCameraEvent")
 cameraEvent.OnClientEvent:Connect(function(action)
 	if action == "ComputerReady" and humanoid.SeatPart == seat then
@@ -96,7 +100,7 @@ UserInputService.InputChanged:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.MouseMovement then
 		return
 	end
-	if humanoid.SeatPart ~= seat or not interactionReady then
+	if humanoid.SeatPart ~= seat or not interactionReady or not computerPowered() then
 		return
 	end
 
@@ -122,7 +126,7 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if gameProcessed or not isMouseButton(input) then
 		return
 	end
-	if humanoid.SeatPart == seat and interactionReady then
+	if humanoid.SeatPart == seat and interactionReady and computerPowered() then
 		clickHeld = true
 	end
 end)
@@ -149,11 +153,12 @@ RunService.RenderStepped:Connect(function(deltaTime)
 	end
 
 	-- Smoothly dip the hand while either mouse button is held.
-	local desiredClickAmount = (atComputer and interactionReady and clickHeld) and 1 or 0
+	local powered = computerPowered()
+	local desiredClickAmount = (atComputer and interactionReady and powered and clickHeld) and 1 or 0
 	local smoothing = 1 - math.exp(-deltaTime * 22)
 	clickAmount += (desiredClickAmount - clickAmount) * smoothing
 	updateTarget()
 
-	handIK.Enabled = atComputer and interactionReady
+	handIK.Enabled = atComputer and interactionReady and powered
 	wasAtComputer = atComputer
 end)
