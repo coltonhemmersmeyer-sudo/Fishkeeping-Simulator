@@ -119,10 +119,15 @@ end)
 -- << Free mouse toggle >> --
 
 UserInputService.InputBegan:Connect(function(InputObject)
+	-- Do not let keys typed into the browser (including F) change the
+	-- first-person camera or mouse-lock mode.
+	if UserInputService:GetFocusedTextBox() ~= nil then
+		return
+	end
+
 	if InputObject.UserInputType == Enum.UserInputType.Keyboard
 		and InputObject.KeyCode == CanToggleMouse.activationkey
 		and CanToggleMouse.allowed then
-
 		FreeMouse = not FreeMouse
 	end
 end)
@@ -260,7 +265,10 @@ RunService.RenderStepped:Connect(function()
 		Humanoid.AutoRotate = true
 	end
 
-	if FreeMouse or not CanToggleMouse.allowed then
+	-- Text entry needs a normal pointer. Once the TextBox releases focus,
+	-- restore the normal first-person mouse lock automatically.
+	local typingInComputer = UserInputService:GetFocusedTextBox() ~= nil
+	if typingInComputer or FreeMouse or not CanToggleMouse.allowed then
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	else
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
