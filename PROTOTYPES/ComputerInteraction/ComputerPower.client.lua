@@ -95,55 +95,71 @@ cameraEvent.OnClientEvent:Connect(function(action)
 	end
 end)
 
-UserInputService.InputBegan:Connect(function(input)
+local eHeld = false
+local E_HOLD_TO_POWER_OFF = 1.0
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if input.KeyCode ~= Enum.KeyCode.E then
 		return
 	end
-	if not ready or humanoid.SeatPart ~= seat then
+
+	-- Do not treat E typed into a browser/search TextBox as a computer command.
+	if UserInputService:GetFocusedTextBox() ~= nil then
 		return
 	end
-	if sequenceRunning then
+	if gameProcessed or not ready or humanoid.SeatPart ~= seat or sequenceRunning then
 		return
 	end
 
 	if powered then
-		sequenceRunning = true
-		powerEvent:FireServer()
-		powered = false
-		setup:SetAttribute("ComputerMouseReady", false)
-		setup:SetAttribute("ComputerZoomed", false)
-		leftIK.Enabled = false
-		sequenceRunning = false
+		-- Turning the computer off requires a deliberate one-second hold.
+		eHeld = true
+		task.delay(E_HOLD_TO_POWER_OFF, function()
+			if not eHeld or not powered or not ready
+				or humanoid.SeatPart ~= seat or sequenceRunning then
+				return
+			end
+
+			sequenceRunning = true
+			powerEvent:FireServer()
+			powered = false
+			setup:SetAttribute("ComputerMouseReady", false)
+			setup:SetAttribute("ComputerZoomed", false)
+			leftIK.Enabled = false
+			sequenceRunning = false
+		end)
 		return
 	end
 
+	-- Powering on remains a normal E press.
 	sequenceRunning = true
 
-	-- Reach to the top of the physical power button.
 	local buttonTop = powerButton.CFrame
 		* CFrame.new(0, powerButton.Size.Y * 0.5 + 0.07, 0)
 
 	handTarget.CFrame = buttonTop
 	leftIK.Enabled = true
 
-	-- Give IK a moment to reach the button, then make a small press.
 	task.wait(0.45)
 	tweenTarget(buttonTop * CFrame.new(0, -0.055, 0), 0.16)
 
-	-- Power indicator: switch the actual button part to Neon red.
 	powerButton.Material = Enum.Material.Neon
 	powerButton.Color = Color3.fromRGB(255, 35, 35)
 	powerEvent:FireServer()
 
 	task.wait(0.12)
-
-	-- Move the same left hand from the button to the keyboard marker.
 	tweenTarget(keyboardTarget.CFrame, 0.65)
 
 	powered = true
 	setup:SetAttribute("ComputerMouseReady", true)
 	setup:SetAttribute("ComputerZoomed", true)
 	sequenceRunning = false
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.E then
+		eHeld = false
+	end
 end)
 
 -- If the player leaves the computer during the sequence, stop holding
