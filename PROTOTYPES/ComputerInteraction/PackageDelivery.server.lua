@@ -12,7 +12,7 @@
 -- Required ServerStorage models:
 --   FishBowl (Model)
 --   5GallonFishTank (Model)
---   Camera (Model)
+--   FishCamera (Model)
 --
 -- The DeliveryBox template is moved into ServerStorage at runtime. Each accepted
 -- purchase queues a delivery. A player must pick up, carry, place, then unbox it.
@@ -24,13 +24,16 @@ local ServerStorage = game:GetService("ServerStorage")
 local spawnPart = workspace:WaitForChild("PackageSpawn")
 local tankStandPart = workspace:WaitForChild("PackageStand")
 local fishBowlStandPart = workspace:WaitForChild("PackageFishBowlStand")
-local cameraStandPart = workspace:WaitForChild("PackageCameraStand")
+local cameraStandPart = workspace:FindFirstChild("PackageCameraStand") or fishBowlStandPart
+if not workspace:FindFirstChild("PackageCameraStand") then
+	warn("PackageDelivery: PackageCameraStand is missing; camera packages will temporarily use PackageFishBowlStand.")
+end
 local boxTemplate = workspace:WaitForChild("DeliveryBox")
 
 assert(spawnPart:IsA("BasePart"), "PackageSpawn must be a BasePart.")
 assert(tankStandPart:IsA("BasePart"), "PackageStand must be a BasePart.")
 assert(fishBowlStandPart:IsA("BasePart"), "PackageFishBowlStand must be a BasePart.")
-assert(cameraStandPart:IsA("BasePart"), "PackageCameraStand must be a BasePart.")
+assert(cameraStandPart:IsA("BasePart"), "Camera delivery stand must be a BasePart.")
 assert(boxTemplate:IsA("Model"), "DeliveryBox must be a Model.")
 
 local economyRemote = ReplicatedStorage:FindFirstChild("EconomyRemote")
@@ -55,7 +58,7 @@ local standPrompts = {}
 
 local PRICE_CENTS = {tank = 3999, bowl = 2999, camera = 4999}
 local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl", camera = "Digital Fish Camera"}
-local PRODUCT_MODELS = {tank = "5GallonFishTank", bowl = "FishBowl", camera = "Camera"}
+local PRODUCT_MODELS = {tank = "5GallonFishTank", bowl = "FishBowl", camera = "FishCamera"}
 
 local templateFolder = ServerStorage:FindFirstChild("DeliveryTemplates")
 if not templateFolder then
