@@ -451,7 +451,7 @@ make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)},
 local productDetail = make("ScrollingFrame", {
 	Name = "ProductDetail", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0, Visible = false,
-	CanvasSize = UDim2.new(0,0,0,1320), CanvasPosition = Vector2.new(0,0),
+	CanvasSize = UDim2.new(0,0,0,1420), CanvasPosition = Vector2.new(0,0),
 	ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 18,
 	ScrollBarImageColor3 = Color3.fromRGB(105,125,150), AutomaticCanvasSize = Enum.AutomaticSize.None,
 }, pageArea)
@@ -648,9 +648,9 @@ local function attemptPurchase()
 		purchased[currentProductKey] = true
 		lastBankActivity = "Purchased " .. (currentProductKey == "tank" and "5 Gallon Fish Tank" or "Glass Fish Bowl") .. "  (" .. formatMoney(price) .. ")"
 		refreshBank()
+		refreshPurchaseButton(currentProductKey)
 		purchaseMessage.Text = "Purchase successful! Money deducted from your account."
 		purchaseMessage.TextColor3 = Color3.fromRGB(35,125,70)
-		refreshPurchaseButton(currentProductKey)
 	end
 
 	task.delay(0.35, function()
@@ -709,7 +709,7 @@ local function showProduct(isBowl)
 end
 
 botScamLink = make("TextButton", {
-	Position = UDim2.new(0.035,0,0,1200), Size = UDim2.new(0.92,0,0,70),
+	Position = UDim2.new(0.035,0,0,1310), Size = UDim2.new(0.92,0,0,70),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "WANT 999,999,999 ROBUX???  CLICK HERE!!!",
 	TextColor3 = Color3.fromRGB(25,85,190), TextSize = 28, TextWrapped = true,
