@@ -488,6 +488,7 @@ local function showProduct(isBowl)
 	searchHome.Visible = false
 	fakeVirusPopup.Visible = false
 	adPanel.Visible = not isBowl
+	botScamLink.Visible = isBowl
 	if isBowl then
 		detailTitle.Text = "Glass Fish Bowl"
 		detailImage.Text = "🐠"
