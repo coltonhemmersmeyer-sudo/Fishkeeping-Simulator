@@ -1,14 +1,14 @@
 -- FISHKEEPING SIMULATOR
--- COMPUTER MOUSE HAND FOLLOW
+-- COMPUTER MOUSE + RIGHT HAND FOLLOW
 -- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
 --
--- This is intentionally separate from the first-person camera and chair scripts.
--- It uses the same R15 IKControl technique as the chair-pull hand reach:
--- the right hand follows a target positioned on the computer mouse.
+-- The visible mouse prop follows the hand across the desk.
+-- The R15 right hand follows the mouse and dips slightly on left/right click.
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 local character = player.Character or player.CharacterAdded:Wait()
@@ -17,32 +17,31 @@ local humanoid = character:WaitForChild("Humanoid")
 local setup = workspace:WaitForChild("Computer Model Prototype")
 local chair = setup:WaitForChild("Chair")
 local seat = chair:WaitForChild("Seat")
+local mouseProp = setup:WaitForChild("Mouse")
 local handTarget = setup:WaitForChild("MouseHandTarget")
 
+assert(mouseProp:IsA("PVInstance"), "Mouse must be a Model or BasePart.")
 assert(handTarget:IsA("BasePart"), "MouseHandTarget must be a Part or other BasePart.")
 
 -- Mouse model pivot supplied by the user.
--- The target sits slightly above that point, on the mouse surface.
 local mouseBaseCFrame =
 	CFrame.new(-0.773, 3.469, -34.591)
 	* CFrame.Angles(0, math.rad(180), 0)
 
--- Maximum travel from the center of the mouse, in its local X/Z directions.
--- These limits keep the hand on the mouse instead of following the cursor
--- across the whole desk.
 local MAX_TRAVEL_X = 0.28
 local MAX_TRAVEL_Z = 0.36
 local MOVEMENT_SCALE = 0.0024
 local TARGET_HEIGHT = 0.17
+local CLICK_DIP = 0.045
 
 local offsetX = 0
 local offsetZ = 0
+local clickAmount = 0
+local clickHeld = false
 local interactionReady = false
 local wasAtComputer = false
 
--- The server sends this only after the complete chair-entry sequence,
--- including the chair's return to its normal position, has finished.
-local cameraEvent = game:GetService("ReplicatedStorage"):WaitForChild("ChairCameraEvent")
+local cameraEvent = ReplicatedStorage:WaitForChild("ChairCameraEvent")
 cameraEvent.OnClientEvent:Connect(function(action)
 	if action == "ComputerReady" and humanoid.SeatPart == seat then
 		interactionReady = true
@@ -71,9 +70,6 @@ handIK.Enabled = false
 handIK.Parent = humanoid
 
 local function updateTarget()
-	-- Bring the resting hand target slightly toward the seated player.
-	-- This compensates for the chair being a little farther from the desk,
-	-- without moving the mouse prop or changing the cursor travel limits.
 	local towardPlayer = Vector3.zero
 	if humanoid.RootPart then
 		local flatDirection = humanoid.RootPart.Position - mouseBaseCFrame.Position
@@ -83,13 +79,15 @@ local function updateTarget()
 		end
 	end
 
-	local targetPosition = mouseBaseCFrame.Position + towardPlayer
-	local targetRotation = mouseBaseCFrame.Rotation
-	handTarget.CFrame = CFrame.new(targetPosition) * targetRotation * CFrame.new(
-		offsetX,
-		TARGET_HEIGHT,
-		offsetZ
-	)
+	-- Move the visible mouse prop and the hand target together.
+	-- PivotTo supports both Models and individual BaseParts.
+	local movedMousePivot = mouseBaseCFrame * CFrame.new(offsetX, 0, offsetZ)
+	mouseProp:PivotTo(movedMousePivot)
+
+	local targetPosition = movedMousePivot.Position + towardPlayer
+	handTarget.CFrame = CFrame.new(targetPosition)
+		* mouseBaseCFrame.Rotation
+		* CFrame.new(0, TARGET_HEIGHT - clickAmount * CLICK_DIP, 0)
 end
 
 updateTarget()
@@ -98,12 +96,10 @@ UserInputService.InputChanged:Connect(function(input)
 	if input.UserInputType ~= Enum.UserInputType.MouseMovement then
 		return
 	end
-
 	if humanoid.SeatPart ~= seat then
 		return
 	end
 
-	-- Mouse movement is converted into a small hand movement across the mouse.
 	offsetX = math.clamp(
 		offsetX + input.Delta.X * MOVEMENT_SCALE,
 		-MAX_TRAVEL_X,
@@ -117,22 +113,47 @@ UserInputService.InputChanged:Connect(function(input)
 	updateTarget()
 end)
 
-RunService.RenderStepped:Connect(function()
+local function isMouseButton(input)
+	return input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.MouseButton2
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed or not isMouseButton(input) then
+		return
+	end
+	if humanoid.SeatPart == seat and interactionReady then
+		clickHeld = true
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if isMouseButton(input) then
+		clickHeld = false
+	end
+end)
+
+RunService.RenderStepped:Connect(function(deltaTime)
 	local atComputer = humanoid.SeatPart == seat
 
 	if not atComputer then
-		-- Standing up or leaving the computer immediately hides the hand.
 		interactionReady = false
+		clickHeld = false
 	end
 
 	if atComputer and not wasAtComputer then
 		offsetX = 0
 		offsetZ = 0
+		clickAmount = 0
 		updateTarget()
 	end
 
-	-- Being seated is not enough: wait for the server's end-of-animation signal.
+	-- Smoothly dip the hand while either mouse button is held.
+	local desiredClickAmount = (atComputer and interactionReady and clickHeld) and 1 or 0
+	local smoothing = 1 - math.exp(-deltaTime * 22)
+	clickAmount += (desiredClickAmount - clickAmount) * smoothing
+	updateTarget()
+
 	handIK.Enabled = atComputer and interactionReady
 	wasAtComputer = atComputer
 end)
-
