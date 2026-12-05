@@ -171,7 +171,8 @@ local taskBrowser = make("TextButton", {
 }, taskbar)
 corner(taskBrowser, 5)
 
--- Browser application window, displaying the Shop website.
+-- Browser application. It opens on a neutral web-search homepage.
+-- The player searches for "Shop", clicks the result, and then visits the Shop site.
 local browserWindow = make("Frame", {
 	Name = "BrowserWindow", Position = UDim2.fromScale(0.12,0.09),
 	Size = UDim2.fromScale(0.76,0.79), BackgroundColor3 = Color3.fromRGB(242,245,249),
@@ -200,105 +201,165 @@ corner(close, 5)
 
 local address = make("Frame", {
 	Position = UDim2.fromScale(0.025,0.16), Size = UDim2.fromScale(0.95,0.105),
-	BackgroundColor3 = Color3.fromRGB(229,234,241), BorderSizePixel = 0,
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
 }, browserWindow)
 corner(address, 7)
-make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.12),
-	Size = UDim2.fromScale(0.12,0.76), Font = Enum.Font.Gotham,
-	Text = "⌕", TextColor3 = Color3.fromRGB(100,112,128), TextScaled = true,
-}, address)
 local addressText = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.13,0.12),
-	Size = UDim2.fromScale(0.82,0.76), Font = Enum.Font.Gotham,
-	Text = "browser://shop", TextColor3 = Color3.fromRGB(73,85,101),
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.12),
+	Size = UDim2.fromScale(0.94,0.76), Font = Enum.Font.Gotham,
+	Text = "https://search.local", TextColor3 = Color3.fromRGB(73,85,101),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, address)
 
-local shopWebsite = make("Frame", {
-	Name = "ShopWebsite", Position = UDim2.fromScale(0,0.30),
-	Size = UDim2.fromScale(1,0.70), BackgroundColor3 = Color3.fromRGB(248,250,252),
+local pageArea = make("Frame", {
+	Name = "WebPage", Position = UDim2.fromScale(0,0.30),
+	Size = UDim2.fromScale(1,0.70), BackgroundColor3 = Color3.fromRGB(255,255,255),
 	BorderSizePixel = 0,
 }, browserWindow)
 
+-- Search-engine homepage (generic; not branded as Google).
+local searchHome = make("Frame", {
+	Name = "SearchHome", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
+}, pageArea)
 make("TextLabel", {
 	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
-	Position = UDim2.fromScale(0.5,0.16), Size = UDim2.fromScale(0.8,0.17),
+	Position = UDim2.fromScale(0.5,0.20), Size = UDim2.fromScale(0.65,0.18),
+	Font = Enum.Font.GothamBold, Text = "Search",
+	TextColor3 = Color3.fromRGB(66,111,164), TextScaled = true,
+}, searchHome)
+local webSearchBox = make("TextBox", {
+	Name = "WebSearchBox", AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.43), Size = UDim2.fromScale(0.66,0.13),
+	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0,
+	Font = Enum.Font.Gotham, Text = "", PlaceholderText = "Search the web",
+	PlaceholderColor3 = Color3.fromRGB(135,146,160), TextColor3 = Color3.fromRGB(40,50,63),
+	TextSize = 22, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
+}, searchHome)
+corner(webSearchBox, 18)
+make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, webSearchBox)
+local webSearchButton = make("TextButton", {
+	AnchorPoint = Vector2.new(0.5,0), Position = UDim2.fromScale(0.5,0.62),
+	Size = UDim2.fromScale(0.18,0.12), BackgroundColor3 = Color3.fromRGB(65,111,164),
+	BorderSizePixel = 0, Text = "Search", TextColor3 = C.white,
+	Font = Enum.Font.Gotham, TextScaled = true, AutoButtonColor = false,
+}, searchHome)
+corner(webSearchButton, 7)
+
+-- Search results page. The Shop result is a real clickable link within this prototype.
+local searchResults = make("Frame", {
+	Name = "SearchResults", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0, Visible = false,
+}, pageArea)
+local resultsQuery = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.055,0.04),
+	Size = UDim2.fromScale(0.88,0.09), Font = Enum.Font.Gotham,
+	Text = "Search results", TextColor3 = Color3.fromRGB(75,87,103),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, searchResults)
+local shopResult = make("TextButton", {
+	Position = UDim2.fromScale(0.055,0.19), Size = UDim2.fromScale(0.88,0.25),
+	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0,
+	Text = "", AutoButtonColor = false,
+}, searchResults)
+corner(shopResult, 7)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
+	Size = UDim2.fromScale(0.94,0.34), Font = Enum.Font.Gotham,
+	Text = "shop.local", TextColor3 = Color3.fromRGB(65,125,88),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, shopResult)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.43),
+	Size = UDim2.fromScale(0.94,0.43), Font = Enum.Font.GothamBold,
+	Text = "Shop - Everyday products", TextColor3 = Color3.fromRGB(45,102,165),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, shopResult)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.055,0.48),
+	Size = UDim2.fromScale(0.88,0.13), Font = Enum.Font.Gotham,
+	Text = "Browse useful products for your home, desk, and everyday life.",
+	TextColor3 = Color3.fromRGB(100,112,128), TextXAlignment = Enum.TextXAlignment.Left,
+	TextScaled = true,
+}, searchResults)
+
+-- Shop website, hidden until the player clicks its search result.
+local shopWebsite = make("Frame", {
+	Name = "ShopWebsite", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0, Visible = false,
+}, pageArea)
+make("TextLabel", {
+	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.08), Size = UDim2.fromScale(0.8,0.18),
 	Font = Enum.Font.GothamBold, Text = "Shop",
 	TextColor3 = Color3.fromRGB(47,91,139), TextScaled = true,
 }, shopWebsite)
 make("TextLabel", {
 	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
-	Position = UDim2.fromScale(0.5,0.33), Size = UDim2.fromScale(0.8,0.07),
-	Font = Enum.Font.Gotham, Text = "Browse products for everyday life.",
+	Position = UDim2.fromScale(0.5,0.25), Size = UDim2.fromScale(0.8,0.08),
+	Font = Enum.Font.Gotham, Text = "Everyday products, all in one place.",
 	TextColor3 = Color3.fromRGB(100,112,128), TextScaled = true,
 }, shopWebsite)
-
-local searchBox = make("TextBox", {
-	Name = "SearchBox", AnchorPoint = Vector2.new(0.5,0),
-	Position = UDim2.fromScale(0.5,0.47), Size = UDim2.fromScale(0.62,0.12),
+local shopSearchBox = make("TextBox", {
+	Name = "ShopSearchBox", AnchorPoint = Vector2.new(0.5,0),
+	Position = UDim2.fromScale(0.5,0.40), Size = UDim2.fromScale(0.62,0.12),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", PlaceholderText = "Search products",
 	PlaceholderColor3 = Color3.fromRGB(135,146,160), TextColor3 = Color3.fromRGB(40,50,63),
 	TextSize = 20, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
 }, shopWebsite)
-corner(searchBox, 18)
-make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, searchBox)
-
-local searchButton = make("TextButton", {
-	AnchorPoint = Vector2.new(0.5,0), Position = UDim2.fromScale(0.5,0.65),
-	Size = UDim2.fromScale(0.19,0.11), BackgroundColor3 = Color3.fromRGB(55,112,174),
-	BorderSizePixel = 0, Text = "Search", TextColor3 = C.white,
-	Font = Enum.Font.Gotham, TextScaled = true, AutoButtonColor = false,
-}, shopWebsite)
-corner(searchButton, 7)
-
-local resultPanel = make("Frame", {
-	Name = "ProductResults", Position = UDim2.fromScale(0.07,0.80),
-	Size = UDim2.fromScale(0.86,0.15), BackgroundColor3 = Color3.fromRGB(235,240,246),
-	BorderSizePixel = 0, Visible = false,
-}, shopWebsite)
-corner(resultPanel, 6)
-local resultText = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
-	Size = UDim2.fromScale(0.68,0.84), Font = Enum.Font.Gotham,
-	Text = "", TextColor3 = Color3.fromRGB(70,82,98),
-	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+corner(shopSearchBox, 12)
+make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, shopSearchBox)
+local productResults = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.59),
+	Size = UDim2.fromScale(0.84,0.32), Font = Enum.Font.Gotham,
+	Text = "Everyday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50",
+	TextColor3 = Color3.fromRGB(70,82,98), TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
 	TextScaled = true,
-}, resultPanel)
-local addToCartButton = make("TextButton", {
-	Position = UDim2.fromScale(0.73,0.20), Size = UDim2.fromScale(0.24,0.60),
-	BackgroundColor3 = Color3.fromRGB(55,132,91), BorderSizePixel = 0,
-	Text = "Add to cart", TextColor3 = C.white, Font = Enum.Font.GothamBold,
-	TextScaled = true, AutoButtonColor = false,
-}, resultPanel)
-corner(addToCartButton, 6)
-local cartLabel = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.70,0.14),
-	Size = UDim2.fromScale(0.27,0.68), Font = Enum.Font.GothamBold,
-	Text = "Cart: 0", TextColor3 = Color3.fromRGB(42,52,66),
-	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Right,
-}, browserTop)
+}, shopWebsite)
 
-local function showSearch()
-	local query = string.gsub(searchBox.Text, "^%s*(.-)%s*$", "%1")
+local function submitWebSearch()
+	local query = string.gsub(webSearchBox.Text, "^%s*(.-)%s*$", "%1")
 	if query == "" then return end
-	addressText.Text = "browser://shop/search/" .. query
-	resultText.Text = "Results for: " .. query .. "\n\nEveryday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50"
-	resultPanel.Visible = true
+	resultsQuery.Text = 'Search results for "' .. query .. '"'
+	addressText.Text = "https://search.local/?q=" .. query
+	searchHome.Visible = false
+	shopWebsite.Visible = false
+	searchResults.Visible = true
 end
-searchButton.Activated:Connect(showSearch)
-searchBox.FocusLost:Connect(function(enterPressed)
-	if enterPressed then showSearch() end
+webSearchButton.Activated:Connect(submitWebSearch)
+webSearchBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then submitWebSearch() end
+end)
+
+local function openShopResult()
+	searchResults.Visible = false
+	searchHome.Visible = false
+	shopWebsite.Visible = true
+	addressText.Text = "https://shop.local"
+end
+shopResult.Activated:Connect(openShopResult)
+
+local function submitShopSearch()
+	local query = string.gsub(shopSearchBox.Text, "^%s*(.-)%s*$", "%1")
+	if query == "" then
+		productResults.Text = "Everyday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50"
+	else
+		productResults.Text = 'Products matching "' .. query .. '":\nEveryday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50'
+	end
+end
+shopSearchBox.FocusLost:Connect(function(enterPressed)
+	if enterPressed then submitShopSearch() end
 end)
 
 -- Cursor is part of the monitor's SurfaceGui.
 local cursor = make("TextLabel", {
 	Name = "HardwareCursor", Position = UDim2.fromOffset(cursorX,cursorY),
-	Size = UDim2.fromOffset(30,38), AnchorPoint = Vector2.new(0.08,0.06),
+	Size = UDim2.fromOffset(40,50), AnchorPoint = Vector2.new(0.08,0.06),
 	BackgroundTransparency = 1, Font = Enum.Font.ArialBold, Text = "↖",
 	TextColor3 = Color3.new(1,1,1), TextStrokeColor3 = Color3.fromRGB(10,15,22),
-	TextStrokeTransparency = 0, TextSize = 30, Rotation = -18,
+	TextStrokeTransparency = 0, TextSize = 40, Rotation = -18,
 	ZIndex = 100, Visible = false,
 }, desktop)
 
@@ -365,15 +426,18 @@ local function clickAtCursor()
 		if inside(close) then
 			browserWindow.Visible = false
 			browserOpen = false
-			searchBox:ReleaseFocus()
-		elseif inside(searchBox) then
-			searchBox:CaptureFocus()
-		elseif inside(searchButton) then
-			showSearch()
-			searchBox:ReleaseFocus()
-		elseif inside(addToCartButton) and resultPanel.Visible then
-			cartCount += 1
-			cartLabel.Text = "Cart: " .. tostring(cartCount)
+			webSearchBox:ReleaseFocus()
+			shopSearchBox:ReleaseFocus()
+		elseif inside(webSearchBox) then
+			webSearchBox:CaptureFocus()
+		elseif inside(webSearchButton) then
+			submitWebSearch()
+			webSearchBox:ReleaseFocus()
+		elseif inside(shopResult) and searchResults.Visible then
+			openShopResult()
+			webSearchBox:ReleaseFocus()
+		elseif inside(shopSearchBox) and shopWebsite.Visible then
+			shopSearchBox:CaptureFocus()
 		end
 	else
 		if inside(browserShortcut) or inside(taskBrowser) then
@@ -414,7 +478,8 @@ setup:GetAttributeChangedSignal("ComputerPowered"):Connect(function()
 		browserWindow.Visible = false
 		browserOpen = false
 		cursor.Visible = false
-		searchBox:ReleaseFocus()
+		webSearchBox:ReleaseFocus()
+		shopSearchBox:ReleaseFocus()
 		setVisible()
 	end
 end)
