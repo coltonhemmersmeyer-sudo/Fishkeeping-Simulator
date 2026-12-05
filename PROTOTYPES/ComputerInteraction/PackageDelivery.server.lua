@@ -45,6 +45,7 @@ local walletByPlayer = {}
 local activeDelivery = {}
 local deliveryQueues = {}
 local busyByPlayer = {}
+local standPrompt = nil
 
 local PRICE_CENTS = {tank = 3999, bowl = 2999}
 local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl"}
@@ -217,104 +218,12 @@ local function spawnNextDelivery(player)
 		busyByPlayer[player] = nil
 		carryRemote:FireClient(player, "CarryStart", box)
 
-		local standPrompt = standPart:FindFirstChild("PackageStandPrompt")
-		if not standPrompt then
-			standPrompt = createPrompt(standPart, "PackageStandPrompt", "Place package", 1.15)
-		end
-		standPrompt.ObjectText = "Package Stand"
 		delivery.standPrompt = standPrompt
-		standPrompt.Enabled = true
+		if standPrompt then
+			standPrompt.ObjectText = "Package Stand"
+			standPrompt.Enabled = true
+		end
 	end)
-
-	-- A single shared stand prompt is routed to the player who currently owns a carried package.
-	local standPrompt = standPart:FindFirstChild("PackageStandPrompt")
-	if not standPrompt then
-		standPrompt = createPrompt(standPart, "PackageStandPrompt", "Place package", 1.15)
-		standPrompt.Enabled = false
-		standPrompt.Triggered:Connect(function(triggeringPlayer)
-			local current = activeDelivery[triggeringPlayer]
-			if not current or current.state ~= "Carried" or busyByPlayer[triggeringPlayer] then
-				if current and current.state == "Placed" then
-					-- handled by the placed-state branch below
-				else
-					return
-				end
-			end
-
-			local owner = triggeringPlayer
-			current = activeDelivery[owner]
-			if not current or current.standPrompt ~= standPrompt then return end
-
-			if current.state == "Carried" then
-				local character = owner.Character
-				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-				if not humanoid or humanoid.Health <= 0 then return end
-
-				busyByPlayer[owner] = true
-				current.state = "Placing"
-				carryRemote:FireClient(owner, "PlaceBegin", current.box)
-				task.wait(0.75)
-
-				if current.weld then current.weld:Destroy() current.weld = nil end
-				if current.box and current.box.Parent then
-					local _, bounds = current.box:GetBoundingBox()
-					local targetPosition = standPart.Position
-						+ Vector3.new(0, standPart.Size.Y / 2 + bounds.Y / 2, 0)
-					local targetPivot = CFrame.new(targetPosition) * current.box:GetPivot().Rotation
-					current.box:PivotTo(targetPivot)
-					setModelAnchored(current.box, true)
-					for _, descendant in ipairs(current.box:GetDescendants()) do
-						if descendant:IsA("BasePart") then
-							descendant.CanCollide = true
-							descendant.Massless = false
-						end
-					end
-					current.state = "Placed"
-					setPrompt(standPrompt, "Unbox", 1.15)
-					carryRemote:FireClient(owner, "Placed", current.box)
-				end
-				busyByPlayer[owner] = nil
-			elseif current.state == "Placed" then
-				busyByPlayer[owner] = true
-				current.state = "Unboxing"
-				standPrompt.Enabled = false
-				carryRemote:FireClient(owner, "UnboxBegin", current.box)
-				task.wait(0.85)
-
-				local modelName = PRODUCT_MODELS[current.productKey]
-				local productTemplate = ServerStorage:FindFirstChild(modelName)
-				if not productTemplate or not productTemplate:IsA("Model") then
-					warn("PackageDelivery: Put a Model named " .. modelName .. " in ServerStorage.")
-					current.state = "Placed"
-					setPrompt(standPrompt, "Unbox", 1.15)
-					standPrompt.Enabled = true
-					busyByPlayer[owner] = nil
-					carryRemote:FireClient(owner, "UnboxFailed")
-					return
-				end
-
-				local product = productTemplate:Clone()
-				product.Name = modelName
-				product.Parent = workspace
-				local productPrimary = getPrimaryPart(product)
-				if not productPrimary then
-					warn("PackageDelivery: " .. modelName .. " needs at least one BasePart.")
-					product:Destroy()
-				else
-					setModelAnchored(product, true)
-					placeModelOnPart(product, standPart)
-				end
-
-				if current.box and current.box.Parent then current.box:Destroy() end
-				activeDelivery[owner] = nil
-				busyByPlayer[owner] = nil
-				carryRemote:FireClient(owner, "Unboxed", product)
-				task.delay(1.25, function()
-					spawnNextDelivery(owner)
-				end)
-			end
-		end)
-	end
 end
 
 economyRemote.OnServerInvoke = function(player, action, productKey)
