@@ -155,11 +155,11 @@ UserInputService.InputChanged:Connect(function(InputObject)
 			InputObject.Delta.Y / Sensitivity
 		) * Smoothness
 
-		-- The separate mouse-hand script also reads this movement to move
-		-- the right hand. The camera can still look around while seated.
+		-- At this computer the camera stays fixed on the monitor.
+		-- ComputerMouseHand.client.lua independently uses the same physical
+		-- mouse movement to move the right hand across the mouse prop.
 		if Humanoid.SeatPart == computerSeat then
-			TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -18, 18)
-			TargetAngleY = math.clamp(TargetAngleY - Delta.X, -35, 35)
+			-- Intentionally do not change camera angles while using the computer.
 		else
 			TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
 
