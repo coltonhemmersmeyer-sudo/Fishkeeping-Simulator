@@ -541,7 +541,9 @@ local function clickAtCursor()
 	if not desktopReady or not cursor.Visible then return end
 
 	if browserWindow.Visible then
-		if inside(close) then
+		if inside(maximize) then
+			maximize:Activate()
+		elseif inside(close) then
 			browserWindow.Visible = false
 			browserOpen = false
 			resetBrowserPage()
@@ -573,6 +575,15 @@ browserShortcut.MouseLeave:Connect(function()
 end)
 
 UserInputService.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseWheel
+		and browserWindow.Visible and shopWebsite.Visible then
+		local scrollAmount = input.Position.Z * 110
+		local maxScroll = math.max(0, productGrid.AbsoluteCanvasSize.Y - productGrid.AbsoluteSize.Y)
+		productGrid.CanvasPosition = Vector2.new(
+			0,
+			math.clamp(productGrid.CanvasPosition.Y - scrollAmount, 0, maxScroll)
+		)
+	end
 	if input.UserInputType == Enum.UserInputType.MouseMovement
 		and humanoid.SeatPart == seat and powered and desktopReady then
 		cursorX = math.clamp(cursorX + input.Delta.X*2, 5, WIDTH-5)
