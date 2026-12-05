@@ -729,7 +729,11 @@ local function clickAtCursor()
 	if not desktopReady or not cursor.Visible then return end
 
 	if browserWindow.Visible then
-		if productDetail.Visible then
+		-- Keep the window control active on every Browser page,
+		-- including the Shop product-detail and fish-bowl pages.
+		if inside(maximize) then
+			toggleBrowserMaximize()
+		elseif productDetail.Visible then
 			if fakeVirusPopup.Visible and inside(fakeVirusClose) then
 				fakeVirusClose:Activate()
 			elseif inside(detailBack) then
@@ -743,8 +747,6 @@ local function clickAtCursor()
 			elseif inside(fakeVirusText) and fakeVirusPopup.Visible then
 				triggerFakeVirusLink()
 			end
-		elseif inside(maximize) then
-			toggleBrowserMaximize()
 		elseif inside(close) then
 			browserWindow.Visible = false
 			browserOpen = false
