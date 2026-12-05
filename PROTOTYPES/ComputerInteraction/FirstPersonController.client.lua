@@ -239,11 +239,58 @@ RunService.RenderStepped:Connect(function()
 
 		Camera.CameraType = Enum.CameraType.Scriptable
 
-		local baseCameraCFrame =
-			CFrame.new(Head.Position)
-			* CFrame.Angles(0, math.rad((seatedBaseYaw or 0) + AngleY), 0)
-			* CFrame.Angles(math.rad(AngleX), 0, 0)
-			* CFrame.new(0, 0.8, 0)
+		local baseCameraCFrame
+
+		if Humanoid.SeatPart == computerSeat then
+			-- Lock the seated view directly onto the monitor's screen center.
+			-- The camera sits a little lower and just to the right of its
+			-- normal first-person position for a more natural desk view.
+			local computer = computerSetup:FindFirstChild("Computer")
+			local monitorPart = nil
+
+			if computer then
+				for _, descendant in ipairs(computer:GetDescendants()) do
+					if descendant:IsA("BasePart") then
+						local partName = string.lower(descendant.Name)
+						if partName == "monitor" or partName == "screen" or partName == "display" then
+							monitorPart = descendant
+							break
+						end
+					end
+				end
+			end
+
+			local cameraPosition = Head.Position
+				+ Vector3.new(0, 0.65, 0)
+				+ Head.CFrame.RightVector * 0.04
+
+			local monitorTarget
+			if monitorPart then
+				monitorTarget = monitorPart.Position + monitorPart.CFrame.RightVector * 0.025
+			elseif computer then
+				if computer:IsA("Model") then
+					monitorTarget = computer:GetBoundingBox().Position
+				elseif computer:IsA("BasePart") then
+					monitorTarget = computer.Position
+				end
+			end
+
+			if monitorTarget then
+				baseCameraCFrame = CFrame.lookAt(cameraPosition, monitorTarget)
+			else
+				-- Fallback if the computer model has no identifiable monitor part.
+				baseCameraCFrame =
+					CFrame.new(cameraPosition)
+					* CFrame.Angles(0, math.rad((seatedBaseYaw or 0) + AngleY), 0)
+					* CFrame.Angles(math.rad(AngleX), 0, 0)
+			end
+		else
+			baseCameraCFrame =
+				CFrame.new(Head.Position)
+				* CFrame.Angles(0, math.rad((seatedBaseYaw or 0) + AngleY), 0)
+				* CFrame.Angles(math.rad(AngleX), 0, 0)
+				* CFrame.new(0, 0.8, 0)
+		end
 
 		-- Apply the chair lift/dip AFTER building the normal first-person view.
 		Camera.CFrame = baseCameraCFrame * CFrame.new(cameraMotion.Value)
