@@ -346,9 +346,16 @@ local address = make("Frame", {
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
 }, browserWindow)
 corner(address, 7)
+local browserBackButton = make("TextButton", {
+	Name = "BrowserBackButton", Position = UDim2.fromScale(0.008,0.12),
+	Size = UDim2.fromScale(0.045,0.76), BackgroundColor3 = Color3.fromRGB(235,238,242),
+	BorderSizePixel = 0, Text = "←", TextColor3 = Color3.fromRGB(45,55,68),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, address)
+corner(browserBackButton, 5)
 local addressText = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.12),
-	Size = UDim2.fromScale(0.94,0.76), Font = Enum.Font.Gotham,
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.065,0.12),
+	Size = UDim2.fromScale(0.90,0.76), Font = Enum.Font.Gotham,
 	Text = "https://search.local", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, address)
@@ -672,15 +679,15 @@ local fishTubePlayer = make("Frame", {
 	BackgroundColor3 = Color3.fromRGB(248,248,248), BorderSizePixel = 0, Visible = false,
 }, fishTube)
 local fishTubeBack = make("TextButton", {
-	Position = UDim2.fromScale(0.025,0.025), Size = UDim2.fromScale(0.12,0.08),
+	Position = UDim2.fromScale(0.02,0.02), Size = UDim2.fromScale(0.12,0.075),
 	BackgroundColor3 = Color3.fromRGB(232,232,232), BorderSizePixel = 0,
 	Text = "← Back", TextColor3 = Color3.fromRGB(30,30,30),
-	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false, ZIndex = 10,
 }, fishTubePlayer)
 corner(fishTubeBack, 6)
 local fishTubeVideoScreen = make("Frame", {
-	Position = UDim2.fromScale(0.04,0.13), Size = UDim2.fromScale(0.92,0.56),
-	BackgroundColor3 = Color3.fromRGB(20,25,30), BorderSizePixel = 0,
+	Position = UDim2.fromScale(0,0), Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(12,16,21), BorderSizePixel = 0, ZIndex = 1,
 }, fishTubePlayer)
 make("TextLabel", {
 	BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
@@ -688,16 +695,18 @@ make("TextLabel", {
 	TextScaled = true,
 }, fishTubeVideoScreen)
 local fishTubeVideoTitle = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.72),
-	Size = UDim2.fromScale(0.92,0.10), Font = Enum.Font.GothamBold,
-	Text = "Video title", TextColor3 = Color3.fromRGB(25,25,25),
-	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+	BackgroundColor3 = Color3.fromRGB(12,16,21), BackgroundTransparency = 0.12,
+	Position = UDim2.fromScale(0.02,0.82), Size = UDim2.fromScale(0.96,0.09),
+	Font = Enum.Font.GothamBold, Text = "Video title",
+	TextColor3 = Color3.new(1,1,1), TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10,
 }, fishTubePlayer)
 local fishTubeVideoMeta = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.83),
-	Size = UDim2.fromScale(0.92,0.08), Font = Enum.Font.Gotham,
-	Text = "Creator • 0 views", TextColor3 = Color3.fromRGB(105,105,105),
-	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+	BackgroundColor3 = Color3.fromRGB(12,16,21), BackgroundTransparency = 0.12,
+	Position = UDim2.fromScale(0.02,0.91), Size = UDim2.fromScale(0.96,0.07),
+	Font = Enum.Font.Gotham, Text = "Creator • 0 views",
+	TextColor3 = Color3.fromRGB(220,225,232), TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 10,
 }, fishTubePlayer)
 
 local function openFishTubeVideo(index)
@@ -1159,6 +1168,7 @@ local function openShopResult()
 	searchResults.Visible = false
 	searchHome.Visible = false
 	fishTube.Visible = false
+	productDetail.Visible = false
 	shopWebsite.Visible = true
 	addressText.Text = "https://shop.local"
 end
@@ -1178,6 +1188,41 @@ local function openFishTube()
 	addressText.Text = "https://fishtube.local"
 end
 videoResult.Activated:Connect(openFishTube)
+
+local function browserGoBack()
+	if fishTube.Visible and fishTubePlayer.Visible then
+		fishTubePlayer.Visible = false
+		fishTubeHome.Visible = true
+		return
+	end
+	if fishTube.Visible and fishTubeChannel.Visible then
+		fishTubeChannel.Visible = false
+		fishTubeHome.Visible = true
+		return
+	end
+	if fishTube.Visible then
+		fishTube.Visible = false
+		searchResults.Visible = true
+		addressText.Text = "https://search.local"
+		return
+	end
+	if productDetail.Visible then
+		showShopListing()
+		return
+	end
+	if shopWebsite.Visible then
+		shopWebsite.Visible = false
+		searchResults.Visible = true
+		addressText.Text = "https://search.local"
+		return
+	end
+	if searchResults.Visible then
+		searchResults.Visible = false
+		searchHome.Visible = true
+		addressText.Text = "https://search.local"
+	end
+end
+browserBackButton.Activated:Connect(browserGoBack)
 
 local function submitShopSearch()
 	local query = string.gsub(shopSearchBox.Text, "^%s*(.-)%s*$", "%1")
@@ -1285,11 +1330,28 @@ end
 local function clickAtCursor()
 	if not desktopReady or not cursor.Visible then return end
 
+	-- Clicking outside an active text field automatically releases focus.
+	local focusedBox = UserInputService:GetFocusedTextBox()
+	if focusedBox
+		and not inside(webSearchBox)
+		and not inside(shopSearchBox)
+		and not inside(fishTubeSearch)
+		and not inside(channelNameBox) then
+		webSearchBox:ReleaseFocus()
+		shopSearchBox:ReleaseFocus()
+		fishTubeSearch:ReleaseFocus()
+		channelNameBox:ReleaseFocus()
+	end
+
 	if bankWindow.Visible then
 		if inside(bankClose) then
 			bankWindow.Visible = false
 		end
 	elseif browserWindow.Visible then
+		if inside(browserBackButton) then
+			browserGoBack()
+			return
+		end
 		-- Keep the window control active on every Browser page,
 		-- including the Shop product-detail and fish-bowl pages.
 		if inside(maximize) then
