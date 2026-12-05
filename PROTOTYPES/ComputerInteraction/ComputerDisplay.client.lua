@@ -495,7 +495,7 @@ make("TextLabel", {
 }, fishTubeHeader)
 local fishTubeSearch = make("TextBox", {
 	Name = "FishTubeSearch", AnchorPoint = Vector2.new(0.5,0.5),
-	Position = UDim2.fromScale(0.61,0.50), Size = UDim2.fromScale(0.39,0.55),
+	Position = UDim2.fromScale(0.54,0.50), Size = UDim2.fromScale(0.30,0.55),
 	BackgroundColor3 = Color3.fromRGB(247,247,247), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", PlaceholderText = "Search fish videos",
 	PlaceholderColor3 = Color3.fromRGB(110,110,110), TextColor3 = Color3.fromRGB(25,25,25),
@@ -503,15 +503,26 @@ local fishTubeSearch = make("TextBox", {
 }, fishTubeHeader)
 corner(fishTubeSearch, 18)
 make("UIPadding", {PaddingLeft = UDim.new(0,12), PaddingRight = UDim.new(0,8)}, fishTubeSearch)
-local fishTubeHome = make("Frame", {
-	Name = "FishTubeHome", Position = UDim2.fromScale(0.04,0.17),
-	Size = UDim2.fromScale(0.94,0.81), BackgroundTransparency = 1,
+local yourChannelButton = make("TextButton", {
+	Name = "YourChannelButton", AnchorPoint = Vector2.new(1,0.5),
+	Position = UDim2.fromScale(0.975,0.50), Size = UDim2.fromScale(0.19,0.55),
+	BackgroundColor3 = Color3.fromRGB(235,238,242), BorderSizePixel = 0,
+	Text = "Your Channel", TextColor3 = Color3.fromRGB(35,45,58),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, fishTubeHeader)
+corner(yourChannelButton, 8)
+local fishTubeHome = make("ScrollingFrame", {
+	Name = "FishTubeHome", Position = UDim2.fromScale(0.025,0.16),
+	Size = UDim2.fromScale(0.95,0.83), BackgroundTransparency = 1,
+	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,590),
+	ScrollBarThickness = 10, ScrollBarImageColor3 = Color3.fromRGB(145,145,145),
+	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, fishTube)
 make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.015,0.01),
-	Size = UDim2.fromScale(0.95,0.10), Font = Enum.Font.GothamBold,
+	BackgroundTransparency = 1, Position = UDim2.fromOffset(12,8),
+	Size = UDim2.new(1,-24,0,42), Font = Enum.Font.GothamBold,
 	Text = "Recommended fish videos", TextColor3 = Color3.fromRGB(30,30,30),
-	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+	TextSize = 27, TextXAlignment = Enum.TextXAlignment.Left,
 }, fishTubeHome)
 local fishVideoData = {
 	{title = "Setting Up a Healthy Goldfish Aquarium", creator = "Aquarium Guide", views = "128K views", age = "2 days ago", duration = "12:48", color = Color3.fromRGB(72,145,170), symbol = "🐟"},
@@ -525,13 +536,14 @@ for index, video in ipairs(fishVideoData) do
 	local row = math.floor((index-1)/2)
 	local card = make("TextButton", {
 		Name = "FishVideoCard"..index,
-		Position = UDim2.fromScale(column*0.51,0.14+row*0.43),
-		Size = UDim2.fromScale(0.48,0.39),
+		Position = UDim2.fromOffset(10 + column*485,58 + row*260),
+		Size = UDim2.fromOffset(465,238),
 		BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
 		Text = "", AutoButtonColor = false,
 	}, fishTubeHome)
+	corner(card, 9)
 	local thumb = make("Frame", {
-		Position = UDim2.fromScale(0,0), Size = UDim2.fromScale(1,0.65),
+		Position = UDim2.fromOffset(10,10), Size = UDim2.fromOffset(205,205),
 		BackgroundColor3 = video.color, BorderSizePixel = 0,
 	}, card)
 	corner(thumb, 8)
@@ -542,25 +554,119 @@ for index, video in ipairs(fishVideoData) do
 	}, thumb)
 	make("TextLabel", {
 		BackgroundColor3 = Color3.fromRGB(25,25,25), BackgroundTransparency = 0.12,
-		AnchorPoint = Vector2.new(1,1), Position = UDim2.fromScale(0.97,0.61),
-		Size = UDim2.fromScale(0.20,0.15), Font = Enum.Font.GothamBold,
+		AnchorPoint = Vector2.new(1,1), Position = UDim2.new(0.97,0,0.96,0),
+		Size = UDim2.fromOffset(62,25), Font = Enum.Font.GothamBold,
 		Text = video.duration, TextColor3 = Color3.new(1,1,1), TextScaled = true,
 	}, thumb)
 	make("TextLabel", {
-		BackgroundTransparency = 1, Position = UDim2.fromScale(0.02,0.68),
-		Size = UDim2.fromScale(0.96,0.17), Font = Enum.Font.GothamBold,
+		BackgroundTransparency = 1, Position = UDim2.fromOffset(228,20),
+		Size = UDim2.new(1,-240,0,105), Font = Enum.Font.GothamBold,
 		Text = video.title, TextColor3 = Color3.fromRGB(30,30,30),
-		TextScaled = true, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+		TextSize = 22, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
 	}, card)
 	make("TextLabel", {
-		BackgroundTransparency = 1, Position = UDim2.fromScale(0.02,0.86),
-		Size = UDim2.fromScale(0.96,0.12), Font = Enum.Font.Gotham,
-		Text = video.creator.." • "..video.views.." • "..video.age,
-		TextColor3 = Color3.fromRGB(105,105,105), TextScaled = true,
-		TextXAlignment = Enum.TextXAlignment.Left,
+		BackgroundTransparency = 1, Position = UDim2.fromOffset(228,132),
+		Size = UDim2.new(1,-240,0,75), Font = Enum.Font.Gotham,
+		Text = video.creator.."\n"..video.views.." • "..video.age,
+		TextColor3 = Color3.fromRGB(105,105,105), TextSize = 17,
+		TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
+		TextYAlignment = Enum.TextYAlignment.Top,
 	}, card)
 	table.insert(fishVideoButtons, card)
 end
+fishTubeHome.CanvasSize = UDim2.fromOffset(0,58 + math.ceil(#fishVideoData/2)*260 + 12)
+
+local fishTubeChannel = make("Frame", {
+	Name = "FishTubeChannel", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(248,248,248), BorderSizePixel = 0, Visible = false,
+}, fishTube)
+local channelCreated = false
+local createdChannelName = ""
+local channelHeading = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.12),
+	Size = UDim2.fromScale(0.84,0.13), Font = Enum.Font.GothamBold,
+	Text = "Your Channel", TextColor3 = Color3.fromRGB(30,30,30),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubeChannel)
+local channelDescription = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.28),
+	Size = UDim2.fromScale(0.84,0.13), Font = Enum.Font.Gotham,
+	Text = "Create a channel to start sharing your fishkeeping videos.",
+	TextColor3 = Color3.fromRGB(85,85,85), TextScaled = true, TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, fishTubeChannel)
+local channelNameBox = make("TextBox", {
+	Name = "ChannelNameBox", Position = UDim2.fromScale(0.08,0.46),
+	Size = UDim2.fromScale(0.58,0.12), BackgroundColor3 = Color3.new(1,1,1),
+	BorderSizePixel = 0, Font = Enum.Font.Gotham, Text = "",
+	PlaceholderText = "Channel name", PlaceholderColor3 = Color3.fromRGB(125,125,125),
+	TextColor3 = Color3.fromRGB(25,25,25), TextScaled = true,
+	ClearTextOnFocus = false,
+}, fishTubeChannel)
+corner(channelNameBox, 7)
+make("UIStroke", {Color = Color3.fromRGB(215,220,226), Thickness = 1}, channelNameBox)
+local createChannelButton = make("TextButton", {
+	Name = "CreateChannelButton", Position = UDim2.fromScale(0.69,0.46),
+	Size = UDim2.fromScale(0.23,0.12), BackgroundColor3 = Color3.fromRGB(45,115,190),
+	BorderSizePixel = 0, Text = "Create Channel", TextColor3 = Color3.new(1,1,1),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, fishTubeChannel)
+corner(createChannelButton, 7)
+local uploadVideoButton = make("TextButton", {
+	Name = "UploadVideoButton", Position = UDim2.fromScale(0.08,0.63),
+	Size = UDim2.fromScale(0.35,0.12), BackgroundColor3 = Color3.fromRGB(185,190,197),
+	BorderSizePixel = 0, Text = "Upload Video", TextColor3 = Color3.fromRGB(90,95,102),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+	Visible = false, Active = false,
+}, fishTubeChannel)
+corner(uploadVideoButton, 7)
+local channelBackButton = make("TextButton", {
+	Name = "ChannelBackButton", Position = UDim2.fromScale(0.08,0.82),
+	Size = UDim2.fromScale(0.18,0.09), BackgroundColor3 = Color3.fromRGB(230,233,237),
+	BorderSizePixel = 0, Text = "← Back to videos", TextColor3 = Color3.fromRGB(35,45,58),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, fishTubeChannel)
+corner(channelBackButton, 7)
+local function refreshChannelPage()
+	if channelCreated then
+		channelHeading.Text = createdChannelName
+		channelDescription.Text = "Your channel is ready. You can upload a video once you have recorded footage."
+		channelNameBox.Visible = false
+		createChannelButton.Visible = false
+		uploadVideoButton.Visible = true
+	else
+		channelHeading.Text = "Your Channel"
+		channelDescription.Text = "Create a channel to start sharing your fishkeeping videos."
+		channelNameBox.Visible = true
+		createChannelButton.Visible = true
+		uploadVideoButton.Visible = false
+	end
+end
+local function showChannelPage()
+	fishTubeHome.Visible = false
+	fishTubePlayer.Visible = false
+	fishTubeChannel.Visible = true
+	refreshChannelPage()
+end
+yourChannelButton.Activated:Connect(showChannelPage)
+createChannelButton.Activated:Connect(function()
+	local name = string.gsub(channelNameBox.Text, "^%s*(.-)%s*$", "%1")
+	if name == "" then
+		channelDescription.Text = "Please enter a channel name first."
+		return
+	end
+	createdChannelName = string.sub(name,1,32)
+	channelCreated = true
+	refreshChannelPage()
+end)
+uploadVideoButton.Activated:Connect(function()
+	channelDescription.Text = "No footage available yet. You will need to record a video with the in-game camera first."
+end)
+channelBackButton.Activated:Connect(function()
+	fishTubeChannel.Visible = false
+	fishTubeHome.Visible = true
+end)
 local fishTubePlayer = make("Frame", {
 	Name = "FishTubePlayer", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(248,248,248), BorderSizePixel = 0, Visible = false,
@@ -598,6 +704,7 @@ local function openFishTubeVideo(index)
 	local video = fishVideoData[index]
 	if not video then return end
 	fishTubeHome.Visible = false
+	fishTubeChannel.Visible = false
 	fishTubePlayer.Visible = true
 	fishTubeVideoTitle.Text = video.title
 	fishTubeVideoMeta.Text = video.creator.." • "..video.views.." • "..video.age
@@ -1019,14 +1126,17 @@ local function submitWebSearch()
 	local wantsVideos = normalized:find("video", 1, true) ~= nil
 		or normalized:find("fishtube", 1, true) ~= nil
 		or normalized:find("youtube", 1, true) ~= nil
+	local wantsShop = normalized:find("shop", 1, true) ~= nil
+	local genericSearch = not wantsVideos and not wantsShop
 	didYouMean.Visible = typo
 	if typo then
 		didYouMean.Text = "Did you mean: Shop?"
 	else
 		didYouMean.Text = ""
 	end
-	videoResult.Visible = wantsVideos
-	shopResult.Visible = not wantsVideos
+	-- A specific search shows its matching site only. General searches show both.
+	videoResult.Visible = wantsVideos or genericSearch
+	shopResult.Visible = wantsShop or genericSearch
 	addressText.Text = "https://search.local/?q=" .. query
 	searchHome.Visible = false
 	shopWebsite.Visible = false
@@ -1062,6 +1172,8 @@ local function openFishTube()
 	fishTube.Visible = true
 	fishTubeHome.Visible = true
 	fishTubePlayer.Visible = false
+	fishTubeChannel.Visible = false
+	fishTubeHome.CanvasPosition = Vector2.new(0,0)
 	fishTubeSearch.Text = ""
 	addressText.Text = "https://fishtube.local"
 end
@@ -1215,9 +1327,21 @@ local function clickAtCursor()
 		elseif inside(videoResult) and searchResults.Visible and videoResult.Visible then
 			openFishTube()
 			webSearchBox:ReleaseFocus()
+		elseif fishTube.Visible and fishTubeChannel.Visible then
+			if inside(channelNameBox) and channelNameBox.Visible then
+				channelNameBox:CaptureFocus()
+			elseif inside(createChannelButton) and createChannelButton.Visible then
+				createChannelButton:Activate()
+			elseif inside(uploadVideoButton) and uploadVideoButton.Visible then
+				uploadVideoButton:Activate()
+			elseif inside(channelBackButton) then
+				channelBackButton:Activate()
+			end
 		elseif fishTube.Visible and fishTubeHome.Visible then
 			if inside(fishTubeSearch) then
 				fishTubeSearch:CaptureFocus()
+			elseif inside(yourChannelButton) then
+				showChannelPage()
 			else
 				for index, card in ipairs(fishVideoButtons) do
 					if inside(card) then openFishTubeVideo(index) break end
@@ -1269,6 +1393,15 @@ UserInputService.InputChanged:Connect(function(input)
 		productGrid.CanvasPosition = Vector2.new(
 			0,
 			math.clamp(productGrid.CanvasPosition.Y - scrollAmount, 0, maxScroll)
+		)
+	end
+	if input.UserInputType == Enum.UserInputType.MouseWheel
+		and browserWindow.Visible and fishTube.Visible and fishTubeHome.Visible then
+		local scrollAmount = input.Position.Z * 100
+		local maxScroll = math.max(0, fishTubeHome.AbsoluteCanvasSize.Y - fishTubeHome.AbsoluteSize.Y)
+		fishTubeHome.CanvasPosition = Vector2.new(
+			0,
+			math.clamp(fishTubeHome.CanvasPosition.Y - scrollAmount, 0, maxScroll)
 		)
 	end
 	if input.UserInputType == Enum.UserInputType.MouseMovement
