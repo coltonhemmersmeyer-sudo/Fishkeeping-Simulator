@@ -365,7 +365,7 @@ make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)},
 local productDetail = make("ScrollingFrame", {
 	Name = "ProductDetail", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0, Visible = false,
-	CanvasSize = UDim2.fromOffset(900,1240), CanvasPosition = Vector2.new(0,0),
+	CanvasSize = UDim2.fromOffset(900,1320), CanvasPosition = Vector2.new(0,0),
 	ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 18,
 	ScrollBarImageColor3 = Color3.fromRGB(105,125,150), AutomaticCanvasSize = Enum.AutomaticSize.None,
 }, pageArea)
@@ -434,19 +434,19 @@ local adLinkText = make("TextLabel", {
 }, adPanel)
 
 local detailPrice = make("TextLabel", {
-	Position = UDim2.fromOffset(34,425), Size = UDim2.fromOffset(800,48),
+	Position = UDim2.fromOffset(34,535), Size = UDim2.fromOffset(800,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "$39.99", TextColor3 = Color3.fromRGB(25,115,67),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 38,
 }, productDetail)
 local detailRating = make("TextLabel", {
-	Position = UDim2.fromOffset(34,475), Size = UDim2.fromOffset(800,45),
+	Position = UDim2.fromOffset(34,585), Size = UDim2.fromOffset(800,45),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "★ 4.1 out of 5 (6 reviews)", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 29,
 }, productDetail)
 local detailDescription = make("TextLabel", {
-	Position = UDim2.fromOffset(34,530), Size = UDim2.fromOffset(800,190),
+	Position = UDim2.fromOffset(34,640), Size = UDim2.fromOffset(800,180),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "A compact starter aquarium.",
 	TextColor3 = Color3.fromRGB(0,0,0), TextWrapped = true,
@@ -457,13 +457,13 @@ corner(detailDescription, 7)
 make("UIPadding", {PaddingLeft = UDim.new(0,14), PaddingRight = UDim.new(0,14), PaddingTop = UDim.new(0,12), PaddingBottom = UDim.new(0,10)}, detailDescription)
 
 local reviewsTitle = make("TextLabel", {
-	Position = UDim2.fromOffset(34,740), Size = UDim2.fromOffset(800,48),
+	Position = UDim2.fromOffset(34,845), Size = UDim2.fromOffset(800,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 32,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.fromOffset(34,795), Size = UDim2.fromOffset(800,280),
+	Position = UDim2.fromOffset(34,900), Size = UDim2.fromOffset(800,280),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
@@ -529,7 +529,7 @@ local function showProduct(isBowl)
 end
 
 botScamLink = make("TextButton", {
-	Position = UDim2.fromOffset(34,1120), Size = UDim2.fromOffset(800,70),
+	Position = UDim2.fromOffset(34,1200), Size = UDim2.fromOffset(800,70),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "WANT 999,999,999 ROBUX???  CLICK HERE!!!",
 	TextColor3 = Color3.fromRGB(25,85,190), TextSize = 28, TextWrapped = true,
