@@ -189,9 +189,12 @@ local function spawnNextDelivery(player)
 			return
 		end
 
-		-- Keep the package centered in front of the torso instead of hanging from one hand.
-		local carryPivot = root.CFrame * CFrame.new(0, -0.12, -1.35)
-		box:PivotTo(carryPivot)
+		-- Place the package's actual bounding-box center well in front of the torso.
+		-- Aligning the bounds (rather than the model pivot) avoids pivot-offset surprises.
+		local boundsCFrame = box:GetBoundingBox()
+		local pivotToBounds = box:GetPivot():ToObjectSpace(boundsCFrame)
+		local desiredBounds = root.CFrame * CFrame.new(0, 0.05, -1.65)
+		box:PivotTo(desiredBounds * pivotToBounds:Inverse())
 
 		for _, descendant in ipairs(box:GetDescendants()) do
 			if descendant:IsA("BasePart") then
