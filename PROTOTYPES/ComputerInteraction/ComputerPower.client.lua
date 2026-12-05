@@ -29,6 +29,7 @@ assert(powerButton:IsA("BasePart"), "PowerButton must be a Part or other BasePar
 assert(keyboardTarget:IsA("BasePart"), "KeyboardHandTarget must be a Part or other BasePart.")
 
 local cameraEvent = ReplicatedStorage:WaitForChild("ChairCameraEvent")
+local powerEvent = ReplicatedStorage:WaitForChild("ComputerPowerEvent")
 
 local leftUpperArm = character:WaitForChild("LeftUpperArm")
 local leftHand = character:WaitForChild("LeftHand")
@@ -88,6 +89,7 @@ cameraEvent.OnClientEvent:Connect(function(action)
 		-- simply put the left hand back on the keyboard.
 		if powered then
 			moveLeftHandToKeyboard()
+			setup:SetAttribute("ComputerMouseReady", true)
 		end
 	end
 end)
@@ -119,6 +121,7 @@ UserInputService.InputBegan:Connect(function(input)
 	-- Power indicator: switch the actual button part to Neon red.
 	powerButton.Material = Enum.Material.Neon
 	powerButton.Color = Color3.fromRGB(255, 35, 35)
+	powerEvent:FireServer()
 
 	task.wait(0.12)
 
@@ -126,7 +129,7 @@ UserInputService.InputBegan:Connect(function(input)
 	tweenTarget(keyboardTarget.CFrame, 0.65)
 
 	powered = true
-	setup:SetAttribute("ComputerPowered", true)
+	setup:SetAttribute("ComputerMouseReady", true)
 	sequenceRunning = false
 end)
 
@@ -136,6 +139,7 @@ humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
 	if humanoid.SeatPart ~= seat then
 		ready = false
 		sequenceRunning = false
+		setup:SetAttribute("ComputerMouseReady", false)
 		leftIK.Enabled = false
 	end
 end)
