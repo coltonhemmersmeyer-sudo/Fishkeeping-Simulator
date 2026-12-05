@@ -17,7 +17,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
-local TweenService = game:GetService("TweenService")
 
 local spawnPart = workspace:WaitForChild("PackageSpawn")
 local standPart = workspace:WaitForChild("PackageStand")
@@ -272,7 +271,7 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 -- Set the shared stand prompt's default text and keep it disabled until a delivery arrives.
-local standPrompt = standPart:FindFirstChild("PackageStandPrompt")
+standPrompt = standPart:FindFirstChild("PackageStandPrompt")
 if not standPrompt then
 	standPrompt = createPrompt(standPart, "PackageStandPrompt", "Place package", 1.15)
 	standPrompt.Enabled = false
