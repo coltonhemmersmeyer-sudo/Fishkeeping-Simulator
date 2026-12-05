@@ -210,8 +210,10 @@ local close = make("TextButton", {
 local function toggleBrowserMaximize()
 	maximized = not maximized
 	if maximized then
-		browserWindow.Position = UDim2.fromScale(0.015,0.015)
-		browserWindow.Size = UDim2.fromScale(0.97,0.90)
+		-- Keep nearly the same aspect ratio as the normal window so
+		-- proportional page layouts do not stretch when maximized.
+		browserWindow.Position = UDim2.fromScale(0.05,0.015)
+		browserWindow.Size = UDim2.fromScale(0.90,0.935)
 		maximize.Text = "❐"
 	else
 		browserWindow.Position = normalBrowserPosition
@@ -354,7 +356,7 @@ local shopSearchBox = make("TextBox", {
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", PlaceholderText = "Search products",
 	PlaceholderColor3 = Color3.fromRGB(0,0,0), TextColor3 = Color3.fromRGB(0,0,0),
-	TextSize = 20, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
+	TextSize = 20, TextScaled = true, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
 }, shopWebsite)
 corner(shopSearchBox, 12)
 make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, shopSearchBox)
@@ -733,6 +735,12 @@ local function clickAtCursor()
 		-- including the Shop product-detail and fish-bowl pages.
 		if inside(maximize) then
 			toggleBrowserMaximize()
+		elseif inside(close) then
+			browserWindow.Visible = false
+			browserOpen = false
+			resetBrowserPage()
+			webSearchBox:ReleaseFocus()
+			shopSearchBox:ReleaseFocus()
 		elseif productDetail.Visible then
 			if fakeVirusPopup.Visible and inside(fakeVirusClose) then
 				fakeVirusClose:Activate()
@@ -747,12 +755,6 @@ local function clickAtCursor()
 			elseif inside(fakeVirusText) and fakeVirusPopup.Visible then
 				triggerFakeVirusLink()
 			end
-		elseif inside(close) then
-			browserWindow.Visible = false
-			browserOpen = false
-			resetBrowserPage()
-			webSearchBox:ReleaseFocus()
-			shopSearchBox:ReleaseFocus()
 		elseif inside(webSearchBox) then
 			webSearchBox:CaptureFocus()
 		elseif inside(webSearchButton) then
