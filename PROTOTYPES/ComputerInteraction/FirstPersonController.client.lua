@@ -22,7 +22,8 @@ local CanToggleMouse = {
 local CanViewBody = true
 local Sensitivity = 0.2
 local Smoothness = 0.05
-local FieldOfView = 90\nlocal ComputerFieldOfView = 58
+local FieldOfView = 90
+local ComputerFieldOfView = 58
 
 -- << Services and player >> --
 
@@ -265,5 +266,7 @@ RunService.RenderStepped:Connect(function()
 		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 	end
 
-	Camera.FieldOfView = FieldOfView
+	local desiredFOV = (Humanoid.SeatPart == computerSeat and computerSetup:GetAttribute("ComputerZoomed") == true)
+		and ComputerFieldOfView or FieldOfView
+	Camera.FieldOfView = Camera.FieldOfView + (desiredFOV - Camera.FieldOfView) * 0.14
 end)
