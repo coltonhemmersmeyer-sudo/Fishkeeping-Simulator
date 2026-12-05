@@ -152,6 +152,88 @@ local function placeModelOnPart(model, part)
 	model:PivotTo(CFrame.new(targetPosition) * rotation)
 end
 
+-- The digital camera is a physical pickup, not a tank/bowl stand item.
+local heldCameraByPlayer = {}
+
+local function setCameraPromptText(prompt, actionText)
+	prompt.ActionText = actionText
+	prompt.ObjectText = "Digital Fish Camera"
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt.HoldDuration = 0.35
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Enabled = true
+end
+
+local function setupCameraPickup(cameraModel)
+	local primary = getPrimaryPart(cameraModel)
+	if not primary then
+		warn("PackageDelivery: FishCamera has no BasePart to attach its pickup prompt.")
+		return
+	end
+
+	weldModelInternals(cameraModel, primary)
+	local prompt = createPrompt(primary, "FishCameraPickupPrompt", "Pick up", 0.35)
+	setCameraPromptText(prompt, "Pick up")
+
+	prompt.Triggered:Connect(function(player)
+		local held = heldCameraByPlayer[player]
+		if held and held.model == cameraModel then
+			-- The current holder presses E again to put the camera down.
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if not root then return end
+			if held.weld and held.weld.Parent then held.weld:Destroy() end
+			heldCameraByPlayer[player] = nil
+
+			local dropPivot = root.CFrame * CFrame.new(0, -1.25, -2)
+			cameraModel:PivotTo(dropPivot)
+			for _, part in ipairs(cameraModel:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.Anchored = true
+					part.CanCollide = true
+					part.Massless = false
+				end
+			end
+			setCameraPromptText(prompt, "Pick up")
+			return
+		end
+
+		-- A camera can only be held by one player at a time.
+		for holder, heldCamera in pairs(heldCameraByPlayer) do
+			if heldCamera.model == cameraModel then return end
+		end
+
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local hand = character and character:FindFirstChild("RightHand")
+		if not humanoid or humanoid.Health <= 0 or not hand then return end
+
+		for _, part in ipairs(cameraModel:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.Anchored = false
+				part.CanCollide = false
+				part.Massless = true
+			end
+		end
+
+		-- Hold the camera just ahead of the right hand, with its own model pivot
+		-- offset preserved so models with an off-center pivot still line up.
+		local desiredPrimary = hand.CFrame * CFrame.new(0, -0.12, -0.55)
+			* CFrame.Angles(0, math.rad(90), 0)
+		local pivotFromPrimary = primary.CFrame:ToObjectSpace(cameraModel:GetPivot())
+		cameraModel:PivotTo(desiredPrimary * pivotFromPrimary)
+
+		local handWeld = Instance.new("WeldConstraint")
+		handWeld.Name = "FishCameraHandWeld"
+		handWeld.Part0 = hand
+		handWeld.Part1 = primary
+		handWeld.Parent = primary
+		heldCameraByPlayer[player] = {model = cameraModel, weld = handWeld}
+		setCameraPromptText(prompt, "Put down")
+	end)
+end
+
 local function spawnNextDelivery(player)
 	if activeDelivery[player] or busyByPlayer[player] then return end
 	local queue = deliveryQueues[player]
@@ -279,6 +361,12 @@ economyRemote.OnServerInvoke = function(player, action, productKey)
 end
 
 Players.PlayerRemoving:Connect(function(player)
+	local heldCamera = heldCameraByPlayer[player]
+	if heldCamera then
+		if heldCamera.weld and heldCamera.weld.Parent then heldCamera.weld:Destroy() end
+		if heldCamera.model and heldCamera.model.Parent then heldCamera.model:Destroy() end
+		heldCameraByPlayer[player] = nil
+	end
 	local delivery = activeDelivery[player]
 	if delivery and delivery.box and delivery.box.Parent then
 		delivery.box:Destroy()
@@ -376,6 +464,9 @@ for productKey, definition in pairs(standDefinitions) do
 			if primary then
 				setModelAnchored(product, true)
 				placeModelOnPart(product, part)
+				if delivery.productKey == "camera" then
+					setupCameraPickup(product)
+				end
 			else
 				warn("PackageDelivery: " .. modelName .. " has no BasePart.")
 				product:Destroy()
