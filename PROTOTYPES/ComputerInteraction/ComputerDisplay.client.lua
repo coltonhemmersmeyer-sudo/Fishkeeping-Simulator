@@ -392,7 +392,7 @@ local detailImagePanel = make("Frame", {
 corner(detailImagePanel, 10)
 local detailImage = make("ImageLabel", {
 	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
-	Image = "rbxassetid://115211451921981",
+	Image = "rbxassetid://137147437894899",
 	ScaleType = Enum.ScaleType.Fit, Visible = false,
 }, detailImagePanel)
 local detailEmoji = make("TextLabel", {
@@ -514,7 +514,7 @@ local function showProduct(isBowl)
 	botScamLink.Visible = isBowl == "bowl"
 	if isBowl == "bowl" then
 		detailTitle.Text = "Glass Fish Bowl"
-		detailImage.Image = "rbxassetid://137147437894899"
+		detailImage.Image = "rbxassetid://115211451921981"
 		detailImage.Visible = true
 		detailEmoji.Visible = false
 		detailPrice.Text = "$29.99"
@@ -536,7 +536,7 @@ local function showProduct(isBowl)
 		addressText.Text = "https://shop.local/product/luxurious-aquarium"
 	else
 		detailTitle.Text = "5 Gallon Fish Tank"
-		detailImage.Image = "rbxassetid://115211451921981"
+		detailImage.Image = "rbxassetid://137147437894899"
 		detailImage.Visible = true
 		detailEmoji.Visible = false
 		detailPrice.Text = "$39.99"
@@ -586,8 +586,8 @@ local productGrid = make("ScrollingFrame", {
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, shopWebsite)
 local productData = {
-	{name = "5 Gallon Fish Tank", price = "$39.99", image = "rbxassetid://115211451921981", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium", productKey = "tank"},
-	{name = "Glass Fish Bowl", price = "$29.99", image = "rbxassetid://137147437894899", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Decorative glass bowl", productKey = "bowl"},
+	{name = "5 Gallon Fish Tank", price = "$39.99", image = "rbxassetid://137147437894899", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium", productKey = "tank"},
+	{name = "Glass Fish Bowl", price = "$29.99", image = "rbxassetid://115211451921981", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Decorative glass bowl", productKey = "bowl"},
 	{name = "Luxurious Aquarium", price = "Coming soon", image = "rbxassetid://117074832145193", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Large premium aquarium", productKey = "luxury"},
 }
 local productCardButtons = {}
