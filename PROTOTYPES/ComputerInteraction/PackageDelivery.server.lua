@@ -235,6 +235,13 @@ economyRemote.OnServerInvoke = function(player, action, productKey)
 			return walletSnapshot(player, false, "That product cannot be purchased.")
 		end
 
+		-- Only allow one active or queued package per player at a time.
+		-- Reject the purchase before charging if another delivery is unfinished.
+		local queuedDeliveries = deliveryQueues[player]
+		if activeDelivery[player] or busyByPlayer[player] or (queuedDeliveries and #queuedDeliveries > 0) then
+			return walletSnapshot(player, false, "Finish your current package delivery before ordering another item.")
+		end
+
 		local wallet = getWallet(player)
 		local price = PRICE_CENTS[productKey]
 		if wallet.purchased[productKey] then
