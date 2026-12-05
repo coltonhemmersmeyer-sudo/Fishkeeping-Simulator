@@ -76,6 +76,15 @@ local mouseOffsetX = 0
 local mouseOffsetZ = 0
 
 local function updateMouseHandTarget()
+	-- Refresh the decorative mouse's bounds so moving the model in Studio
+	-- or repositioning it later does not leave the hand target behind.
+	mouseSurfaceCFrame, mouseSurfaceSize = getMouseSurface()
+	mouseRangeX = math.max(mouseSurfaceSize.X * 0.28, 0.03)
+	mouseRangeZ = math.max(mouseSurfaceSize.Z * 0.28, 0.03)
+
+	mouseOffsetX = math.clamp(mouseOffsetX, -mouseRangeX, mouseRangeX)
+	mouseOffsetZ = math.clamp(mouseOffsetZ, -mouseRangeZ, mouseRangeZ)
+
 	mouseHandTarget.CFrame = mouseSurfaceCFrame * CFrame.new(
 		mouseOffsetX,
 		mouseSurfaceSize.Y * 0.5 + 0.06,
