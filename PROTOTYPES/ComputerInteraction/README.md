@@ -40,3 +40,27 @@ The workspace should contain `Computer Model Prototype`, with `Chair`, `Table`, 
 - Do not run two scripts that both control the first-person camera or two scripts that both move the chair.
 - GitHub commits do not automatically install scripts into Roblox Studio. Copy each script into the matching Studio location.
 - Test in Studio before treating the interaction as finished.
+
+
+## Package delivery system
+
+### Required scene objects
+
+- `Workspace > DeliveryBox` — a Model template containing the delivery box and at least one BasePart.
+- `Workspace > PackageSpawn` — an invisible anchored BasePart outside the apartment's front door.
+- `Workspace > PackageStand` — an anchored BasePart where the package is placed.
+- `ServerStorage > FishBowl` — the FishBowl Model revealed by a bowl order.
+- `ServerStorage > 5GallonFishTank` — the 5GallonFishTank Model revealed by a tank order.
+
+The server moves the `DeliveryBox` template into `ServerStorage > DeliveryTemplates` when the game starts, then clones it for each delivery.
+
+### Install
+
+1. Put `PackageDelivery.server.lua` in **ServerScriptService** as a normal Script named `PackageDelivery`.
+2. Put `PackageCarry.client.lua` in **StarterPlayer > StarterPlayerScripts** as a LocalScript named `PackageCarry`.
+3. Replace the existing `ComputerDisplay.client.lua` in **StarterPlayer > StarterPlayerScripts** with the updated version from this folder.
+4. Keep the two aquarium product Models in **ServerStorage**, with the exact names above.
+5. Make sure `PackageSpawn` and `PackageStand` are anchored Parts. Set PackageSpawn Transparency to 1 and CanCollide to false.
+6. Test in Play mode: purchase a tank or bowl in Shop, hold E at the delivered box, carry it to the stand, hold E to place it, then hold E again to unbox.
+
+Purchases and delivery ownership are validated on the server. The prototype wallet starts at $100 per player and resets when the player leaves; persistent saving is not included yet.
