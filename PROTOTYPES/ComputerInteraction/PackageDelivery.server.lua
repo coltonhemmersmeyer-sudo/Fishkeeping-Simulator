@@ -165,6 +165,23 @@ local function setCameraPromptText(prompt, actionText)
 	prompt.Enabled = true
 end
 
+local function setCameraCarryPose(cameraModel, root, aiming)
+	local primary = getPrimaryPart(cameraModel)
+	if not primary then return nil end
+
+	local pivotFromPrimary = primary.CFrame:ToObjectSpace(cameraModel:GetPivot())
+	local offset = aiming and CFrame.new(0, -0.28, -1.05) or CFrame.new(0, -0.82, -1.55)
+	local desiredPrimary = root.CFrame * offset * CFrame.Angles(0, math.rad(90), 0)
+	cameraModel:PivotTo(desiredPrimary * pivotFromPrimary)
+
+	local bodyWeld = Instance.new("WeldConstraint")
+	bodyWeld.Name = "FishCameraCarryWeld"
+	bodyWeld.Part0 = root
+	bodyWeld.Part1 = primary
+	bodyWeld.Parent = primary
+	return bodyWeld
+end
+
 local function setupCameraPickup(cameraModel)
 	local primary = getPrimaryPart(cameraModel)
 	if not primary then
@@ -179,35 +196,35 @@ local function setupCameraPickup(cameraModel)
 	prompt.Triggered:Connect(function(player)
 		local held = heldCameraByPlayer[player]
 		if held and held.model == cameraModel then
-			-- The current holder presses E again to put the camera down.
 			local character = player.Character
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			if not root then return end
 			if held.weld and held.weld.Parent then held.weld:Destroy() end
 			heldCameraByPlayer[player] = nil
 
-			local dropPivot = root.CFrame * CFrame.new(0, -1.25, -2)
-			cameraModel:PivotTo(dropPivot)
+			-- Release it slightly above the ground; physics makes it settle naturally.
+			cameraModel:PivotTo(root.CFrame * CFrame.new(0, -2.35, -2))
 			for _, part in ipairs(cameraModel:GetDescendants()) do
 				if part:IsA("BasePart") then
-					part.Anchored = true
+					part.Anchored = false
 					part.CanCollide = true
 					part.Massless = false
 				end
 			end
+			pcall(function() primary:SetNetworkOwner(nil) end)
 			setCameraPromptText(prompt, "Pick up")
+			carryRemote:FireClient(player, "CameraCarryEnd", cameraModel)
 			return
 		end
 
-		-- A camera can only be held by one player at a time.
-		for holder, heldCamera in pairs(heldCameraByPlayer) do
+		for _, heldCamera in pairs(heldCameraByPlayer) do
 			if heldCamera.model == cameraModel then return end
 		end
 
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		local hand = character and character:FindFirstChild("RightHand")
-		if not humanoid or humanoid.Health <= 0 or not hand then return end
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not humanoid or humanoid.Health <= 0 or not root then return end
 
 		for _, part in ipairs(cameraModel:GetDescendants()) do
 			if part:IsA("BasePart") then
@@ -217,22 +234,27 @@ local function setupCameraPickup(cameraModel)
 			end
 		end
 
-		-- Hold the camera just ahead of the right hand, with its own model pivot
-		-- offset preserved so models with an off-center pivot still line up.
-		local desiredPrimary = hand.CFrame * CFrame.new(0, -0.12, -0.55)
-			* CFrame.Angles(0, math.rad(90), 0)
-		local pivotFromPrimary = primary.CFrame:ToObjectSpace(cameraModel:GetPivot())
-		cameraModel:PivotTo(desiredPrimary * pivotFromPrimary)
-
-		local handWeld = Instance.new("WeldConstraint")
-		handWeld.Name = "FishCameraHandWeld"
-		handWeld.Part0 = hand
-		handWeld.Part1 = primary
-		handWeld.Parent = primary
-		heldCameraByPlayer[player] = {model = cameraModel, weld = handWeld}
+		local bodyWeld = setCameraCarryPose(cameraModel, root, false)
+		if not bodyWeld then return end
+		heldCameraByPlayer[player] = {model = cameraModel, weld = bodyWeld, aiming = false}
 		setCameraPromptText(prompt, "Put down")
+		carryRemote:FireClient(player, "CameraCarryStart", cameraModel)
 	end)
 end
+
+carryRemote.OnServerEvent:Connect(function(player, action, cameraModel, aiming)
+	if action ~= "CameraAim" then return end
+	local held = heldCameraByPlayer[player]
+	if not held or held.model ~= cameraModel then return end
+	if typeof(aiming) ~= "boolean" then return end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+
+	if held.weld and held.weld.Parent then held.weld:Destroy() end
+	held.weld = setCameraCarryPose(cameraModel, root, aiming)
+	held.aiming = aiming
+end)
 
 local function spawnNextDelivery(player)
 	if activeDelivery[player] or busyByPlayer[player] then return end
