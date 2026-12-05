@@ -7,12 +7,15 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local carryRemote = ReplicatedStorage:WaitForChild("PackageCarryEvent")
 
 local activeIK = {}
 local activeTargets = {}
+local heldCamera = nil
+local cameraAiming = false
 
 local function clearIK()
 	for _, ik in ipairs(activeIK) do
@@ -54,6 +57,43 @@ local function getCharacter()
 	local humanoid = character:WaitForChild("Humanoid")
 	return character, humanoid
 end
+
+
+local function startCameraHold(cameraModel)
+	clearIK()
+	if not cameraModel or not cameraModel:IsA("Model") then return end
+	local primary = cameraModel.PrimaryPart or cameraModel:FindFirstChildWhichIsA("BasePart", true)
+	if not primary then return end
+
+	local character, humanoid = getCharacter()
+	local boundsCFrame, boundsSize = cameraModel:GetBoundingBox()
+	-- Grip the left and right outer edges of the camera body.
+	local leftWorld = boundsCFrame:PointToWorldSpace(Vector3.new(-boundsSize.X * 0.43, -boundsSize.Y * 0.08, 0))
+	local rightWorld = boundsCFrame:PointToWorldSpace(Vector3.new(boundsSize.X * 0.43, -boundsSize.Y * 0.08, 0))
+	local leftGrip = primary.CFrame:PointToObjectSpace(leftWorld)
+	local rightGrip = primary.CFrame:PointToObjectSpace(rightWorld)
+
+	addHandIK(character, humanoid, "Left", primary, leftGrip, "CameraCarryLeftIK")
+	addHandIK(character, humanoid, "Right", primary, rightGrip, "CameraCarryRightIK")
+	heldCamera = cameraModel
+	cameraAiming = false
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed or not heldCamera then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		cameraAiming = true
+		carryRemote:FireServer("CameraAim", heldCamera, true)
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if not heldCamera then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		cameraAiming = false
+		carryRemote:FireServer("CameraAim", heldCamera, false)
+	end
+end)
 
 local function getGripPositions(box, primary)
 	-- Use the full model bounds so the hands land on the visible package,
@@ -100,6 +140,15 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 		addHandIK(character, humanoid, "Right", primary, rightGrip, "PackagePlaceRightIK")
 		addHandIK(character, humanoid, "Left", primary, leftGrip, "PackagePlaceLeftIK")
 
+
+	elseif action == "CameraCarryStart" then
+		startCameraHold(box)
+
+	elseif action == "CameraCarryEnd" then
+		heldCamera = nil
+		cameraAiming = false
+		clearIK()
+
 	elseif action == "Placed" then
 		clearIK()
 
@@ -118,5 +167,7 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 end)
 
 player.CharacterAdded:Connect(function()
+	heldCamera = nil
+	cameraAiming = false
 	clearIK()
 end)
