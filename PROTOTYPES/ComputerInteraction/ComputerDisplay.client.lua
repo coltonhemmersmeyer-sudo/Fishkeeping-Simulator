@@ -512,19 +512,31 @@ local function showProduct(isBowl)
 	fakeVirusPopup.Visible = false
 	adPanel.Visible = not isBowl
 	botScamLink.Visible = isBowl
-	if isBowl then
+	if isBowl == "bowl" then
 		detailTitle.Text = "Glass Fish Bowl"
-		detailImage.Visible = false
-		detailEmoji.Visible = true
-		detailEmoji.Text = "🐠"
+		detailImage.Image = "rbxassetid://106155051201015"
+		detailImage.Visible = true
+		detailEmoji.Visible = false
 		detailPrice.Text = "$29.99"
 		detailRating.Text = "★ 1.5 out of 5 (6 reviews)"
 		detailDescription.Text = "A decorative glass bowl advertised as an easy fish home. The reviews warn that it is cramped, difficult to maintain, and unsuitable for most fish."
 		reviewsTitle.Text = "Customer reviews — 1.5 / 5"
 		reviewsText.Text = "★☆☆☆☆  Not a proper home for a fish.\n★☆☆☆☆  Much smaller than the ad suggested.\n★★☆☆☆  Hard to keep clean.\n★☆☆☆☆  Important care information is missing."
 		addressText.Text = "https://fishbowl-deals.local"
+	elseif isBowl == "luxury" then
+		detailTitle.Text = "Luxurious Aquarium"
+		detailImage.Image = "rbxassetid://91226562306144"
+		detailImage.Visible = true
+		detailEmoji.Visible = false
+		detailPrice.Text = "Coming soon"
+		detailRating.Text = "New product"
+		detailDescription.Text = "A large, premium aquarium with an extended panoramic viewing area. Exact water capacity has not been confirmed yet."
+		reviewsTitle.Text = "Customer reviews"
+		reviewsText.Text = "No customer reviews yet."
+		addressText.Text = "https://shop.local/product/luxurious-aquarium"
 	else
 		detailTitle.Text = "5 Gallon Fish Tank"
+		detailImage.Image = "rbxassetid://138768747288548"
 		detailImage.Visible = true
 		detailEmoji.Visible = false
 		detailPrice.Text = "$39.99"
@@ -551,7 +563,7 @@ local function showShopListing()
 end
 detailBack.Activated:Connect(showShopListing)
 adClose.Activated:Connect(function() adPanel.Visible = false end)
-adButton.Activated:Connect(function() showProduct(true) end)
+adButton.Activated:Connect(function() showProduct("bowl") end)
 fakeVirusClose.Activated:Connect(function() fakeVirusPopup.Visible = false end)
 
 local function triggerFakeVirusLink()
@@ -569,14 +581,16 @@ botScamLink.Activated:Connect(triggerFakeVirusLink)
 local productGrid = make("ScrollingFrame", {
 	Name = "ProductGrid", Position = UDim2.fromScale(0.035,0.56),
 	Size = UDim2.fromScale(0.93,0.40), BackgroundTransparency = 1,
-	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,126),
+	BorderSizePixel = 0, CanvasSize = UDim2.fromOffset(0,378),
 	ScrollBarThickness = 12, ScrollBarImageColor3 = Color3.fromRGB(90,110,145),
 	ScrollingDirection = Enum.ScrollingDirection.Y,
 }, shopWebsite)
 local productData = {
-	{name = "5 Gallon Fish Tank", price = "$39.99", art = "🐟", color = Color3.fromRGB(204,232,240), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium"},
+	{name = "5 Gallon Fish Tank", price = "$39.99", image = "rbxassetid://138768747288548", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Compact glass aquarium", productKey = "tank"},
+	{name = "Glass Fish Bowl", price = "$29.99", image = "rbxassetid://106155051201015", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Decorative glass bowl", productKey = "bowl"},
+	{name = "Luxurious Aquarium", price = "Coming soon", image = "rbxassetid://91226562306144", color = Color3.fromRGB(238,242,246), accent = Color3.fromRGB(35,120,150), detail = "Large premium aquarium", productKey = "luxury"},
 }
-local productCardButton
+local productCardButtons = {}
 for i, product in ipairs(productData) do
 	local card = make("Frame", {
 		Position = UDim2.fromOffset(0,(i-1)*126), Size = UDim2.new(1,-14,0,112),
@@ -591,7 +605,7 @@ for i, product in ipairs(productData) do
 	corner(artPanel, 8)
 	make("ImageLabel", {
 		BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
-		Image = "rbxassetid://138768747288548",
+		Image = product.image,
 		ScaleType = Enum.ScaleType.Fit,
 	}, artPanel)
 	make("TextLabel", {
@@ -612,11 +626,12 @@ for i, product in ipairs(productData) do
 		Text = product.price, TextColor3 = product.accent,
 		TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
 	}, card)
-	productCardButton = make("TextButton", {
-		Name = "OpenFiveGallonTank", Size = UDim2.fromScale(1,1),
+	local productCardButton = make("TextButton", {
+		Name = "OpenProduct_" .. product.productKey, Size = UDim2.fromScale(1,1),
 		BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
 	}, card)
-	productCardButton.Activated:Connect(function() showProduct(false) end)
+	productCardButton.Activated:Connect(function() showProduct(product.productKey) end)
+	table.insert(productCardButtons, productCardButton)
 end
 local function submitWebSearch()
 	local query = string.gsub(webSearchBox.Text, "^%s*(.-)%s*$", "%1")
@@ -790,8 +805,14 @@ local function clickAtCursor()
 			webSearchBox:ReleaseFocus()
 		elseif inside(shopSearchBox) and shopWebsite.Visible then
 			shopSearchBox:CaptureFocus()
-		elseif shopWebsite.Visible and productCardButton and inside(productCardButton) then
-			showProduct(false)
+		elseif shopWebsite.Visible then
+			for _, cardButton in ipairs(productCardButtons) do
+				if inside(cardButton) then
+					local key = string.gsub(cardButton.Name, "^OpenProduct_", "")
+					showProduct(key)
+					break
+				end
+			end
 		end
 	else
 		if inside(browserShortcut) or inside(taskBrowser) then
