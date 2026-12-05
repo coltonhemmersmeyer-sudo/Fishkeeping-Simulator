@@ -30,6 +30,7 @@ local cursorX, cursorY = WIDTH * 0.5, HEIGHT * 0.5
 local powered = setup:GetAttribute("ComputerPowered") == true
 local booting, desktopReady = false, false
 local shopOpen = false
+local cartCount = 0
 
 local old = playerGui:FindFirstChild("ComputerMonitorDisplay")
 if old then old:Destroy() end
@@ -260,17 +261,30 @@ local resultPanel = make("Frame", {
 corner(resultPanel, 6)
 local resultText = make("TextLabel", {
 	BackgroundTransparency = 1, Position = UDim2.fromScale(0.025,0.08),
-	Size = UDim2.fromScale(0.95,0.84), Font = Enum.Font.Gotham,
+	Size = UDim2.fromScale(0.68,0.84), Font = Enum.Font.Gotham,
 	Text = "", TextColor3 = Color3.fromRGB(70,82,98),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
 	TextScaled = true,
 }, resultPanel)
+local addToCartButton = make("TextButton", {
+	Position = UDim2.fromScale(0.73,0.20), Size = UDim2.fromScale(0.24,0.60),
+	BackgroundColor3 = Color3.fromRGB(55,132,91), BorderSizePixel = 0,
+	Text = "Add to cart", TextColor3 = C.white, Font = Enum.Font.GothamBold,
+	TextScaled = true, AutoButtonColor = false,
+}, resultPanel)
+corner(addToCartButton, 6)
+local cartLabel = make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.70,0.14),
+	Size = UDim2.fromScale(0.27,0.68), Font = Enum.Font.GothamBold,
+	Text = "Cart: 0", TextColor3 = Color3.fromRGB(42,52,66),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Right,
+}, shopTop)
 
 local function showSearch()
 	local query = string.gsub(searchBox.Text, "^%s*(.-)%s*$", "%1")
 	if query == "" then return end
 	addressText.Text = "shop://search/" .. query
-	resultText.Text = "Products matching:  " .. query .. "\n\nEveryday Desk Lamp     $24.99\nWireless Headphones     $39.99\nMinimal Desk Organizer  $14.50\n\nDemo catalog — checkout is not connected."
+	resultText.Text = "Results for: " .. query .. "\n\nEveryday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50"
 	resultPanel.Visible = true
 end
 searchButton.Activated:Connect(showSearch)
@@ -355,6 +369,9 @@ local function clickAtCursor()
 		elseif inside(searchButton) then
 			showSearch()
 			searchBox:ReleaseFocus()
+		elseif inside(addToCartButton) and resultPanel.Visible then
+			cartCount += 1
+			cartLabel.Text = "Cart: " .. tostring(cartCount)
 		end
 	else
 		if inside(shopShortcut) or inside(taskShop) then
