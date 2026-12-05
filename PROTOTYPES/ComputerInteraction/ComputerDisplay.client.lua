@@ -30,7 +30,6 @@ local cursorX, cursorY = WIDTH * 0.5, HEIGHT * 0.5
 local powered = setup:GetAttribute("ComputerPowered") == true
 local booting, desktopReady = false, false
 local browserOpen = false
-local cartCount = 0
 
 local old = playerGui:FindFirstChild("ComputerMonitorDisplay")
 if old then old:Destroy() end
