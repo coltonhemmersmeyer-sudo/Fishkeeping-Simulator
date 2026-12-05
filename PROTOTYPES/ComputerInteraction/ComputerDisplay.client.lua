@@ -365,87 +365,88 @@ make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)},
 local productDetail = make("ScrollingFrame", {
 	Name = "ProductDetail", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0, Visible = false,
-	CanvasSize = UDim2.fromOffset(1000,1040), CanvasPosition = Vector2.new(0,0),
-	ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 14,
+	CanvasSize = UDim2.fromOffset(900,1240), CanvasPosition = Vector2.new(0,0),
+	ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 18,
 	ScrollBarImageColor3 = Color3.fromRGB(105,125,150), AutomaticCanvasSize = Enum.AutomaticSize.None,
 }, pageArea)
 
 local detailBack = make("TextButton", {
-	Position = UDim2.fromOffset(28,16), Size = UDim2.fromOffset(120,42),
+	Position = UDim2.fromOffset(28,16), Size = UDim2.fromOffset(125,44),
 	BackgroundColor3 = Color3.fromRGB(232,237,243), BorderSizePixel = 0,
 	Text = "← Back", TextColor3 = Color3.fromRGB(0,0,0),
-	Font = Enum.Font.GothamBold, TextSize = 25, AutoButtonColor = false,
+	Font = Enum.Font.GothamBold, TextSize = 26, AutoButtonColor = false,
 }, productDetail)
 corner(detailBack, 7)
 
 local detailTitle = make("TextLabel", {
-	Position = UDim2.fromOffset(32,66), Size = UDim2.fromOffset(640,48),
+	Position = UDim2.fromOffset(32,68), Size = UDim2.fromOffset(820,52),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "5 Gallon Fish Tank", TextColor3 = Color3.fromRGB(0,0,0),
-	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 34,
+	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 36,
 }, productDetail)
 
 local detailImagePanel = make("Frame", {
-	Position = UDim2.fromOffset(32,122), Size = UDim2.fromOffset(610,250),
-	BackgroundColor3 = Color3.fromRGB(222,239,245), BorderSizePixel = 0,
+	Position = UDim2.fromOffset(32,132), Size = UDim2.fromOffset(570,270),
+	BackgroundColor3 = Color3.fromRGB(242,246,248), BorderSizePixel = 0,
 }, productDetail)
 corner(detailImagePanel, 10)
 local detailImage = make("TextLabel", {
 	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 145,
+	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 150,
 }, detailImagePanel)
 
+-- Tall, narrow sidebar advertisement. It remains entirely inside the page width.
 local adPanel = make("Frame", {
-	Position = UDim2.fromOffset(675,122), Size = UDim2.fromOffset(270,250),
+	Position = UDim2.fromOffset(635,132), Size = UDim2.fromOffset(205,390),
 	BackgroundColor3 = Color3.fromRGB(255,244,204), BorderSizePixel = 0,
 }, productDetail)
 corner(adPanel, 9)
 make("UIStroke", {Color = Color3.fromRGB(224,184,89), Thickness = 2}, adPanel)
 local adClose = make("TextButton", {
-	Position = UDim2.new(1,-38,0,5), Size = UDim2.fromOffset(30,30),
+	Position = UDim2.new(1,-34,0,5), Size = UDim2.fromOffset(27,27),
 	BackgroundColor3 = Color3.fromRGB(225,225,225), BorderSizePixel = 0,
 	Text = "×", TextColor3 = Color3.fromRGB(0,0,0),
-	Font = Enum.Font.GothamBold, TextSize = 23, AutoButtonColor = false,
+	Font = Enum.Font.GothamBold, TextSize = 22, AutoButtonColor = false,
 }, adPanel)
 corner(adClose, 5)
 local adButton = make("TextButton", {
-	Position = UDim2.fromOffset(8,38), Size = UDim2.new(1,-16,1,-46),
+	Position = UDim2.fromOffset(7,35), Size = UDim2.new(1,-14,1,-42),
 	BackgroundTransparency = 1, BorderSizePixel = 0,
 	Text = "", AutoButtonColor = false,
 }, adPanel)
 local adHeading = make("TextLabel", {
-	Position = UDim2.fromOffset(12,48), Size = UDim2.new(1,-24,0,45),
+	Position = UDim2.fromOffset(10,55), Size = UDim2.new(1,-20,0,55),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "SPECIAL OFFER", TextColor3 = Color3.fromRGB(110,55,20),
-	TextSize = 25, TextWrapped = true,
+	TextSize = 23, TextWrapped = true,
 }, adPanel)
 local adMessage = make("TextLabel", {
-	Position = UDim2.fromOffset(12,100), Size = UDim2.new(1,-24,0,82),
+	Position = UDim2.fromOffset(10,130), Size = UDim2.new(1,-20,0,145),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "GET A FISH BOWL NOW!", TextColor3 = Color3.fromRGB(110,55,20),
-	TextSize = 27, TextWrapped = true,
+	TextSize = 25, TextWrapped = true,
 }, adPanel)
 local adLinkText = make("TextLabel", {
-	Position = UDim2.fromOffset(12,190), Size = UDim2.new(1,-24,0,42),
+	Position = UDim2.fromOffset(10,300), Size = UDim2.new(1,-20,0,55),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "SEE THE DEAL  →", TextColor3 = Color3.fromRGB(110,55,20),
-	TextSize = 23, TextWrapped = true,
+	TextSize = 21, TextWrapped = true,
 }, adPanel)
 
 local detailPrice = make("TextLabel", {
-	Position = UDim2.fromOffset(34,390), Size = UDim2.fromOffset(600,48),
+	Position = UDim2.fromOffset(34,425), Size = UDim2.fromOffset(800,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "$39.99", TextColor3 = Color3.fromRGB(25,115,67),
-	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 37,
+	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 38,
 }, productDetail)
 local detailRating = make("TextLabel", {
-	Position = UDim2.fromOffset(34,438), Size = UDim2.fromOffset(900,42),
+	Position = UDim2.fromOffset(34,475), Size = UDim2.fromOffset(800,45),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "★ 4.1 out of 5 (6 reviews)", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 29,
 }, productDetail)
 local detailDescription = make("TextLabel", {
-	Position = UDim2.fromOffset(34,488), Size = UDim2.fromOffset(900,125),
+	Position = UDim2.fromOffset(34,530), Size = UDim2.fromOffset(800,190),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "A compact starter aquarium.",
 	TextColor3 = Color3.fromRGB(0,0,0), TextWrapped = true,
@@ -453,23 +454,23 @@ local detailDescription = make("TextLabel", {
 	TextSize = 27,
 }, productDetail)
 corner(detailDescription, 7)
-make("UIPadding", {PaddingLeft = UDim.new(0,12), PaddingRight = UDim.new(0,12), PaddingTop = UDim.new(0,10)}, detailDescription)
+make("UIPadding", {PaddingLeft = UDim.new(0,14), PaddingRight = UDim.new(0,14), PaddingTop = UDim.new(0,12), PaddingBottom = UDim.new(0,10)}, detailDescription)
 
 local reviewsTitle = make("TextLabel", {
-	Position = UDim2.fromOffset(34,632), Size = UDim2.fromOffset(900,45),
+	Position = UDim2.fromOffset(34,740), Size = UDim2.fromOffset(800,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
-	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 30,
+	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 32,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.fromOffset(34,680), Size = UDim2.fromOffset(900,230),
+	Position = UDim2.fromOffset(34,795), Size = UDim2.fromOffset(800,280),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
-	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 25,
+	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 26,
 }, productDetail)
 corner(reviewsText, 7)
-make("UIPadding", {PaddingLeft = UDim.new(0,12), PaddingRight = UDim.new(0,12), PaddingTop = UDim.new(0,10)}, reviewsText)
+make("UIPadding", {PaddingLeft = UDim.new(0,14), PaddingRight = UDim.new(0,14), PaddingTop = UDim.new(0,12), PaddingBottom = UDim.new(0,10)}, reviewsText)
 
 local fakeVirusPopup = make("Frame", {
 	Name = "FakeVirusPopup", AnchorPoint = Vector2.new(0.5,0.5),
@@ -528,10 +529,10 @@ local function showProduct(isBowl)
 end
 
 botScamLink = make("TextButton", {
-	Position = UDim2.fromOffset(34,940), Size = UDim2.fromOffset(900,55),
+	Position = UDim2.fromOffset(34,1120), Size = UDim2.fromOffset(800,70),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "WANT 999,999,999 ROBUX???  CLICK HERE!!!",
-	TextColor3 = Color3.fromRGB(25,85,190), TextSize = 27,
+	TextColor3 = Color3.fromRGB(25,85,190), TextSize = 28, TextWrapped = true,
 	Visible = false, AutoButtonColor = false,
 }, productDetail)
 local function showShopListing()
