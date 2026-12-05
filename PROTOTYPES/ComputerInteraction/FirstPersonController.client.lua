@@ -9,8 +9,6 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 repeat task.wait() until Players.LocalPlayer.Character ~= nil
 
@@ -45,64 +43,6 @@ local Head = Character:WaitForChild("Head")
 local computerSetup = workspace:WaitForChild("Computer Model Prototype")
 local computerChair = computerSetup:WaitForChild("Chair")
 local computerSeat = computerChair:WaitForChild("Seat")
-
--- << Camera motion used by the chair interaction >> --
-
-local cameraEvent = ReplicatedStorage:WaitForChild("ChairCameraEvent")
-local cameraMotion = Instance.new("Vector3Value")
-cameraMotion.Name = "ChairCameraMotion"
-cameraMotion.Value = Vector3.zero
-
-local activeCameraTween
-
-local function playSitCameraEffect()
-	if activeCameraTween then
-		activeCameraTween:Cancel()
-		activeCameraTween = nil
-	end
-
-	cameraMotion.Value = Vector3.zero
-
-	local liftTween = TweenService:Create(
-		cameraMotion,
-		TweenInfo.new(0.20, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Value = Vector3.new(0, 0.18, 0.02) }
-	)
-
-	activeCameraTween = liftTween
-	liftTween:Play()
-	liftTween.Completed:Wait()
-
-	local landTween = TweenService:Create(
-		cameraMotion,
-		TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Value = Vector3.new(0, -0.14, 0.07) }
-	)
-
-	activeCameraTween = landTween
-	landTween:Play()
-	landTween.Completed:Wait()
-
-	local settleTween = TweenService:Create(
-		cameraMotion,
-		TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Value = Vector3.zero }
-	)
-
-	activeCameraTween = settleTween
-	settleTween:Play()
-	settleTween.Completed:Wait()
-
-	if activeCameraTween == settleTween then
-		activeCameraTween = nil
-	end
-end
-
-cameraEvent.OnClientEvent:Connect(function(action)
-	if action == "SitDown" then
-		task.spawn(playSitCameraEffect)
-	end
-end)
 
 -- << Camera variables >> --
 
@@ -301,8 +241,8 @@ RunService.RenderStepped:Connect(function()
 				* CFrame.new(0, 0.8, 0)
 		end
 
-		-- Apply the chair lift/dip AFTER building the normal first-person view.
-		Camera.CFrame = baseCameraCFrame * CFrame.new(cameraMotion.Value)
+		-- No camera bob, tilt, lift, or dip effects: use the camera view directly.
+		Camera.CFrame = baseCameraCFrame
 		Camera.Focus = CFrame.new(Camera.CFrame.Position + Camera.CFrame.LookVector * 12)
 
 		-- Do not fight Roblox's seat weld by rotating the character root
