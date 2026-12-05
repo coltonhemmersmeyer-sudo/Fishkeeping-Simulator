@@ -13,6 +13,7 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -22,6 +23,7 @@ local screenPart = computer:WaitForChild("MonitorScreenSurface")
 local chair = setup:WaitForChild("Chair")
 local seat = chair:WaitForChild("Seat")
 local humanoid = (player.Character or player.CharacterAdded:Wait()):WaitForChild("Humanoid")
+local economyRemote = ReplicatedStorage:WaitForChild("EconomyRemote")
 
 assert(screenPart:IsA("BasePart"), "MonitorScreenSurface must be a BasePart.")
 
@@ -189,12 +191,35 @@ make("TextLabel", {
 	Text = "Bank Account", TextColor3 = C.white, TextScaled = true,
 }, bankShortcut)
 
--- Simple in-game wallet. This prototype balance lasts for the current play session.
+-- Wallet and ownership are server-authoritative. The server also queues deliveries.
 local moneyCents = 10000
 local purchased = {tank = false, bowl = false}
 local lastPurchaseAt = 0
 local purchaseBusy = false
 local lastBankActivity = "No transactions yet."
+
+local function applyEconomyState(state)
+	if type(state) ~= "table" then return end
+	if type(state.moneyCents) == "number" then
+		moneyCents = state.moneyCents
+	end
+	if type(state.purchased) == "table" then
+		purchased.tank = state.purchased.tank == true
+		purchased.bowl = state.purchased.bowl == true
+	end
+	if type(state.lastActivity) == "string" then
+		lastBankActivity = state.lastActivity
+	end
+end
+
+local function requestEconomyState()
+	local ok, state = pcall(function()
+		return economyRemote:InvokeServer("GetState")
+	end)
+	if ok then applyEconomyState(state) end
+end
+
+requestEconomyState()
 
 local bankWindow = make("Frame", {
 	Name = "BankAccountWindow", Position = UDim2.fromScale(0.20,0.13),
@@ -631,26 +656,34 @@ end
 local currentProductKey = nil
 local function attemptPurchase()
 	if purchaseBusy or not currentProductKey then return end
+	if currentProductKey ~= "tank" and currentProductKey ~= "bowl" then return end
 	local now = os.clock()
 	if now - lastPurchaseAt < 0.8 then return end
 	lastPurchaseAt = now
 	purchaseBusy = true
+	purchaseButton.Active = false
+	purchaseButton.Text = "Processing..."
 
-	local price = currentProductKey == "tank" and 3999 or 2999
-	if purchased[currentProductKey] then
-		purchaseMessage.Text = "You already own this item."
-		purchaseMessage.TextColor3 = Color3.fromRGB(160,75,45)
-	elseif moneyCents < price then
-		purchaseMessage.Text = "Not enough money in your account."
-		purchaseMessage.TextColor3 = Color3.fromRGB(180,65,55)
-	else
-		moneyCents -= price
-		purchased[currentProductKey] = true
-		lastBankActivity = "Purchased " .. (currentProductKey == "tank" and "5 Gallon Fish Tank" or "Glass Fish Bowl") .. "  (" .. formatMoney(price) .. ")"
+	local ok, result = pcall(function()
+		return economyRemote:InvokeServer("Purchase", currentProductKey)
+	end)
+
+	if ok and type(result) == "table" then
+		applyEconomyState(result)
 		refreshBank()
 		refreshPurchaseButton(currentProductKey)
-		purchaseMessage.Text = "Purchase successful! Money deducted from your account."
-		purchaseMessage.TextColor3 = Color3.fromRGB(35,125,70)
+		if result.success then
+			purchaseMessage.Text = "Purchase successful! Your package is on its way."
+			purchaseMessage.TextColor3 = Color3.fromRGB(35,125,70)
+		else
+			purchaseMessage.Text = result.message or "Purchase could not be completed."
+			purchaseMessage.TextColor3 = Color3.fromRGB(180,65,55)
+		end
+	else
+		purchaseMessage.Text = "Could not contact the shop. Please try again."
+		purchaseMessage.TextColor3 = Color3.fromRGB(180,65,55)
+		purchaseButton.Active = true
+		refreshPurchaseButton(currentProductKey)
 	end
 
 	task.delay(0.35, function()
@@ -985,6 +1018,8 @@ local function clickAtCursor()
 			bankWindow.Visible = false
 			openBrowser()
 		elseif inside(bankShortcut) then
+			requestEconomyState()
+			refreshBank()
 			bankWindow.Visible = true
 		end
 	end
