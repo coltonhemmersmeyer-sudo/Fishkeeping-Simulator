@@ -37,7 +37,17 @@ local TARGET_HEIGHT = 0.17
 
 local offsetX = 0
 local offsetZ = 0
+local interactionReady = false
 local wasAtComputer = false
+
+-- The server sends this only after the complete chair-entry sequence,
+-- including the chair's return to its normal position, has finished.
+local cameraEvent = game:GetService("ReplicatedStorage"):WaitForChild("ChairCameraEvent")
+cameraEvent.OnClientEvent:Connect(function(action)
+	if action == "ComputerReady" and humanoid.SeatPart == seat then
+		interactionReady = true
+	end
+end)
 
 handTarget.Anchored = true
 handTarget.CanCollide = false
@@ -110,13 +120,19 @@ end)
 RunService.RenderStepped:Connect(function()
 	local atComputer = humanoid.SeatPart == seat
 
+	if not atComputer then
+		-- Standing up or leaving the computer immediately hides the hand.
+		interactionReady = false
+	end
+
 	if atComputer and not wasAtComputer then
 		offsetX = 0
 		offsetZ = 0
 		updateTarget()
 	end
 
-	handIK.Enabled = atComputer
+	-- Being seated is not enough: wait for the server's end-of-animation signal.
+	handIK.Enabled = atComputer and interactionReady
 	wasAtComputer = atComputer
 end)
 
