@@ -380,28 +380,28 @@ local detailTitle = make("TextLabel", {
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local detailImagePanel = make("Frame", {
-	Position = UDim2.fromScale(0.04,0.25), Size = UDim2.fromScale(0.30,0.36),
+	Position = UDim2.fromScale(0.04,0.25), Size = UDim2.fromScale(0.30,0.40),
 	BackgroundColor3 = Color3.fromRGB(222,239,245), BorderSizePixel = 0,
 }, productDetail)
 corner(detailImagePanel, 10)
 local detailImage = make("TextLabel", {
 	Size = UDim2.fromScale(1,1), BackgroundTransparency = 1,
-	Font = Enum.Font.Gotham, Text = "🐟", TextScaled = true,
+	Font = Enum.Font.Gotham, Text = "🐟", TextSize = 92, TextScaled = false,
 }, detailImagePanel)
 local detailPrice = make("TextLabel", {
-	Position = UDim2.fromScale(0.38,0.27), Size = UDim2.fromScale(0.27,0.07),
+	Position = UDim2.fromScale(0.38,0.27), Size = UDim2.fromScale(0.29,0.07),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "$39.99", TextColor3 = Color3.fromRGB(25,115,67),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local detailRating = make("TextLabel", {
-	Position = UDim2.fromScale(0.38,0.35), Size = UDim2.fromScale(0.27,0.07),
+	Position = UDim2.fromScale(0.38,0.35), Size = UDim2.fromScale(0.29,0.07),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "★ 4.1 out of 5 (6 reviews)", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local detailDescription = make("TextLabel", {
-	Position = UDim2.fromScale(0.38,0.44), Size = UDim2.fromScale(0.27,0.19),
+	Position = UDim2.fromScale(0.38,0.44), Size = UDim2.fromScale(0.29,0.19),
 	BackgroundTransparency = 1, Font = Enum.Font.Gotham,
 	Text = "A compact starter aquarium for small spaces. Check the actual care needs of any fish before choosing a tank; five gallons is not suitable for goldfish.",
 	TextColor3 = Color3.fromRGB(0,0,0), TextWrapped = true,
@@ -410,32 +410,32 @@ local detailDescription = make("TextLabel", {
 }, productDetail)
 
 local adPanel = make("Frame", {
-	Position = UDim2.fromScale(0.70,0.13), Size = UDim2.fromScale(0.26,0.49),
+	Position = UDim2.fromScale(0.79,0.12), Size = UDim2.fromScale(0.17,0.72),
 	BackgroundColor3 = Color3.fromRGB(255,244,204), BorderSizePixel = 0,
 }, productDetail)
 corner(adPanel, 8)
 make("UIStroke", {Color = Color3.fromRGB(224,184,89), Thickness = 2}, adPanel)
 local adClose = make("TextButton", {
-	Position = UDim2.fromScale(0.84,0.025), Size = UDim2.fromScale(0.13,0.12),
+	Position = UDim2.fromScale(0.78,0.015), Size = UDim2.fromScale(0.19,0.09),
 	BackgroundColor3 = Color3.fromRGB(225,225,225), BorderSizePixel = 0,
 	Text = "×", TextColor3 = Color3.fromRGB(0,0,0),
 	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
 }, adPanel)
 corner(adClose, 5)
 make("TextLabel", {
-	Position = UDim2.fromScale(0.07,0.15), Size = UDim2.fromScale(0.86,0.18),
+	Position = UDim2.fromScale(0.08,0.15), Size = UDim2.fromScale(0.84,0.18),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
-	Text = "SPECIAL OFFER!", TextColor3 = Color3.fromRGB(165,85,20),
+	Text = "SPECIAL OFFER", TextColor3 = Color3.fromRGB(165,85,20),
 	TextScaled = true,
 }, adPanel)
 make("TextLabel", {
-	Position = UDim2.fromScale(0.07,0.36), Size = UDim2.fromScale(0.86,0.25),
+	Position = UDim2.fromScale(0.08,0.36), Size = UDim2.fromScale(0.84,0.30),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "GET A FISH BOWL NOW!", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextScaled = true,
 }, adPanel)
 local adButton = make("TextButton", {
-	Position = UDim2.fromScale(0.10,0.70), Size = UDim2.fromScale(0.80,0.20),
+	Position = UDim2.fromScale(0.07,0.15), Size = UDim2.fromScale(0.86,0.80),
 	BackgroundColor3 = Color3.fromRGB(218,105,49), BorderSizePixel = 0,
 	Text = "SEE THE DEAL", TextColor3 = Color3.new(1,1,1),
 	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
@@ -443,17 +443,17 @@ local adButton = make("TextButton", {
 corner(adButton, 6)
 
 local reviewsTitle = make("TextLabel", {
-	Position = UDim2.fromScale(0.04,0.66), Size = UDim2.fromScale(0.90,0.07),
+	Position = UDim2.fromScale(0.04,0.68), Size = UDim2.fromScale(0.70,0.07),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.fromScale(0.04,0.73), Size = UDim2.fromScale(0.90,0.18),
+	Position = UDim2.fromScale(0.04,0.76), Size = UDim2.fromScale(0.92,0.21),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
-	TextYAlignment = Enum.TextYAlignment.Top, TextScaled = true,
+	TextYAlignment = Enum.TextYAlignment.Top, TextSize = 16, TextScaled = false,
 }, productDetail)
 corner(reviewsText, 6)
 
@@ -498,8 +498,8 @@ local function showProduct(isBowl)
 		detailRating.Text = "★ 1.5 out of 5 (6 reviews)"
 		detailDescription.Text = "A decorative glass bowl advertised as an easy fish home. The reviews warn that it is cramped, difficult to maintain, and unsuitable for most fish."
 		reviewsTitle.Text = "Customer reviews — 1.5 / 5"
-		reviewsText.Text = "★☆☆☆☆  Scam. This is not a proper home for a fish.\n\n★☆☆☆☆  Waste of money. Much smaller than the ad made it look.\n\n★★☆☆☆  Looks cute, but it is hard to keep clean.\n\n★☆☆☆☆  The listing leaves out important care information.\n\n★★☆☆☆  Arrived safely, but I would not put a fish in it.\n\n★☆☆☆☆  Do not recommend."
-		addressText.Text = "https://shop.local/product/fish-bowl"
+		reviewsText.Text = "★☆☆☆☆  Not a proper home for a fish.\n★☆☆☆☆  Much smaller than the ad suggested.\n★★☆☆☆  Hard to keep clean.\n★☆☆☆☆  Important care information is missing."
+		addressText.Text = "https://fishbowl-deals.local"
 	else
 		detailTitle.Text = "5 Gallon Fish Tank"
 		detailImage.Text = "🐟"
@@ -507,7 +507,7 @@ local function showProduct(isBowl)
 		detailRating.Text = "★ 4.1 out of 5 (6 reviews)"
 		detailDescription.Text = "A compact glass aquarium with a clear viewing panel and simple rectangular design. Five gallons is only appropriate for species with suitable small-tank needs; it is far too small for goldfish."
 		reviewsTitle.Text = "Customer reviews — 4.1 / 5"
-		reviewsText.Text = "★★★★★  Nice clear glass and a good size for my desk.\n\n★★★★☆  Looks good, but the lid could fit better.\n\n★★★★☆  Easy to set up. I bought a separate filter.\n\n★★★★★  Great little tank for the right setup.\n\n★★★☆☆  A few scratches, but it works.\n\n★★★★☆  Good value. Read the size before buying."
+		reviewsText.Text = "★★★★★  Clear glass and a nice compact design.\n★★★★☆  Easy to set up; filter sold separately.\n★★★★☆  Good value for the right fish.\n★★★☆☆  Check the size before buying."
 		addressText.Text = "https://shop.local/product/5-gallon-tank"
 	end
 end
