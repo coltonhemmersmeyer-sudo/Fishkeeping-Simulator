@@ -293,8 +293,20 @@ local function setCursor()
 end
 
 local function inside(gui)
+	-- Convert the GUI's rendered screen-pixel bounds back into the
+	-- SurfaceGui's fixed 1000x600 canvas coordinates.
+	local rootPosition = desktop.AbsolutePosition
+	local rootSize = desktop.AbsoluteSize
+	if rootSize.X <= 0 or rootSize.Y <= 0 then return false end
+
 	local p, s = gui.AbsolutePosition, gui.AbsoluteSize
-	return cursorX >= p.X and cursorX <= p.X+s.X and cursorY >= p.Y and cursorY <= p.Y+s.Y
+	local left = (p.X - rootPosition.X) / rootSize.X * WIDTH
+	local top = (p.Y - rootPosition.Y) / rootSize.Y * HEIGHT
+	local right = left + s.X / rootSize.X * WIDTH
+	local bottom = top + s.Y / rootSize.Y * HEIGHT
+
+	return cursorX >= left and cursorX <= right
+		and cursorY >= top and cursorY <= bottom
 end
 
 local function setVisible()
