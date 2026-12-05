@@ -275,6 +275,12 @@ prompt.Triggered:Connect(function(player)
 		-- original position and orientation.
 		local straightenedCurrentPivot = chair:GetPivot()
 		tweenModelPivot(chair, straightenedCurrentPivot, originalPivot, RETURN_AND_STRAIGHTEN_TIME)
+
+		-- Only now is the full chair-entry animation complete. Tell the
+		-- client it may reveal the hand on the computer mouse.
+		if seat.Occupant == humanoid then
+			cameraEvent:FireClient(player, "ComputerReady")
+		end
 	else
 		warn("ChairSitTest: Roblox did not register the player as seated. Check the Seat position and approach path.")
 	end
