@@ -170,6 +170,92 @@ local taskBrowser = make("TextButton", {
 }, taskbar)
 corner(taskBrowser, 5)
 
+-- Bank Account desktop shortcut.
+local bankShortcut = make("TextButton", {
+	Name = "BankAccountShortcut", Position = UDim2.fromScale(0.045,0.34),
+	Size = UDim2.fromScale(0.105,0.19), BackgroundColor3 = Color3.fromRGB(34,57,82),
+	BackgroundTransparency = 0.12, BorderSizePixel = 0, Text = "",
+	AutoButtonColor = false,
+}, desktop)
+corner(bankShortcut, 10)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.12,0.07),
+	Size = UDim2.fromScale(0.76,0.56), Font = Enum.Font.GothamBold,
+	Text = "$", TextColor3 = Color3.fromRGB(112,211,156), TextScaled = true,
+}, bankShortcut)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.01,0.68),
+	Size = UDim2.fromScale(0.98,0.22), Font = Enum.Font.Gotham,
+	Text = "Bank Account", TextColor3 = C.white, TextScaled = true,
+}, bankShortcut)
+
+-- Simple in-game wallet. This prototype balance lasts for the current play session.
+local moneyCents = 10000
+local purchased = {tank = false, bowl = false}
+local lastPurchaseAt = 0
+local purchaseBusy = false
+local lastBankActivity = "No transactions yet."
+
+local bankWindow = make("Frame", {
+	Name = "BankAccountWindow", Position = UDim2.fromScale(0.20,0.13),
+	Size = UDim2.fromScale(0.60,0.70), BackgroundColor3 = Color3.fromRGB(242,246,250),
+	BorderSizePixel = 0, Visible = false,
+}, desktop)
+corner(bankWindow, 10)
+local bankHeader = make("Frame", {
+	Size = UDim2.fromScale(1,0.16), BackgroundColor3 = Color3.fromRGB(24,48,75),
+	BorderSizePixel = 0,
+}, bankWindow)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.04,0.12),
+	Size = UDim2.fromScale(0.70,0.72), Font = Enum.Font.GothamBold,
+	Text = "Bank Account", TextColor3 = Color3.new(1,1,1),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, bankHeader)
+local bankClose = make("TextButton", {
+	Position = UDim2.fromScale(0.91,0.14), Size = UDim2.fromScale(0.065,0.70),
+	BackgroundColor3 = Color3.fromRGB(194,69,69), BorderSizePixel = 0,
+	Text = "×", TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold,
+	TextScaled = true, AutoButtonColor = false,
+}, bankHeader)
+corner(bankClose, 5)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.27),
+	Size = UDim2.fromScale(0.84,0.12), Font = Enum.Font.Gotham,
+	Text = "AVAILABLE BALANCE", TextColor3 = Color3.fromRGB(87,103,122),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, bankWindow)
+local bankBalance = make("TextLabel", {
+	Name = "BankBalance", BackgroundTransparency = 1,
+	Position = UDim2.fromScale(0.08,0.40), Size = UDim2.fromScale(0.84,0.20),
+	Font = Enum.Font.GothamBold, Text = "$100.00",
+	TextColor3 = Color3.fromRGB(28,139,83),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, bankWindow)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.67),
+	Size = UDim2.fromScale(0.84,0.09), Font = Enum.Font.GothamBold,
+	Text = "RECENT ACTIVITY", TextColor3 = Color3.fromRGB(87,103,122),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true,
+}, bankWindow)
+local bankActivity = make("TextLabel", {
+	Name = "BankActivity", BackgroundTransparency = 1,
+	Position = UDim2.fromScale(0.08,0.77), Size = UDim2.fromScale(0.84,0.13),
+	Font = Enum.Font.Gotham, Text = lastBankActivity,
+	TextColor3 = Color3.fromRGB(35,47,62),
+	TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true, TextWrapped = true,
+}, bankWindow)
+
+local function formatMoney(cents)
+	return string.format("$%d.%02d", math.floor(cents/100), cents%100)
+end
+
+local function refreshBank()
+	bankBalance.Text = formatMoney(moneyCents)
+	bankActivity.Text = lastBankActivity
+end
+refreshBank()
+
 -- Browser application. It opens on a neutral web-search homepage.
 -- The player searches for "Shop", clicks the result, and then visits the Shop site.
 local browserWindow = make("Frame", {
@@ -469,14 +555,29 @@ local detailDescription = make("TextLabel", {
 corner(detailDescription, 7)
 make("UIPadding", {PaddingLeft = UDim.new(0,14), PaddingRight = UDim.new(0,14), PaddingTop = UDim.new(0,12), PaddingBottom = UDim.new(0,10)}, detailDescription)
 
+local purchaseButton = make("TextButton", {
+	Name = "PurchaseButton", Position = UDim2.new(0.035,0,0,835),
+	Size = UDim2.new(0.92,0,0,56), BackgroundColor3 = Color3.fromRGB(39,145,86),
+	BorderSizePixel = 0, Text = "Purchase",
+	TextColor3 = Color3.new(1,1,1), Font = Enum.Font.GothamBold,
+	TextSize = 27, AutoButtonColor = false,
+}, productDetail)
+corner(purchaseButton, 8)
+local purchaseMessage = make("TextLabel", {
+	Name = "PurchaseMessage", Position = UDim2.new(0.035,0,0,895),
+	Size = UDim2.new(0.92,0,0,38), BackgroundTransparency = 1,
+	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(35,110,65),
+	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 22, TextWrapped = true,
+}, productDetail)
+
 local reviewsTitle = make("TextLabel", {
-	Position = UDim2.new(0.035,0,0,845), Size = UDim2.new(0.92,0,0,48),
+	Position = UDim2.new(0.035,0,0,945), Size = UDim2.new(0.92,0,0,48),
 	BackgroundTransparency = 1, Font = Enum.Font.GothamBold,
 	Text = "Customer reviews", TextColor3 = Color3.fromRGB(0,0,0),
 	TextXAlignment = Enum.TextXAlignment.Left, TextSize = 32,
 }, productDetail)
 local reviewsText = make("TextLabel", {
-	Position = UDim2.new(0.035,0,0,900), Size = UDim2.new(0.92,0,0,280),
+	Position = UDim2.new(0.035,0,0,1000), Size = UDim2.new(0.92,0,0,280),
 	BackgroundColor3 = Color3.fromRGB(246,248,250), BorderSizePixel = 0,
 	Font = Enum.Font.Gotham, Text = "", TextColor3 = Color3.fromRGB(0,0,0),
 	TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left,
@@ -511,7 +612,58 @@ corner(fakeVirusClose, 5)
 
 local botScamLink
 
+local function refreshPurchaseButton(productKey)
+	local price = productKey == "tank" and 3999 or 2999
+	if purchased[productKey] then
+		purchaseButton.Text = "Already Purchased"
+		purchaseButton.BackgroundColor3 = Color3.fromRGB(105,119,132)
+		purchaseButton.Active = false
+		purchaseMessage.Text = "You already own this item."
+		purchaseMessage.TextColor3 = Color3.fromRGB(35,110,65)
+	else
+		purchaseButton.Text = "Purchase  •  " .. formatMoney(price)
+		purchaseButton.BackgroundColor3 = Color3.fromRGB(39,145,86)
+		purchaseButton.Active = true
+		purchaseMessage.Text = ""
+	end
+end
+
+local currentProductKey = nil
+local function attemptPurchase()
+	if purchaseBusy or not currentProductKey then return end
+	local now = os.clock()
+	if now - lastPurchaseAt < 0.8 then return end
+	lastPurchaseAt = now
+	purchaseBusy = true
+
+	local price = currentProductKey == "tank" and 3999 or 2999
+	if purchased[currentProductKey] then
+		purchaseMessage.Text = "You already own this item."
+		purchaseMessage.TextColor3 = Color3.fromRGB(160,75,45)
+	elseif moneyCents < price then
+		purchaseMessage.Text = "Not enough money in your account."
+		purchaseMessage.TextColor3 = Color3.fromRGB(180,65,55)
+	else
+		moneyCents -= price
+		purchased[currentProductKey] = true
+		lastBankActivity = "Purchased " .. (currentProductKey == "tank" and "5 Gallon Fish Tank" or "Glass Fish Bowl") .. "  (" .. formatMoney(price) .. ")"
+		refreshBank()
+		purchaseMessage.Text = "Purchase successful! Money deducted from your account."
+		purchaseMessage.TextColor3 = Color3.fromRGB(35,125,70)
+		refreshPurchaseButton(currentProductKey)
+	end
+
+	task.delay(0.35, function()
+		purchaseBusy = false
+	end)
+end
+
 local function showProduct(isBowl)
+	currentProductKey = (isBowl == "bowl" and "bowl") or (isBowl == "luxury" and "luxury") or "tank"
+	purchaseButton.Visible = currentProductKey == "tank" or currentProductKey == "bowl"
+	purchaseMessage.Visible = purchaseButton.Visible
+	refreshPurchaseButton(currentProductKey == "luxury" and "tank" or currentProductKey)
+	purchaseMessage.Text = ""
 	productDetail.CanvasPosition = Vector2.new(0,0)
 	productDetail.Visible = true
 	shopWebsite.Visible = false
@@ -778,7 +930,11 @@ end
 local function clickAtCursor()
 	if not desktopReady or not cursor.Visible then return end
 
-	if browserWindow.Visible then
+	if bankWindow.Visible then
+		if inside(bankClose) then
+			bankWindow.Visible = false
+		end
+	elseif browserWindow.Visible then
 		-- Keep the window control active on every Browser page,
 		-- including the Shop product-detail and fish-bowl pages.
 		if inside(maximize) then
@@ -798,6 +954,8 @@ local function clickAtCursor()
 				adPanel.Visible = false
 			elseif adPanel.Visible and inside(adButton) then
 				showProduct("bowl")
+			elseif purchaseButton.Visible and inside(purchaseButton) then
+				attemptPurchase()
 			elseif inside(botScamLink) and botScamLink.Visible then
 				triggerFakeVirusLink()
 			elseif inside(fakeVirusText) and fakeVirusPopup.Visible then
@@ -824,7 +982,10 @@ local function clickAtCursor()
 		end
 	else
 		if inside(browserShortcut) or inside(taskBrowser) then
+			bankWindow.Visible = false
 			openBrowser()
+		elseif inside(bankShortcut) then
+			bankWindow.Visible = true
 		end
 	end
 end
