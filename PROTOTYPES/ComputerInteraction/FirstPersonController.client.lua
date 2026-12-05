@@ -37,7 +37,66 @@ Mouse.Icon = "http://www.roblox.com/asset/?id=569021388"
 local Character = Player.Character or Player.CharacterAdded:Wait()
 local Humanoid = Character:WaitForChild("Humanoid")
 local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
+
 local Head = Character:WaitForChild("Head")
+
+-- << Computer mouse hand control >> --
+-- The Mouse model is decorative; MouseHandTarget is the invisible IK target
+-- created beside Mouse inside Workspace > Computer Model Prototype.
+local computerSetup = workspace:WaitForChild("Computer Model Prototype")
+local computerChair = computerSetup:WaitForChild("Chair")
+local computerSeat = computerChair:WaitForChild("Seat")
+local computerMouse = computerSetup:WaitForChild("Mouse")
+local mouseHandTarget = computerSetup:WaitForChild("MouseHandTarget")
+
+assert(mouseHandTarget:IsA("BasePart"), "MouseHandTarget must be a Part.")
+
+mouseHandTarget.Anchored = true
+mouseHandTarget.CanCollide = false
+mouseHandTarget.Transparency = 1
+
+local function getMouseSurface()
+	if computerMouse:IsA("Model") then
+		local surfaceCFrame, surfaceSize = computerMouse:GetBoundingBox()
+		if surfaceSize.Magnitude > 0.01 then
+			return surfaceCFrame, surfaceSize
+		end
+	elseif computerMouse:IsA("BasePart") then
+		return computerMouse.CFrame, computerMouse.Size
+	end
+
+	-- Fallback for a decorative model with no measurable part bounds.
+	return computerMouse:GetPivot(), Vector3.new(0.5, 0.2, 0.7)
+end
+
+local mouseSurfaceCFrame, mouseSurfaceSize = getMouseSurface()
+local mouseRangeX = math.max(mouseSurfaceSize.X * 0.28, 0.03)
+local mouseRangeZ = math.max(mouseSurfaceSize.Z * 0.28, 0.03)
+local mouseOffsetX = 0
+local mouseOffsetZ = 0
+
+local function updateMouseHandTarget()
+	mouseHandTarget.CFrame = mouseSurfaceCFrame * CFrame.new(
+		mouseOffsetX,
+		mouseSurfaceSize.Y * 0.5 + 0.06,
+		mouseOffsetZ
+	)
+end
+
+updateMouseHandTarget()
+
+local mouseHandIK = Instance.new("IKControl")
+mouseHandIK.Name = "MouseHandFollowIK"
+mouseHandIK.Type = Enum.IKControlType.Position
+mouseHandIK.ChainRoot = Character:WaitForChild("RightUpperArm")
+mouseHandIK.EndEffector = Character:WaitForChild("RightHand")
+mouseHandIK.Target = mouseHandTarget
+mouseHandIK.Weight = 1
+mouseHandIK.SmoothTime = 0.08
+mouseHandIK.Enabled = false
+mouseHandIK.Parent = Humanoid
+
+local wasAtComputer = false
 
 -- << Camera motion used by the chair interaction >> --
 
@@ -150,6 +209,13 @@ UserInputService.InputChanged:Connect(function(InputObject)
 
 		TargetAngleX = math.clamp(TargetAngleX - Delta.Y, -80, 80)
 
+		-- While seated at this computer, move the hand target across the mouse.
+		if Humanoid.SeatPart == computerSeat then
+			mouseOffsetX = math.clamp(mouseOffsetX + InputObject.Delta.X * 0.0015, -mouseRangeX, mouseRangeX)
+			mouseOffsetZ = math.clamp(mouseOffsetZ + InputObject.Delta.Y * 0.0015, -mouseRangeZ, mouseRangeZ)
+			updateMouseHandTarget()
+		end
+
 		if Humanoid.SeatPart then
 			-- While seated, allow only a small left/right camera turn.
 			TargetAngleY = math.clamp(TargetAngleY - Delta.X, -30, 30)
@@ -175,6 +241,15 @@ end)
 RunService.RenderStepped:Connect(function()
 	if Running then
 		UpdateCharacter()
+
+		local atComputer = Humanoid.SeatPart == computerSeat
+		if atComputer and not wasAtComputer then
+			mouseOffsetX = 0
+			mouseOffsetZ = 0
+			updateMouseHandTarget()
+		end
+		mouseHandIK.Enabled = atComputer
+		wasAtComputer = atComputer
 
 		local isSeated = Humanoid.SeatPart ~= nil
 		if isSeated and not wasSeated then
