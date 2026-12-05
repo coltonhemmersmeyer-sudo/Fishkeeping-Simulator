@@ -1419,6 +1419,7 @@ humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
 		webSearchBox:ReleaseFocus()
 		shopSearchBox:ReleaseFocus()
 		fishTubeSearch:ReleaseFocus()
+		channelNameBox:ReleaseFocus()
 		cursor.Visible = false
 	end
 end)
@@ -1429,6 +1430,7 @@ UserInputService.InputBegan:Connect(function(input)
 		webSearchBox:ReleaseFocus()
 		shopSearchBox:ReleaseFocus()
 		fishTubeSearch:ReleaseFocus()
+		channelNameBox:ReleaseFocus()
 		humanoid.Jump = true
 	end
 end)
@@ -1452,6 +1454,7 @@ setup:GetAttributeChangedSignal("ComputerPowered"):Connect(function()
 		webSearchBox:ReleaseFocus()
 		shopSearchBox:ReleaseFocus()
 		fishTubeSearch:ReleaseFocus()
+		channelNameBox:ReleaseFocus()
 		setVisible()
 	end
 end)
