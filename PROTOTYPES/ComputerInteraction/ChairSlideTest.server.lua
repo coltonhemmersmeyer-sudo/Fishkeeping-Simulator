@@ -87,9 +87,16 @@ powerEvent.OnServerEvent:Connect(function(player)
 		return
 	end
 
-	powerButton.Material = Enum.Material.Neon
-	powerButton.Color = Color3.fromRGB(255, 35, 35)
-	setup:SetAttribute("ComputerPowered", true)
+	local turningOn = setup:GetAttribute("ComputerPowered") ~= true
+	setup:SetAttribute("ComputerPowered", turningOn)
+
+	if turningOn then
+		powerButton.Material = Enum.Material.Neon
+		powerButton.Color = Color3.fromRGB(255, 35, 35)
+	else
+		powerButton.Material = Enum.Material.SmoothPlastic
+		powerButton.Color = Color3.fromRGB(55, 55, 60)
+	end
 end)
 
 local busy = false
