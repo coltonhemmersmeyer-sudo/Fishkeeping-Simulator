@@ -65,6 +65,33 @@ if not cameraEvent then
 	cameraEvent.Parent = ReplicatedStorage
 end
 
+local powerEvent = ReplicatedStorage:FindFirstChild("ComputerPowerEvent")
+if not powerEvent then
+	powerEvent = Instance.new("RemoteEvent")
+	powerEvent.Name = "ComputerPowerEvent"
+	powerEvent.Parent = ReplicatedStorage
+end
+
+-- The client plays the hand movement, but the server owns the actual
+-- power-button state so the red Neon indicator is visible to everyone.
+powerEvent.OnServerEvent:Connect(function(player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or seat.Occupant ~= humanoid then
+		return
+	end
+
+	local powerButton = setup:FindFirstChild("PowerButton")
+	if not powerButton or not powerButton:IsA("BasePart") then
+		warn("ComputerPower: Add a BasePart named PowerButton inside Computer Model Prototype.")
+		return
+	end
+
+	powerButton.Material = Enum.Material.Neon
+	powerButton.Color = Color3.fromRGB(255, 35, 35)
+	setup:SetAttribute("ComputerPowered", true)
+end)
+
 local busy = false
 
 local function tweenModelPivot(model, _startPivot, goalPivot, duration)
