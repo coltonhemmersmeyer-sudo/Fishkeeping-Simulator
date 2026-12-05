@@ -221,12 +221,21 @@ local searchHome = make("Frame", {
 	Name = "SearchHome", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
 }, pageArea)
-make("TextLabel", {
-	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
-	Position = UDim2.fromScale(0.5,0.20), Size = UDim2.fromScale(0.65,0.18),
-	Font = Enum.Font.GothamBold, Text = "Search",
-	TextColor3 = Color3.fromRGB(66,111,164), TextScaled = true,
-}, searchHome)
+local logoColors = {
+	Color3.fromRGB(66,133,244), Color3.fromRGB(234,67,53),
+	Color3.fromRGB(251,188,5), Color3.fromRGB(66,133,244),
+	Color3.fromRGB(52,168,83), Color3.fromRGB(234,67,53),
+}
+local logoLetters = {"S","e","a","r","c","h"}
+for i, letter in ipairs(logoLetters) do
+	make("TextLabel", {
+		BackgroundTransparency = 1,
+		Position = UDim2.fromScale(0.29 + (i-1)*0.071,0.18),
+		Size = UDim2.fromScale(0.075,0.20),
+		Font = Enum.Font.GothamBold, Text = letter,
+		TextColor3 = logoColors[i], TextScaled = true,
+	}, searchHome)
+end
 local webSearchBox = make("TextBox", {
 	Name = "WebSearchBox", AnchorPoint = Vector2.new(0.5,0),
 	Position = UDim2.fromScale(0.5,0.43), Size = UDim2.fromScale(0.66,0.13),
@@ -235,7 +244,8 @@ local webSearchBox = make("TextBox", {
 	PlaceholderColor3 = Color3.fromRGB(135,146,160), TextColor3 = Color3.fromRGB(40,50,63),
 	TextSize = 22, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left,
 }, searchHome)
-corner(webSearchBox, 18)
+corner(webSearchBox, 22)
+make("UIStroke", {Color = Color3.fromRGB(218,223,230), Thickness = 1.5}, webSearchBox)
 make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, webSearchBox)
 local webSearchButton = make("TextButton", {
 	AnchorPoint = Vector2.new(0.5,0), Position = UDim2.fromScale(0.5,0.62),
@@ -287,18 +297,29 @@ local shopWebsite = make("Frame", {
 	Name = "ShopWebsite", Size = UDim2.fromScale(1,1),
 	BackgroundColor3 = Color3.fromRGB(248,250,252), BorderSizePixel = 0, Visible = false,
 }, pageArea)
-make("TextLabel", {
-	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
-	Position = UDim2.fromScale(0.5,0.08), Size = UDim2.fromScale(0.8,0.18),
-	Font = Enum.Font.GothamBold, Text = "Shop",
-	TextColor3 = Color3.fromRGB(47,91,139), TextScaled = true,
+local shopBanner = make("Frame", {
+	Size = UDim2.fromScale(1,0.36), BackgroundColor3 = Color3.fromRGB(43,112,190),
+	BorderSizePixel = 0,
 }, shopWebsite)
+make("UIGradient", {
+	Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(53,145,210)),
+		ColorSequenceKeypoint.new(0.55, Color3.fromRGB(91,105,208)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(167,91,190)),
+	}), Rotation = 0,
+}, shopBanner)
 make("TextLabel", {
-	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5,0),
-	Position = UDim2.fromScale(0.5,0.25), Size = UDim2.fromScale(0.8,0.08),
-	Font = Enum.Font.Gotham, Text = "Everyday products, all in one place.",
-	TextColor3 = Color3.fromRGB(100,112,128), TextScaled = true,
-}, shopWebsite)
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.06,0.13),
+	Size = UDim2.fromScale(0.50,0.42), Font = Enum.Font.GothamBold,
+	Text = "Shop", TextColor3 = Color3.new(1,1,1), TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, shopBanner)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.06,0.57),
+	Size = UDim2.fromScale(0.75,0.23), Font = Enum.Font.Gotham,
+	Text = "Find something useful today.", TextColor3 = Color3.fromRGB(244,247,255),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, shopBanner)
 local shopSearchBox = make("TextBox", {
 	Name = "ShopSearchBox", AnchorPoint = Vector2.new(0.5,0),
 	Position = UDim2.fromScale(0.5,0.40), Size = UDim2.fromScale(0.62,0.12),
@@ -309,14 +330,44 @@ local shopSearchBox = make("TextBox", {
 }, shopWebsite)
 corner(shopSearchBox, 12)
 make("UIPadding", {PaddingLeft = UDim.new(0,18), PaddingRight = UDim.new(0,12)}, shopSearchBox)
-local productResults = make("TextLabel", {
-	BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.59),
-	Size = UDim2.fromScale(0.84,0.32), Font = Enum.Font.Gotham,
-	Text = "Everyday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50",
-	TextColor3 = Color3.fromRGB(70,82,98), TextWrapped = true,
-	TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-	TextScaled = true,
+local productGrid = make("Frame", {
+	Name = "ProductGrid", Position = UDim2.fromScale(0.035,0.56),
+	Size = UDim2.fromScale(0.93,0.40), BackgroundTransparency = 1,
 }, shopWebsite)
+local productData = {
+	{name = "Desk Lamp", price = "$24.99", art = "💡", color = Color3.fromRGB(255,225,156), accent = Color3.fromRGB(197,128,32)},
+	{name = "Headphones", price = "$39.99", art = "🎧", color = Color3.fromRGB(194,222,255), accent = Color3.fromRGB(55,112,174)},
+	{name = "Desk Organizer", price = "$14.50", art = "🗂️", color = Color3.fromRGB(205,239,218), accent = Color3.fromRGB(48,139,91)},
+}
+for i, product in ipairs(productData) do
+	local card = make("Frame", {
+		Position = UDim2.fromScale((i-1)*0.34,0), Size = UDim2.fromScale(0.315,1),
+		BackgroundColor3 = Color3.fromRGB(255,255,255), BorderSizePixel = 0,
+	}, productGrid)
+	corner(card, 9)
+	make("UIStroke", {Color = Color3.fromRGB(224,229,236), Thickness = 1}, card)
+	local artPanel = make("Frame", {
+		Position = UDim2.fromScale(0.06,0.06), Size = UDim2.fromScale(0.88,0.56),
+		BackgroundColor3 = product.color, BorderSizePixel = 0,
+	}, card)
+	corner(artPanel, 8)
+	make("TextLabel", {
+		BackgroundTransparency = 1, Size = UDim2.fromScale(1,1),
+		Font = Enum.Font.Gotham, Text = product.art, TextScaled = true,
+	}, artPanel)
+	make("TextLabel", {
+		BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.67),
+		Size = UDim2.fromScale(0.84,0.15), Font = Enum.Font.GothamBold,
+		Text = product.name, TextColor3 = Color3.fromRGB(45,55,70),
+		TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+	}, card)
+	make("TextLabel", {
+		BackgroundTransparency = 1, Position = UDim2.fromScale(0.08,0.83),
+		Size = UDim2.fromScale(0.84,0.12), Font = Enum.Font.GothamBold,
+		Text = product.price, TextColor3 = product.accent,
+		TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+	}, card)
+end
 
 local function submitWebSearch()
 	local query = string.gsub(webSearchBox.Text, "^%s*(.-)%s*$", "%1")
@@ -341,11 +392,10 @@ end
 shopResult.Activated:Connect(openShopResult)
 
 local function submitShopSearch()
+	-- This prototype currently displays a small featured catalogue.
 	local query = string.gsub(shopSearchBox.Text, "^%s*(.-)%s*$", "%1")
-	if query == "" then
-		productResults.Text = "Everyday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50"
-	else
-		productResults.Text = 'Products matching "' .. query .. '":\nEveryday Desk Lamp  $24.99\nWireless Headphones  $39.99\nDesk Organizer  $14.50'
+	if query ~= "" then
+		shopSearchBox.Text = query
 	end
 end
 shopSearchBox.FocusLost:Connect(function(enterPressed)
