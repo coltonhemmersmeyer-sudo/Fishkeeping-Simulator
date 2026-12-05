@@ -197,6 +197,7 @@ local purchased = {tank = false, bowl = false}
 local lastPurchaseAt = 0
 local purchaseBusy = false
 local lastBankActivity = "No transactions yet."
+local purchaseBlockedByDoorstepPackage = false
 
 local function applyEconomyState(state)
 	if type(state) ~= "table" then return end
@@ -207,6 +208,7 @@ local function applyEconomyState(state)
 		purchased.tank = state.purchased.tank == true
 		purchased.bowl = state.purchased.bowl == true
 	end
+	purchaseBlockedByDoorstepPackage = state.packageAtDoor == true
 	if type(state.lastActivity) == "string" then
 		lastBankActivity = state.lastActivity
 	end
@@ -938,6 +940,12 @@ local function refreshPurchaseButton(productKey)
 		purchaseButton.Active = false
 		purchaseMessage.Text = "You already own this item."
 		purchaseMessage.TextColor3 = Color3.fromRGB(35,110,65)
+	elseif purchaseBlockedByDoorstepPackage then
+		purchaseButton.Text = "Pick Up Package First"
+		purchaseButton.BackgroundColor3 = Color3.fromRGB(105,119,132)
+		purchaseButton.Active = false
+		purchaseMessage.Text = "Take the package from your front door before placing another order."
+		purchaseMessage.TextColor3 = Color3.fromRGB(180,95,45)
 	else
 		purchaseButton.Text = "Purchase  •  " .. formatMoney(price)
 		purchaseButton.BackgroundColor3 = Color3.fromRGB(39,145,86)
@@ -950,6 +958,10 @@ local currentProductKey = nil
 local function attemptPurchase()
 	if purchaseBusy or not currentProductKey then return end
 	if currentProductKey ~= "tank" and currentProductKey ~= "bowl" then return end
+	if purchaseBlockedByDoorstepPackage then
+		refreshPurchaseButton(currentProductKey)
+		return
+	end
 	local now = os.clock()
 	if now - lastPurchaseAt < 0.8 then return end
 	lastPurchaseAt = now
@@ -997,8 +1009,9 @@ local function showProduct(isBowl)
 	currentProductKey = (isBowl == "bowl" and "bowl") or (isBowl == "luxury" and "luxury") or "tank"
 	purchaseButton.Visible = currentProductKey == "tank" or currentProductKey == "bowl"
 	purchaseMessage.Visible = purchaseButton.Visible
-	refreshPurchaseButton(currentProductKey == "luxury" and "tank" or currentProductKey)
 	purchaseMessage.Text = ""
+	requestEconomyState()
+	refreshPurchaseButton(currentProductKey == "luxury" and "tank" or currentProductKey)
 	productDetail.CanvasPosition = Vector2.new(0,0)
 	productDetail.Visible = true
 	shopWebsite.Visible = false
