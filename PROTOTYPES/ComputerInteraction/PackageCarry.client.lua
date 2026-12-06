@@ -8,6 +8,145 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+-- REAR CAMERA SCREEN PREVIEW
+-- ViewportFrames cannot display Workspace directly. This creates a local visual
+-- copy of nearby BaseParts and follows their transforms so the rear screen shows
+-- a live approximation of what CameraLens is pointing toward.
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+local previewGui = nil
+local previewConnection = nil
+local previewClones = {}
+local PREVIEW_RADIUS = 220
+local MAX_PREVIEW_PARTS = 1400
+
+local function stopCameraPreview()
+	if previewConnection then
+		previewConnection:Disconnect()
+		previewConnection = nil
+	end
+	if previewGui then
+		previewGui:Destroy()
+		previewGui = nil
+	end
+	table.clear(previewClones)
+end
+
+local function isPreviewExcluded(part, cameraModel)
+	if not part:IsA("BasePart") then return true end
+	if cameraModel and part:IsDescendantOf(cameraModel) then return true end
+	for _, otherPlayer in ipairs(Players:GetPlayers()) do
+		if otherPlayer.Character and part:IsDescendantOf(otherPlayer.Character) then
+			return true
+		end
+	end
+	return false
+end
+
+local function removeNonVisualChildren(clone)
+	for _, descendant in ipairs(clone:GetDescendants()) do
+		if descendant:IsA("Script") or descendant:IsA("LocalScript") or
+			descendant:IsA("ModuleScript") or descendant:IsA("ProximityPrompt") or
+			descendant:IsA("ClickDetector") or descendant:IsA("Weld") or
+			descendant:IsA("WeldConstraint") or descendant:IsA("Motor6D") or
+			descendant:IsA("Constraint") then
+			descendant:Destroy()
+		end
+	end
+end
+
+local function startCameraPreview(cameraModel)
+	stopCameraPreview()
+	if not cameraModel then return end
+
+	local lens = cameraModel:FindFirstChild("CameraLens", true)
+	local screen = cameraModel:FindFirstChild("CameraScreen", true)
+	if not lens or not lens:IsA("BasePart") then
+		warn("FishCamera preview: missing BasePart named CameraLens.")
+		return
+	end
+	if not screen or not screen:IsA("BasePart") then
+		warn("FishCamera preview: missing BasePart named CameraScreen.")
+		return
+	end
+
+	local surface = Instance.new("SurfaceGui")
+	surface.Name = "CameraLivePreview"
+	surface.Adornee = screen
+	surface.Face = Enum.NormalId.Front
+	surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	surface.PixelsPerStud = 80
+	surface.LightInfluence = 0
+	surface.AlwaysOnTop = true
+	surface.Parent = screen
+	previewGui = surface
+
+	local viewport = Instance.new("ViewportFrame")
+	viewport.Name = "LiveView"
+	viewport.Size = UDim2.fromScale(1, 1)
+	viewport.BackgroundColor3 = Color3.new(0, 0, 0)
+	viewport.BorderSizePixel = 0
+	viewport.Ambient = Color3.fromRGB(180, 180, 180)
+	viewport.LightColor = Color3.fromRGB(255, 255, 255)
+	viewport.LightDirection = Vector3.new(-1, -1, -1)
+	viewport.Parent = surface
+
+	local world = Instance.new("WorldModel")
+	world.Name = "PreviewWorld"
+	world.Parent = viewport
+
+	local viewCamera = Instance.new("Camera")
+	viewCamera.Name = "PreviewCamera"
+	viewCamera.FieldOfView = 65
+	viewCamera.Parent = viewport
+	viewport.CurrentCamera = viewCamera
+
+	local origin = lens.Position
+	local count = 0
+	for _, original in ipairs(Workspace:GetDescendants()) do
+		if count >= MAX_PREVIEW_PARTS then break end
+		if not isPreviewExcluded(original, cameraModel) and
+			(original.Position - origin).Magnitude <= PREVIEW_RADIUS and original.Archivable then
+			local ok, clone = pcall(function() return original:Clone() end)
+			if ok and clone then
+				removeNonVisualChildren(clone)
+				clone.Anchored = true
+				clone.CanCollide = false
+				clone.Parent = world
+				table.insert(previewClones, {source = original, copy = clone})
+				count += 1
+			end
+		end
+	end
+
+	previewConnection = RunService.RenderStepped:Connect(function()
+		if not lens.Parent or not screen.Parent or not cameraModel.Parent then
+			stopCameraPreview()
+			return
+		end
+
+		-- Use the lens part's world transform, so rotating the camera aims the preview.
+		viewCamera.CFrame = lens.CFrame
+		for i = #previewClones, 1, -1 do
+			local pair = previewClones[i]
+			local source = pair.source
+			local copy = pair.copy
+			if not source.Parent or not copy.Parent then
+				if copy.Parent then copy:Destroy() end
+				table.remove(previewClones, i)
+			else
+				copy.CFrame = source.CFrame
+				copy.Size = source.Size
+				copy.Color = source.Color
+				copy.Material = source.Material
+				copy.Transparency = source.Transparency
+				copy.Reflectance = source.Reflectance
+			end
+		end
+	end)
+end
+
 
 local player = Players.LocalPlayer
 local carryRemote = ReplicatedStorage:WaitForChild("PackageCarryEvent")
@@ -61,6 +200,7 @@ end
 
 local function startCameraHold(cameraModel)
 	clearIK()
+	startCameraPreview(cameraModel)
 	if not cameraModel or not cameraModel:IsA("Model") then return end
 	local primary = cameraModel.PrimaryPart or cameraModel:FindFirstChildWhichIsA("BasePart", true)
 	if not primary then return end
@@ -163,6 +303,7 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 		startCameraHold(box)
 
 	elseif action == "CameraCarryEnd" then
+		stopCameraPreview()
 		heldCamera = nil
 		cameraAiming = false
 		clearIK()
@@ -185,6 +326,7 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 end)
 
 player.CharacterAdded:Connect(function()
+	stopCameraPreview()
 	heldCamera = nil
 	cameraAiming = false
 	clearIK()
