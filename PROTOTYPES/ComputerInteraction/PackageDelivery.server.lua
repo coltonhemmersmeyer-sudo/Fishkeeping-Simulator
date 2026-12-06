@@ -165,23 +165,29 @@ local function setCameraPromptText(prompt, actionText)
 	prompt.Enabled = true
 end
 
-local function setCameraCarryPose(cameraModel, root, aiming)
+local function getCameraCarryOffset(aiming)
+	local offset = aiming and CFrame.new(0, 2.0, -1.65) or CFrame.new(0, 0.9, -1.55)
+	return offset
+end
+
+local function setCameraCarryPose(cameraModel, root, aiming, existingWeld)
 	local primary = getPrimaryPart(cameraModel)
 	if not primary then return nil end
 
-	local pivotFromPrimary = primary.CFrame:ToObjectSpace(cameraModel:GetPivot())
-	-- The previous -90 degree yaw pointed the lens to the player's right.
-	-- Zero yaw is the next quarter-turn back to the player's forward direction.
-	local offset = aiming and CFrame.new(0, 2.0, -1.65) or CFrame.new(0, 0.9, -1.55)
-	local desiredPrimary = root.CFrame * offset
-	cameraModel:PivotTo(desiredPrimary * pivotFromPrimary)
+	local weld = existingWeld
+	if not weld or not weld.Parent then
+		weld = Instance.new("Weld")
+		weld.Name = "FishCameraCarryWeld"
+		weld.Part0 = root
+		weld.Part1 = primary
+		weld.C1 = CFrame.identity
+		weld.Parent = primary
+	end
 
-	local bodyWeld = Instance.new("WeldConstraint")
-	bodyWeld.Name = "FishCameraCarryWeld"
-	bodyWeld.Part0 = root
-	bodyWeld.Part1 = primary
-	bodyWeld.Parent = primary
-	return bodyWeld
+	-- A regular Weld lets aiming adjust the held offset without destroying
+	-- and recreating the joint, avoiding a visible snap each time right-click changes.
+	weld.C0 = getCameraCarryOffset(aiming)
+	return weld
 end
 
 local function setupCameraPickup(cameraModel)
@@ -214,6 +220,8 @@ local function setupCameraPickup(cameraModel)
 				end
 			end
 			pcall(function() primary:SetNetworkOwner(nil) end)
+			pcall(function() primary:SetNetworkOwner(nil) end)
+			prompt.Enabled = true
 			setCameraPromptText(prompt, "Pick up")
 			carryRemote:FireClient(player, "CameraCarryEnd", cameraModel)
 			return
@@ -238,6 +246,8 @@ local function setupCameraPickup(cameraModel)
 
 		local bodyWeld = setCameraCarryPose(cameraModel, root, false)
 		if not bodyWeld then return end
+		pcall(function() primary:SetNetworkOwner(player) end)
+		prompt.Enabled = false
 		heldCameraByPlayer[player] = {model = cameraModel, weld = bodyWeld, aiming = false}
 		setCameraPromptText(prompt, "Put down")
 		carryRemote:FireClient(player, "CameraCarryStart", cameraModel)
@@ -253,10 +263,9 @@ carryRemote.OnServerEvent:Connect(function(player, action, cameraModel, aiming)
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then return end
 
-	if held.weld and held.weld.Parent then held.weld:Destroy() end
-	held.weld = setCameraCarryPose(cameraModel, root, aiming)
+	held.weld = setCameraCarryPose(cameraModel, root, aiming, held.weld)
 	held.aiming = aiming
-end)
+end))
 
 local function spawnNextDelivery(player)
 	if activeDelivery[player] or busyByPlayer[player] then return end
