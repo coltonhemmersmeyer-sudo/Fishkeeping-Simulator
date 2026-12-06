@@ -202,30 +202,6 @@ local function setupCameraPickup(cameraModel)
 	setCameraPromptText(prompt, "Pick up")
 
 	prompt.Triggered:Connect(function(player)
-		local held = heldCameraByPlayer[player]
-		if held and held.model == cameraModel then
-			local character = player.Character
-			local root = character and character:FindFirstChild("HumanoidRootPart")
-			if not root then return end
-			if held.weld and held.weld.Parent then held.weld:Destroy() end
-			heldCameraByPlayer[player] = nil
-
-			-- Release it slightly above the ground; physics makes it settle naturally.
-			cameraModel:PivotTo(root.CFrame * CFrame.new(0, -2.35, -2))
-			for _, part in ipairs(cameraModel:GetDescendants()) do
-				if part:IsA("BasePart") then
-					part.Anchored = false
-					part.CanCollide = true
-					part.Massless = false
-				end
-			end
-			pcall(function() primary:SetNetworkOwner(nil) end)
-			prompt.Enabled = true
-			setCameraPromptText(prompt, "Pick up")
-			carryRemote:FireClient(player, "CameraCarryEnd", cameraModel)
-			return
-		end
-
 		for _, heldCamera in pairs(heldCameraByPlayer) do
 			if heldCamera.model == cameraModel then return end
 		end
@@ -245,41 +221,55 @@ local function setupCameraPickup(cameraModel)
 
 		local bodyWeld = setCameraCarryPose(cameraModel, root, false)
 		if not bodyWeld then return end
-		-- Keep the camera in the player's locally simulated assembly so it
-		-- tracks walking without waiting for server physics replication.
 		pcall(function() root:SetNetworkOwner(player) end)
 		pcall(function() primary:SetNetworkOwner(player) end)
+
+		-- Remove the pickup prompt while carried. Holding E sends the drop request.
+		prompt:Destroy()
 		heldCameraByPlayer[player] = {
 			model = cameraModel,
 			weld = bodyWeld,
-			prompt = prompt,
 			aiming = false,
 		}
-		setCameraPromptText(prompt, "Put down")
-		-- Leave the prompt enabled while carried so E remains available to drop it.
-		prompt.Enabled = true
 		carryRemote:FireClient(player, "CameraCarryStart", cameraModel)
 	end)
 end
 
 carryRemote.OnServerEvent:Connect(function(player, action, cameraModel, aiming)
-	if action ~= "CameraAim" then return end
 	local held = heldCameraByPlayer[player]
-	if not held or held.model ~= cameraModel then return end
-	if typeof(aiming) ~= "boolean" then return end
+	if not held then return end
+
+	if action == "CameraDrop" then
+		local character = player.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if not root or not held.model or not held.model.Parent then return end
+		local model = held.model
+		local primary = getPrimaryPart(model)
+		if held.weld and held.weld.Parent then held.weld:Destroy() end
+		heldCameraByPlayer[player] = nil
+		model:PivotTo(root.CFrame * CFrame.new(0, -2.35, -2))
+		for _, part in ipairs(model:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.Anchored = false
+				part.CanCollide = true
+				part.Massless = false
+			end
+		end
+		if primary then pcall(function() primary:SetNetworkOwner(nil) end) end
+		setupCameraPickup(model)
+		carryRemote:FireClient(player, "CameraCarryEnd", model)
+		return
+	end
+
+	if action ~= "CameraAim" or held.model ~= cameraModel or typeof(aiming) ~= "boolean" then return end
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then return end
-
 	held.weld = setCameraCarryPose(cameraModel, root, aiming, held.weld)
 	held.aiming = aiming
-	if held.prompt and held.prompt.Parent then
-		setCameraPromptText(held.prompt, "Put down")
-		held.prompt.Enabled = true
-	end
-	-- Reassert ownership after changing the held pose.
 	pcall(function() root:SetNetworkOwner(player) end)
-	pcall(function() getPrimaryPart(cameraModel):SetNetworkOwner(player) end)
+	local primary = getPrimaryPart(cameraModel)
+	if primary then pcall(function() primary:SetNetworkOwner(player) end) end
 end)
 
 local function spawnNextDelivery(player)
