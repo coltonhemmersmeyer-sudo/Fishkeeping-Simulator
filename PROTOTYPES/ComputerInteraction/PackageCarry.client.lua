@@ -46,7 +46,7 @@ local function addHandIK(character, humanoid, side, targetPart, localPosition, n
 	ik.EndEffector = hand
 	ik.Target = attachment
 	ik.Weight = 1
-	ik.SmoothTime = 0.12
+	ik.SmoothTime = (name == "CameraCarryLeftIK" or name == "CameraCarryRightIK") and 0 or 0.12
 	ik.Enabled = true
 	ik.Parent = humanoid
 	table.insert(activeIK, ik)
@@ -79,8 +79,23 @@ local function startCameraHold(cameraModel)
 	cameraAiming = false
 end
 
+local eHoldToken = 0
+
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if gameProcessed or not heldCamera then return end
+	if not heldCamera then return end
+	if input.KeyCode == Enum.KeyCode.E then
+		eHoldToken += 1
+		local thisPress = eHoldToken
+		local cameraAtPress = heldCamera
+		task.delay(0.45, function()
+			if thisPress == eHoldToken and heldCamera == cameraAtPress and
+				UserInputService:IsKeyDown(Enum.KeyCode.E) then
+				carryRemote:FireServer("CameraDrop")
+			end
+		end)
+		return
+	end
+	if gameProcessed then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then
 		cameraAiming = true
 		carryRemote:FireServer("CameraAim", heldCamera, true)
@@ -88,6 +103,9 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.E then
+		eHoldToken += 1
+	end
 	if not heldCamera then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then
 		cameraAiming = false
