@@ -15,16 +15,10 @@ local BIND_NAME = "FishkeepingFirstPersonBodyVisibility"
 local function applyBodyVisibility(character)
 	RunService:UnbindFromRenderStep(BIND_NAME)
 
-	local visibleFirstPersonParts = {
-		LeftUpperArm = true, LeftLowerArm = true, LeftHand = true,
-		RightUpperArm = true, RightLowerArm = true, RightHand = true,
-	}
-
 	local function updatePart(instance)
 		if not instance:IsA("BasePart") then return end
-		-- Keep the two arms visible for the camera grip, but hide the head,
-		-- torso, and legs so the character's body does not fill the first-person view.
-		instance.LocalTransparencyModifier = visibleFirstPersonParts[instance.Name] and 0 or 1
+		-- Keep the torso, legs, and arms visible at all times; hide only the head.
+		instance.LocalTransparencyModifier = (instance.Name == "Head") and 1 or 0
 	end
 
 	for _, instance in ipairs(character:GetDescendants()) do
