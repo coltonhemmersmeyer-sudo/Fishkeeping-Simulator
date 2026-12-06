@@ -265,7 +265,7 @@ carryRemote.OnServerEvent:Connect(function(player, action, cameraModel, aiming)
 
 	held.weld = setCameraCarryPose(cameraModel, root, aiming, held.weld)
 	held.aiming = aiming
-end))
+end)
 
 local function spawnNextDelivery(player)
 	if activeDelivery[player] or busyByPlayer[player] then return end
