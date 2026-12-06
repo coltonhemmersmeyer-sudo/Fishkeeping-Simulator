@@ -64,3 +64,13 @@ The server moves the `DeliveryBox` template into `ServerStorage > DeliveryTempla
 6. Test in Play mode: purchase a tank or bowl in Shop, hold E at the delivered box, carry it to the stand, hold E to place it, then hold E again to unbox.
 
 Purchases and delivery ownership are validated on the server. The prototype wallet starts at $100 per player and resets when the player leaves; persistent saving is not included yet.
+
+## Digital camera photos
+
+- `DigitalCameraPhotos.client.lua` — optional photo capture and composition-rating prototype.
+- Put it in **StarterPlayer > StarterPlayerScripts** as a LocalScript named `DigitalCameraPhotos`, alongside the existing `PackageCarry` LocalScript.
+- Hold **right mouse button** to aim, then **left-click** to take a photo.
+- The photo review shows the captured image and a score based on whether a recognized fish is visible, how centered it is, how much of the frame it occupies, and the camera distance.
+- Fish are recognized by the `Fish` CollectionService tag, an `IsFish = true` model attribute, or common names such as `Fish`, `Goldfish`, `Ranchu`, `Oranda`, and `Koi`.
+- The score is a composition estimate based on 3D model bounds. It does not inspect the screenshot's actual pixels.
+- The current preview is temporary for the play session; a permanent in-game photo album is not included yet.
