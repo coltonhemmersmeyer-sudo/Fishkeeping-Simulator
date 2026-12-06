@@ -247,9 +247,9 @@ local function setupCameraPickup(cameraModel)
 		local bodyWeld = setCameraCarryPose(cameraModel, root, false)
 		if not bodyWeld then return end
 		pcall(function() primary:SetNetworkOwner(player) end)
-		prompt.Enabled = false
 		heldCameraByPlayer[player] = {model = cameraModel, weld = bodyWeld, aiming = false}
 		setCameraPromptText(prompt, "Put down")
+		prompt.Enabled = false
 		carryRemote:FireClient(player, "CameraCarryStart", cameraModel)
 	end)
 end
