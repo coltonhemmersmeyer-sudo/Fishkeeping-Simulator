@@ -170,11 +170,10 @@ local function setCameraCarryPose(cameraModel, root, aiming)
 	if not primary then return nil end
 
 	local pivotFromPrimary = primary.CFrame:ToObjectSpace(cameraModel:GetPivot())
-	-- Hold the camera in front of the upper chest, not down by the waist.
-	-- Right-click raises it to face level. The -90 degree yaw is a 90-degree
-	-- left turn from the previous -180 degree orientation.
+	-- The previous -90 degree yaw pointed the lens to the player's right.
+	-- Zero yaw is the next quarter-turn back to the player's forward direction.
 	local offset = aiming and CFrame.new(0, 2.0, -1.65) or CFrame.new(0, 0.9, -1.55)
-	local desiredPrimary = root.CFrame * offset * CFrame.Angles(0, math.rad(-90), 0)
+	local desiredPrimary = root.CFrame * offset
 	cameraModel:PivotTo(desiredPrimary * pivotFromPrimary)
 
 	local bodyWeld = Instance.new("WeldConstraint")
