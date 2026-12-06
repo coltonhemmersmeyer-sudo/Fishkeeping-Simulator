@@ -119,10 +119,10 @@ local function getGripPositions(box, primary)
 	local boundsCFrame, boundsSize = box:GetBoundingBox()
 	local leftWorld = boundsCFrame:PointToWorldSpace(Vector3.new(
 		-boundsSize.X * 0.32, 0, boundsSize.Z * 0.52
-		))
+	))
 	local rightWorld = boundsCFrame:PointToWorldSpace(Vector3.new(
 		boundsSize.X * 0.32, 0, boundsSize.Z * 0.52
-		))
+	))
 	return primary.CFrame:PointToObjectSpace(leftWorld),
 		primary.CFrame:PointToObjectSpace(rightWorld)
 end
