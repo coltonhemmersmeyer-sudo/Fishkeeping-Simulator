@@ -198,6 +198,36 @@ local function getCharacter()
 end
 
 
+local function getCameraBodyBounds(cameraModel)
+	-- Exclude the lens and rear display so helper parts cannot move the hand grips.
+	local pivot = cameraModel:GetPivot()
+	local minX, minY, minZ = math.huge, math.huge, math.huge
+	local maxX, maxY, maxZ = -math.huge, -math.huge, -math.huge
+	local foundPart = false
+
+	for _, part in ipairs(cameraModel:GetDescendants()) do
+		if part:IsA("BasePart") and part.Name ~= "CameraLens" and part.Name ~= "CameraScreen" then
+			foundPart = true
+			local half = part.Size * 0.5
+			for x = -1, 1, 2 do
+				for y = -1, 1, 2 do
+					for z = -1, 1, 2 do
+						local corner = part.CFrame:PointToWorldSpace(Vector3.new(half.X * x, half.Y * y, half.Z * z))
+						local localCorner = pivot:PointToObjectSpace(corner)
+						minX, minY, minZ = math.min(minX, localCorner.X), math.min(minY, localCorner.Y), math.min(minZ, localCorner.Z)
+						maxX, maxY, maxZ = math.max(maxX, localCorner.X), math.max(maxY, localCorner.Y), math.max(maxZ, localCorner.Z)
+					end
+				end
+			end
+		end
+	end
+
+	if not foundPart then return cameraModel:GetBoundingBox() end
+	local size = Vector3.new(maxX - minX, maxY - minY, maxZ - minZ)
+	local center = Vector3.new((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5)
+	return pivot * CFrame.new(center), size
+end
+
 local function startCameraHold(cameraModel)
 	clearIK()
 	startCameraPreview(cameraModel)
@@ -206,7 +236,7 @@ local function startCameraHold(cameraModel)
 	if not primary then return end
 
 	local character, humanoid = getCharacter()
-	local boundsCFrame, boundsSize = cameraModel:GetBoundingBox()
+	local boundsCFrame, boundsSize = getCameraBodyBounds(cameraModel)
 	-- Grip the left and right outer edges of the camera body.
 	local leftWorld = boundsCFrame:PointToWorldSpace(Vector3.new(-boundsSize.X * 0.43, -boundsSize.Y * 0.08, 0))
 	local rightWorld = boundsCFrame:PointToWorldSpace(Vector3.new(boundsSize.X * 0.43, -boundsSize.Y * 0.08, 0))
