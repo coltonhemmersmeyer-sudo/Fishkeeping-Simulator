@@ -2,49 +2,52 @@
 -- FIRST-PERSON BODY VISIBILITY
 -- Place this LocalScript in StarterPlayer > StarterPlayerScripts.
 --
--- Shows the player's body in first person while hiding the head so it
--- does not block the camera. This script does not control camera movement.
+-- Keeps the body visible in first person while hiding only the head.
+-- Runs after the camera update so the default camera transparency does not
+-- immediately overwrite the local visibility settings.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
+local BIND_NAME = "FishkeepingFirstPersonBodyVisibility"
 
 local function applyBodyVisibility(character)
-    local function updatePart(instance)
-        if not instance:IsA("BasePart") then
-            return
-        end
+	RunService:UnbindFromRenderStep(BIND_NAME)
 
-        if instance.Name == "Head" then
-            instance.LocalTransparencyModifier = 1
-        else
-            instance.LocalTransparencyModifier = 0
-        end
-    end
+	local function updatePart(instance)
+		if not instance:IsA("BasePart") then
+			return
+		end
 
-    for _, instance in ipairs(character:GetDescendants()) do
-        updatePart(instance)
-    end
+		if instance.Name == "Head" then
+			instance.LocalTransparencyModifier = 1
+		else
+			instance.LocalTransparencyModifier = 0
+		end
+	end
 
-    local descendantConnection = character.DescendantAdded:Connect(updatePart)
-    local renderConnection
+	for _, instance in ipairs(character:GetDescendants()) do
+		updatePart(instance)
+	end
 
-    renderConnection = RunService.RenderStepped:Connect(function()
-        if not character.Parent then
-            renderConnection:Disconnect()
-            descendantConnection:Disconnect()
-            return
-        end
+	local descendantConnection = character.DescendantAdded:Connect(updatePart)
 
-        for _, instance in ipairs(character:GetDescendants()) do
-            updatePart(instance)
-        end
-    end)
+	RunService:BindToRenderStep(BIND_NAME, Enum.RenderPriority.Camera.Value + 1, function()
+		if not character.Parent then
+			RunService:UnbindFromRenderStep(BIND_NAME)
+			descendantConnection:Disconnect()
+			return
+		end
+
+		for _, instance in ipairs(character:GetDescendants()) do
+			updatePart(instance)
+		end
+	end)
 end
 
 if player.Character then
-    applyBodyVisibility(player.Character)
+	applyBodyVisibility(player.Character)
 end
 
 player.CharacterAdded:Connect(applyBodyVisibility)
