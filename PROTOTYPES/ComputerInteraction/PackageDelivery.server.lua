@@ -220,7 +220,6 @@ local function setupCameraPickup(cameraModel)
 				end
 			end
 			pcall(function() primary:SetNetworkOwner(nil) end)
-			pcall(function() primary:SetNetworkOwner(nil) end)
 			prompt.Enabled = true
 			setCameraPromptText(prompt, "Pick up")
 			carryRemote:FireClient(player, "CameraCarryEnd", cameraModel)
@@ -246,10 +245,19 @@ local function setupCameraPickup(cameraModel)
 
 		local bodyWeld = setCameraCarryPose(cameraModel, root, false)
 		if not bodyWeld then return end
+		-- Keep the camera in the player's locally simulated assembly so it
+		-- tracks walking without waiting for server physics replication.
+		pcall(function() root:SetNetworkOwner(player) end)
 		pcall(function() primary:SetNetworkOwner(player) end)
-		heldCameraByPlayer[player] = {model = cameraModel, weld = bodyWeld, aiming = false}
+		heldCameraByPlayer[player] = {
+			model = cameraModel,
+			weld = bodyWeld,
+			prompt = prompt,
+			aiming = false,
+		}
 		setCameraPromptText(prompt, "Put down")
-		prompt.Enabled = false
+		-- Leave the prompt enabled while carried so E remains available to drop it.
+		prompt.Enabled = true
 		carryRemote:FireClient(player, "CameraCarryStart", cameraModel)
 	end)
 end
@@ -265,6 +273,13 @@ carryRemote.OnServerEvent:Connect(function(player, action, cameraModel, aiming)
 
 	held.weld = setCameraCarryPose(cameraModel, root, aiming, held.weld)
 	held.aiming = aiming
+	if held.prompt and held.prompt.Parent then
+		setCameraPromptText(held.prompt, "Put down")
+		held.prompt.Enabled = true
+	end
+	-- Reassert ownership after changing the held pose.
+	pcall(function() root:SetNetworkOwner(player) end)
+	pcall(function() getPrimaryPart(cameraModel):SetNetworkOwner(player) end)
 end)
 
 local function spawnNextDelivery(player)
