@@ -80,3 +80,24 @@ Purchases and delivery ownership are validated on the server. The prototype wall
 - While carrying the digital camera, a bottom-screen hint displays **Q · Set camera down**.
 - Press **Q** to put the camera down. Right-click still toggles the aiming pose.
 - The bucket and camera use the same Q-to-set-down convention; this keeps the basic carry control consistent.
+
+
+## Fish Store prototype
+
+- The existing Shop page has a **Fish Store** tab.
+- The first listing is **Betta Fish** for $14.99.
+- Purchase uses the same server-authoritative wallet and doorstep delivery queue as the other shop products.
+- The delivery is a water-bag model. Pick it up, carry it to the fish delivery stand, place it, and unbox it.
+- A separate **PackageFishStand** Part is required in Workspace. Place it where fish deliveries should be left.
+- The `BettaFishSystem` Script in ServerScriptService adds a **Release fish** prompt to the bag. Release it near a tank with a `WaterFillZone` and at least a little water.
+- The first Betta is a simple procedurally-built model and swims around inside the tank's water-fill volume. It is a movement prototype, not a detailed fish rig yet.
+
+## Install the Betta fish system
+
+1. In **ServerScriptService**, create a normal Script named `BettaFishSystem`.
+2. Paste in `PROTOTYPES/WaterInteraction/BettaFishSystem.server.lua`.
+3. In Workspace, add an anchored Part named `PackageFishStand` where the bag should be placed. Set CanCollide off if it is only a marker.
+4. Keep `PackageDelivery` enabled. It creates the default bag model in ServerStorage if one is not already there.
+5. Make sure the aquarium Model contains its `WaterFillZone` marker and has some water in it before testing release.
+
+The current wallet and purchases reset when the player leaves, matching the existing prototype economy. This has not been tested in Roblox Studio.
