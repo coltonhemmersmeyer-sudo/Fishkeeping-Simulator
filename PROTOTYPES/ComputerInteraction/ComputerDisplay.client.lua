@@ -208,6 +208,7 @@ local function applyEconomyState(state)
 		purchased.tank = state.purchased.tank == true
 		purchased.bowl = state.purchased.bowl == true
 		purchased.camera = state.purchased.camera == true
+		purchased.betta = state.purchased.betta == true
 	end
 	purchaseBlockedByDoorstepPackage = state.packageAtDoor == true
 	if type(state.lastActivity) == "string" then
@@ -1077,7 +1078,7 @@ local function showProduct(isBowl)
 	searchResults.Visible = false
 	searchHome.Visible = false
 	fakeVirusPopup.Visible = false
-	adPanel.Visible = isBowl ~= "bowl"
+	adPanel.Visible = isBowl ~= "bowl" and isBowl ~= "betta"
 	botScamLink.Visible = isBowl == "bowl"
 	if isBowl == "camera" then
 		detailTitle.Text = "Digital Fish Camera"
