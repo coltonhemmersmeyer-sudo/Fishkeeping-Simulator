@@ -53,6 +53,7 @@ local function makePart(model, name, size, localCFrame, color, material, canColl
 	part.CanCollide = canCollide == true
 	part.CanTouch = false
 	part.CanQuery = false
+	part:SetAttribute("BucketCollidable", canCollide == true)
 	part.TopSurface = Enum.SurfaceType.Smooth
 	part.BottomSurface = Enum.SurfaceType.Smooth
 	part.Parent = model
@@ -253,12 +254,11 @@ fillPrompt.RequiresLineOfSight = false
 local function setBucketPhysics(carried)
 	for _, descendant in ipairs(bucket.model:GetDescendants()) do
 		if descendant:IsA("BasePart") and descendant ~= bucket.waterPart then
+			descendant.Anchored = false
 			if descendant == bucket.root then
-				descendant.Anchored = false
 				descendant.CanCollide = false
 			else
-				descendant.Anchored = false
-				descendant.CanCollide = not carried
+				descendant.CanCollide = not carried and descendant:GetAttribute("BucketCollidable") == true
 			end
 			descendant.Massless = carried
 		end
@@ -503,6 +503,11 @@ local function setupTankMarker(marker)
 			)
 			bucketGallons -= poured
 			tankGallons += poured
+			targetAttachment.Position = Vector3.new(
+				0,
+				-marker.Size.Y * 0.5 + marker.Size.Y * (tankGallons / tankCapacity),
+				0
+			)
 
 			held.model:SetAttribute("WaterGallons", bucketGallons)
 			tankModel:SetAttribute("WaterGallons", tankGallons)
