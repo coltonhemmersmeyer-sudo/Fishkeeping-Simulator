@@ -55,3 +55,9 @@ Status: scripts committed; Studio scene markers and testing still required.
 - Standardized the camera's set-down input to **Q**, matching the bucket.
 - Updated the WaterInteraction and ComputerInteraction READMEs.
 - These changes are committed to GitHub; they still need an in-Studio test.
+
+### Follow-up polish: remove trailing water motion
+- Changed bucket slosh from a constant walking-speed tilt to acceleration-based inertia.
+- The water surface now responds to starts, stops, and direction changes, then uses a damped spring to settle instead of continuously leaning behind the bucket.
+- Updated the WaterInteraction README.
+- The change is committed to GitHub but still needs in-Studio verification with the actual character and bucket setup.
