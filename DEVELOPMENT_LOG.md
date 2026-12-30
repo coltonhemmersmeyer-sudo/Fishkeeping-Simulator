@@ -25,3 +25,25 @@ Before writing a movement script, confirm:
 - Whether the chair's built-in Seat currently seats the player as expected.
 
 No Studio assets or scripts have been modified by this repository commit. GitHub stores source files; scripts still need to be placed into Roblox Studio and tested.
+
+## New milestone: bucket water interaction prototype
+Status: scripts committed; Studio scene markers and testing still required.
+
+### Implemented in GitHub
+- Added `PROTOTYPES/WaterInteraction/BucketWaterSystem.server.lua`.
+- Added `PROTOTYPES/WaterInteraction/BucketWater.client.lua`.
+- Added `PROTOTYPES/WaterInteraction/README.md` with exact install and marker setup.
+- The server generates a 2-gallon bucket, handles pickup/drop, gradual faucet filling, aquarium pouring, tank gallon attributes, water visuals, and splash droplets.
+- The client handles two-hand R15 IK and a water surface that tilts/oscillates with player movement.
+- Updated the first aquarium setup sequence in `PROJECT_INFO.md` to use the selected 2-gallon bucket.
+
+### Required Roblox Studio scene setup
+- Add `Workspace > WaterBucketSpawn` beside the sink.
+- Add `Workspace > SinkFaucet` at the faucet outlet.
+- Add `ServerStorage > 5GallonFishTank > WaterFillZone` inside the tank, sized to its internal footprint and maximum water depth.
+- Add the server Script to ServerScriptService and the client LocalScript to StarterPlayerScripts, as described in the WaterInteraction README.
+
+### Not yet verified
+- The scripts have not been run in Roblox Studio.
+- Marker placement and water visibility through the actual tank glass need testing.
+- Bucket grip positions and carry height may need adjustment to match the current R15 avatar.
