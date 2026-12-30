@@ -57,7 +57,7 @@ The computer is a central gameplay hub. Do not simply place a giant interface in
 6. After watching, receive an assembly checklist.
 7. Physically assemble aquarium on desk.
 8. Buy equipment and water-treatment supplies from the fish store website.
-9. Fill aquarium from kitchen sink using a large cup. Carrying and pouring are animated; visible splashing occurs. About three trips fill the starter aquarium.
+9. Fill aquarium from kitchen sink using a carryable 2-gallon bucket. The player picks it up with both hands, fills it under the faucet, carries it while the water sloshes, and pours it into the aquarium with a visible stream and splashes. A 5-gallon starter aquarium takes up to three trips.
 10. Simplify chemical dosing for gameplay: approximately one capful. This is a game abstraction, not real-world dosing advice.
 11. Decorate aquarium with remaining money.
 12. Obtain first fish, a betta, either by visiting the small physical fish store or pre-ordering online.
@@ -167,3 +167,15 @@ Chair inspection:
 - Keep systems modular and reusable.
 - Do not assume imported model part names, PrimaryPart, rig type, dimensions, or monitor screen geometry. Ask for screenshots/details when needed.
 - Do not claim code has been placed in Studio just because it is committed to GitHub. GitHub stores source; creator must import/place scripts in Roblox Studio unless a verified deployment workflow exists.
+
+
+## Current prototype: bucket water interaction
+
+- The selected water container is a reusable 2-gallon bucket, not a cup.
+- The bucket is generated from Parts at runtime and is carried with two R15 hand IK targets.
+- Filling begins at a marked sink faucet and gradually raises the bucket's water amount.
+- Walking and turning tilt and gently oscillate the water surface; it settles when the player stops.
+- Pouring into an aquarium raises that aquarium's water amount and displays a translucent water volume plus small splash droplets.
+- Each aquarium needs an invisible `WaterFillZone` marker inside its glass. The kitchen needs `WaterBucketSpawn` and `SinkFaucet` markers.
+- The prototype scripts and Studio setup are documented in `PROTOTYPES/WaterInteraction/README.md`.
+- This is a first visual/gameplay approximation, not full physical fluid simulation. Studio testing and visual adjustment remain outstanding.
