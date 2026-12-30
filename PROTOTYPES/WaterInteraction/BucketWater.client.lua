@@ -16,6 +16,9 @@ local activeIK = {}
 local activeTargets = {}
 local currentPitch = 0
 local currentRoll = 0
+local pitchVelocity = 0
+local rollVelocity = 0
+local previousLocalVelocity = nil
 
 local CARRY_WATER_MAX_HEIGHT = 0.94
 local CARRY_WATER_DIAMETER = 0.72
@@ -90,6 +93,9 @@ local function beginCarry(bucketModel)
 	activeBucket = bucketModel
 	currentPitch = 0
 	currentRoll = 0
+	pitchVelocity = 0
+	rollVelocity = 0
+	previousLocalVelocity = nil
 
 	local character = player.Character or player.CharacterAdded:Wait()
 	local humanoid = character:WaitForChild("Humanoid")
@@ -153,22 +159,40 @@ RunService.RenderStepped:Connect(function(deltaTime)
 	waterPart.Size = Vector3.new(waterHeight, CARRY_WATER_DIAMETER, CARRY_WATER_DIAMETER)
 	waterPart.Transparency = fillRatio <= 0.005 and 1 or 0.30
 
-	-- Estimate inertia from character movement in bucket-local directions.
-	-- The surface tilts opposite sudden movement, then gently oscillates to settle.
+	-- Water reacts to acceleration, not constant walking speed.
+	-- This makes it slosh when the player starts, stops, or changes direction,
+	-- then settle instead of remaining tilted behind the moving bucket.
+	local dt = math.max(deltaTime, 1 / 240)
 	local localVelocity = bucketRoot.CFrame:VectorToObjectSpace(humanoidRoot.AssemblyLinearVelocity)
-	local phase = os.clock()
+	local localAcceleration = Vector3.zero
 
-	local targetPitch = math.clamp(-localVelocity.Z * 0.028, -0.18, 0.18)
-	local targetRoll = math.clamp(localVelocity.X * 0.028, -0.18, 0.18)
+	if previousLocalVelocity then
+		localAcceleration = (localVelocity - previousLocalVelocity) / dt
+	end
+	previousLocalVelocity = localVelocity
+
+	local targetPitch = math.clamp(-localAcceleration.Z * 0.004, -0.22, 0.22)
+	local targetRoll = math.clamp(localAcceleration.X * 0.004, -0.22, 0.22)
 
 	if fillRatio > 0.02 then
-		targetPitch += math.sin(phase * 4.2) * 0.018 * fillRatio
-		targetRoll += math.sin(phase * 3.1 + 0.8) * 0.015 * fillRatio
-	end
+		-- A damped spring gives the water a short, natural overshoot after
+		-- acceleration changes without making it trail during steady walking.
+		local springStrength = 75
+		local damping = 16
 
-	local smoothing = 1 - math.exp(-deltaTime * 22)
-	currentPitch += (targetPitch - currentPitch) * smoothing
-	currentRoll += (targetRoll - currentRoll) * smoothing
+		pitchVelocity += (targetPitch - currentPitch) * springStrength * dt
+		rollVelocity += (targetRoll - currentRoll) * springStrength * dt
+		pitchVelocity *= math.exp(-damping * dt)
+		rollVelocity *= math.exp(-damping * dt)
+
+		currentPitch += pitchVelocity * dt
+		currentRoll += rollVelocity * dt
+	else
+		currentPitch = 0
+		currentRoll = 0
+		pitchVelocity = 0
+		rollVelocity = 0
+	end
 
 	local centerY = -0.56 + waterHeight * 0.5
 	waterWeld.C0 =
