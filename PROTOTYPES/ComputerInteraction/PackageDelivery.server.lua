@@ -25,7 +25,10 @@ local spawnPart = workspace:WaitForChild("PackageSpawn")
 local tankStandPart = workspace:WaitForChild("PackageStand")
 local fishBowlStandPart = workspace:WaitForChild("PackageFishBowlStand")
 local cameraStandPart = workspace:FindFirstChild("PackageCameraStand") or fishBowlStandPart
-local fishStandPart = workspace:WaitForChild("PackageFishStand")
+local fishStandPart = workspace:FindFirstChild("PackageFishStand")
+if not fishStandPart then
+	warn("PackageDelivery: PackageFishStand is missing; add it before testing Betta placement.")
+end
 if not workspace:FindFirstChild("PackageCameraStand") then
 	warn("PackageDelivery: PackageCameraStand is missing; camera packages will temporarily use PackageFishBowlStand.")
 end
@@ -35,7 +38,9 @@ assert(spawnPart:IsA("BasePart"), "PackageSpawn must be a BasePart.")
 assert(tankStandPart:IsA("BasePart"), "PackageStand must be a BasePart.")
 assert(fishBowlStandPart:IsA("BasePart"), "PackageFishBowlStand must be a BasePart.")
 assert(cameraStandPart:IsA("BasePart"), "Camera delivery stand must be a BasePart.")
-assert(fishStandPart:IsA("BasePart"), "PackageFishStand must be a BasePart.")
+if fishStandPart then
+	assert(fishStandPart:IsA("BasePart"), "PackageFishStand must be a BasePart.")
+end
 assert(boxTemplate:IsA("Model"), "DeliveryBox must be a Model.")
 
 local economyRemote = ReplicatedStorage:FindFirstChild("EconomyRemote")
@@ -456,8 +461,10 @@ local standDefinitions = {
 	tank = {part = tankStandPart, promptName = "PackageStandPrompt", objectText = "5 Gallon Tank Stand"},
 	bowl = {part = fishBowlStandPart, promptName = "PackageFishBowlStandPrompt", objectText = "Fishbowl Stand"},
 	camera = {part = cameraStandPart, promptName = "PackageCameraStandPrompt", objectText = "Camera Stand"},
-	betta = {part = fishStandPart, promptName = "PackageFishStandPrompt", objectText = "Fish Delivery Stand"},
 }
+if fishStandPart then
+	standDefinitions.betta = {part = fishStandPart, promptName = "PackageFishStandPrompt", objectText = "Fish Delivery Stand"}
+end
 
 for productKey, definition in pairs(standDefinitions) do
 	local part = definition.part
