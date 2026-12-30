@@ -6,11 +6,11 @@ This prototype adds a carryable 2-gallon bucket, sink filling, walk slosh, and a
 
 - The server automatically builds a simple open bucket at the bucket spawn marker.
 - Press **E** to pick it up. The client poses both R15 hands around the handle.
-- Carry it to the sink and press **E** at the faucet. A visible stream appears and the bucket fills over about four seconds.
+- Carry it to the sink and press **E** at the faucet. The bucket's visible water level rises over about four seconds. No artificial beam or stream is drawn.
 - Walking and turning makes the water surface tilt and gently oscillate. It settles when movement stops.
-- Carry the bucket to an aquarium and press **E** at its water-fill area. The bucket tilts, a stream pours into the tank, droplets splash, and the tank water level rises.
+- Carry the bucket to an aquarium and press **E** at its water-fill area. The bucket tilts, droplets splash, and the tank water level rises. No artificial beam or stream is drawn.
 - The bucket holds 2 gallons. A 5-gallon tank can be filled over three trips, with the last trip only partly needed.
-- Press **Q** to set the bucket down.
+- Press **Q** to set the bucket down. The on-screen hint shows this while the bucket is carried.
 
 Tank water amounts are stored as the aquarium Model attributes `WaterGallons` and `TankCapacityGallons`. The default tank capacity is 5 gallons. The water-level visual scales to the invisible fill marker.
 
@@ -36,7 +36,7 @@ The scripts cannot guess the exact locations or internal dimensions of the sink 
 - Add a Part in **Workspace** named `SinkFaucet`.
 - Place its center at the point where water should come out of the faucet.
 - Set **Anchored = true**, **CanCollide = false**, **Transparency = 1**.
-- The fill prompt and water stream attach to this marker.
+- The fill prompt attaches to this marker; the prototype does not draw a faucet stream.
 
 ### 3. Aquarium fill area
 
