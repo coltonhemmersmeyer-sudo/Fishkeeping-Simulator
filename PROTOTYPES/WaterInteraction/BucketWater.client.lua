@@ -166,7 +166,7 @@ RunService.RenderStepped:Connect(function(deltaTime)
 		targetRoll += math.sin(phase * 3.1 + 0.8) * 0.015 * fillRatio
 	end
 
-	local smoothing = 1 - math.exp(-deltaTime * 5.5)
+	local smoothing = 1 - math.exp(-deltaTime * 22)
 	currentPitch += (targetPitch - currentPitch) * smoothing
 	currentRoll += (targetRoll - currentRoll) * smoothing
 
