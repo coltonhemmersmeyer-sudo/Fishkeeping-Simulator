@@ -8,6 +8,12 @@
 
 local RunService = game:GetService("RunService")
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local carryRemote = ReplicatedStorage:FindFirstChild("BettaFishCarryEvent") or Instance.new("RemoteEvent")
+carryRemote.Name = "BettaFishCarryEvent"
+carryRemote.Parent = ReplicatedStorage
 
 local SWIM_SPEED = 1.15
 local TURN_SPEED = 2.2
@@ -16,6 +22,8 @@ local MIN_WATER_RATIO = 0.12
 
 local swimmers = {}
 local handledBags = {}
+local heldBags = {}
+local busyPlayers = {}
 
 local function getNearestWaterZone(position)
 	local bestMarker, bestDistance
@@ -96,18 +104,82 @@ local function addSwimmer(fish, marker, tank)
 	fish:PivotTo(CFrame.lookAt(swimmers[fish].position, swimmers[fish].position + swimmers[fish].direction))
 end
 
-local function releaseFish(bag, player)
+local function setBagPhysics(bag, carried)
+	for _, part in ipairs(bag:GetDescendants()) do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+			part.CanCollide = not carried
+			part.Massless = carried
+		end
+	end
+end
+
+local function dropBag(player)
+	local bag = heldBags[player]
 	if not bag or not bag.Parent then return end
-	local marker = getNearestWaterZone(bag:GetPivot().Position)
-	if not marker then
-		warn("BettaFishSystem: Fill an aquarium before releasing the Betta.")
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then return end
+	local weld = bag.PrimaryPart and bag.PrimaryPart:FindFirstChild("BettaCarryWeld")
+	if weld then weld:Destroy() end
+	heldBags[player] = nil
+	player:SetAttribute("HoldingBettaBag", false)
+	bag:PivotTo(root.CFrame * CFrame.new(0, -1.8, -2))
+	setBagPhysics(bag, false)
+	local prompt = bag.PrimaryPart:FindFirstChild("PickUpBettaPrompt")
+	if prompt then prompt.Enabled = true end
+	carryRemote:FireClient(player, "BettaCarryEnd")
+end
+
+local function pickupBag(bag, player)
+	if heldBags[player] or player:GetAttribute("HoldingBettaBag") then return end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 or not root then return end
+	local primary = bag.PrimaryPart
+	if not primary then return end
+	local prompt = primary:FindFirstChild("PickUpBettaPrompt")
+	if prompt then prompt.Enabled = false end
+	setBagPhysics(bag, true)
+	bag:PivotTo(root.CFrame * CFrame.new(0, 0.1, -1.45))
+	local weld = Instance.new("WeldConstraint")
+	weld.Name = "BettaCarryWeld"
+	weld.Part0 = root
+	weld.Part1 = primary
+	weld.Parent = primary
+	heldBags[player] = bag
+	player:SetAttribute("HoldingBettaBag", true)
+	carryRemote:FireClient(player, "BettaCarryStart")
+end
+
+local function addFishToTank(marker, player)
+	local bag = heldBags[player]
+	if not bag or not bag.Parent or busyPlayers[player] then return end
+	local tank = marker:FindFirstAncestorOfClass("Model")
+	if not tank then return end
+	local capacity = tank:GetAttribute("TankCapacityGallons") or 5
+	local gallons = tank:GetAttribute("WaterGallons") or 0
+	if gallons / math.max(capacity, 0.01) < MIN_WATER_RATIO then
+		warn("BettaFishSystem: Add enough water before adding the Betta.")
 		return
 	end
-	local tank = marker:FindFirstAncestorOfClass("Model")
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or (root.Position - marker.Position).Magnitude > 10 then return end
+
+	busyPlayers[player] = true
+	local weld = bag.PrimaryPart and bag.PrimaryPart:FindFirstChild("BettaCarryWeld")
+	if weld then weld:Destroy() end
+	heldBags[player] = nil
+	player:SetAttribute("HoldingBettaBag", false)
+
 	local fish = createBettaFish()
 	fish.Parent = tank
 	addSwimmer(fish, marker, tank)
 	bag:Destroy()
+	busyPlayers[player] = nil
+	carryRemote:FireClient(player, "BettaCarryEnd")
 end
 
 local function setupBag(bag)
@@ -122,26 +194,57 @@ local function setupBag(bag)
 		end
 		bag.PrimaryPart = primary
 		local prompt = Instance.new("ProximityPrompt")
-		prompt.Name = "ReleaseBettaPrompt"
-		prompt.ActionText = "Release fish"
-		prompt.ObjectText = "Betta delivery bag"
+		prompt.Name = "PickUpBettaPrompt"
+		prompt.ActionText = "Pick up"
+		prompt.ObjectText = "Betta delivery"
 		prompt.KeyboardKeyCode = Enum.KeyCode.E
-		prompt.HoldDuration = 0.8
+		prompt.HoldDuration = 0.35
 		prompt.MaxActivationDistance = 8
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = primary
 		prompt.Triggered:Connect(function(player)
-			if bag.Parent then
-				releaseFish(bag, player)
-			end
+			if bag.Parent then pickupBag(bag, player) end
 		end)
 	end)
 end
 
-for _, child in ipairs(workspace:GetChildren()) do
-	setupBag(child)
-end
+for _, child in ipairs(workspace:GetChildren()) do setupBag(child) end
 workspace.ChildAdded:Connect(setupBag)
+
+local function connectTankPrompt(marker)
+	if not marker:IsA("BasePart") or marker.Name ~= "WaterFillZone" then return end
+	local prompt = marker:FindFirstChild("PourWaterPrompt")
+	if not prompt or not prompt:IsA("ProximityPrompt") then
+		task.delay(0.25, function() connectTankPrompt(marker) end)
+		return
+	end
+	if prompt:GetAttribute("BettaHandlerConnected") then return end
+	prompt:SetAttribute("BettaHandlerConnected", true)
+	prompt.Triggered:Connect(function(player)
+		addFishToTank(marker, player)
+	end)
+end
+
+for _, item in ipairs(workspace:GetDescendants()) do
+	if item:IsA("BasePart") and item.Name == "WaterFillZone" then connectTankPrompt(item) end
+end
+workspace.DescendantAdded:Connect(function(item)
+	if item:IsA("BasePart") and item.Name == "WaterFillZone" then task.defer(connectTankPrompt, item) end
+end)
+
+carryRemote.OnServerEvent:Connect(function(player, action)
+	if action == "DropBetta" then dropBag(player) end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	if heldBags[player] then
+		local bag = heldBags[player]
+		local weld = bag.PrimaryPart and bag.PrimaryPart:FindFirstChild("BettaCarryWeld")
+		if weld then weld:Destroy() end
+		if bag.Parent then bag:Destroy() end
+		heldBags[player] = nil
+	end
+end)
 
 local accumulator = 0
 RunService.Heartbeat:Connect(function(deltaTime)
