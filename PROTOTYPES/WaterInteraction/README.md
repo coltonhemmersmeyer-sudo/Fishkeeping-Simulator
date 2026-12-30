@@ -66,3 +66,8 @@ When another aquarium is added later, give its Model its own `WaterFillZone`. Th
 - The bucket and tank amounts are server-owned. The local script only animates the player's hands and the bucket's water surface.
 - The bucket model is generated from Parts at runtime, so no imported bucket asset is required.
 - This has not yet been tested in Roblox Studio. GitHub commits do not install scripts or marker parts into the Studio place automatically.
+
+
+## Betta fish prototype
+
+The Fish Store and Betta delivery use the existing tank `WaterFillZone` marker. Add the `BettaFishSystem` server Script from this folder to ServerScriptService. The script adds a release prompt to the delivered bag and creates a basic Betta model that swims inside the nearest aquarium with at least 12% water. It clamps the fish to the current water volume as the tank fills.
