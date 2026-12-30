@@ -226,3 +226,106 @@ end)
 player.CharacterAdded:Connect(function()
 	endCarry()
 end)
+
+
+-- Custom interaction card with a visible hold-progress bar.
+local function hidePrompt()
+	if promptGui then promptGui:Destroy() promptGui = nil end
+	shownPrompt = nil
+	promptFill = nil
+end
+
+ProximityPromptService.PromptShown:Connect(function(prompt)
+	hidePrompt()
+	shownPrompt = prompt
+	prompt.Style = Enum.ProximityPromptStyle.Custom
+	if prompt.Name == "PourWaterPrompt" then
+		prompt.ActionText = player:GetAttribute("HoldingBettaBag") and "Add fish" or "Refill tank"
+	end
+	promptDuration = math.max(prompt.HoldDuration, 0.01)
+	promptStart = 0
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "InteractionPromptUI"
+	gui.ResetOnSpawn = false
+	gui.Parent = player:WaitForChild("PlayerGui")
+	promptGui = gui
+
+	local panel = Instance.new("Frame")
+	panel.AnchorPoint = Vector2.new(0.5, 1)
+	panel.Position = UDim2.new(0.5, 0, 0.82, 0)
+	panel.Size = UDim2.fromOffset(320, 82)
+	panel.BackgroundColor3 = Color3.fromRGB(19, 29, 38)
+	panel.BackgroundTransparency = 0.06
+	panel.BorderSizePixel = 0
+	panel.Parent = gui
+	Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(116, 160, 181)
+	stroke.Transparency = 0.4
+	stroke.Thickness = 1
+	stroke.Parent = panel
+
+	local key = Instance.new("TextLabel")
+	key.Size = UDim2.fromOffset(50, 50)
+	key.Position = UDim2.fromOffset(14, 12)
+	key.BackgroundColor3 = Color3.fromRGB(48, 68, 81)
+	key.BorderSizePixel = 0
+	key.Font = Enum.Font.GothamBold
+	key.Text = prompt.KeyboardKeyCode.Name
+	key.TextSize = 23
+	key.TextColor3 = Color3.fromRGB(245, 250, 255)
+	key.Parent = panel
+	Instance.new("UICorner", key).CornerRadius = UDim.new(0, 8)
+
+	local action = Instance.new("TextLabel")
+	action.BackgroundTransparency = 1
+	action.Position = UDim2.fromOffset(78, 11)
+	action.Size = UDim2.new(1, -92, 0, 30)
+	action.Font = Enum.Font.GothamSemibold
+	action.Text = prompt.ActionText
+	action.TextSize = 18
+	action.TextXAlignment = Enum.TextXAlignment.Left
+	action.TextColor3 = Color3.fromRGB(245, 250, 255)
+	action.Parent = panel
+
+	local object = Instance.new("TextLabel")
+	object.BackgroundTransparency = 1
+	object.Position = UDim2.fromOffset(78, 40)
+	object.Size = UDim2.new(1, -92, 0, 18)
+	object.Font = Enum.Font.Gotham
+	object.Text = prompt.ObjectText
+	object.TextSize = 12
+	object.TextXAlignment = Enum.TextXAlignment.Left
+	object.TextColor3 = Color3.fromRGB(166, 190, 202)
+	object.Parent = panel
+
+	local track = Instance.new("Frame")
+	track.Position = UDim2.fromOffset(14, 70)
+	track.Size = UDim2.new(1, -28, 0, 4)
+	track.BackgroundColor3 = Color3.fromRGB(58, 75, 85)
+	track.BorderSizePixel = 0
+	track.Parent = panel
+	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
+	promptFill = Instance.new("Frame")
+	promptFill.Size = UDim2.fromScale(0, 1)
+	promptFill.BackgroundColor3 = Color3.fromRGB(93, 195, 220)
+	promptFill.BorderSizePixel = 0
+	promptFill.Parent = track
+	Instance.new("UICorner", promptFill).CornerRadius = UDim.new(1, 0)
+end)
+
+ProximityPromptService.PromptHidden:Connect(function(prompt)
+	if shownPrompt == prompt then hidePrompt() end
+end)
+
+RunService.RenderStepped:Connect(function()
+	if not shownPrompt or not promptFill or not promptFill.Parent then return end
+	if UserInputService:IsKeyDown(shownPrompt.KeyboardKeyCode) then
+		if promptStart == 0 then promptStart = os.clock() end
+		promptFill.Size = UDim2.fromScale(math.clamp((os.clock() - promptStart) / promptDuration, 0, 1), 1)
+	else
+		promptStart = 0
+		promptFill.Size = UDim2.fromScale(0, 1)
+	end
+end)
