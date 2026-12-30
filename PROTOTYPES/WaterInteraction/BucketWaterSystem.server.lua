@@ -185,11 +185,6 @@ local function createBucket()
 	waterWeld.C1 = CFrame.identity
 	waterWeld.Parent = root
 
-	local streamAttachment = Instance.new("Attachment")
-	streamAttachment.Name = "BucketStreamPoint"
-	streamAttachment.Position = Vector3.new(0, 0.52, 0)
-	streamAttachment.Parent = root
-
 	model.Parent = workspace
 	model:PivotTo(bucketSpawn.CFrame)
 
@@ -208,35 +203,12 @@ local function createBucket()
 		root = root,
 		waterPart = waterPart,
 		waterWeld = waterWeld,
-		streamAttachment = streamAttachment,
 		pickupPrompt = prompt,
 		carryWeld = nil,
 	}
 end
 
 local bucket = createBucket()
-
-local function makeBeam(attachment0, attachment1, parent, name)
-	local beam = Instance.new("Beam")
-	beam.Name = name
-	beam.Attachment0 = attachment0
-	beam.Attachment1 = attachment1
-	beam.FaceCamera = true
-	beam.Width0 = 0.075
-	beam.Width1 = 0.045
-	beam.LightEmission = 0.15
-	beam.Color = ColorSequence.new(Color3.fromRGB(126, 205, 235))
-	beam.Transparency = NumberSequence.new(0.12)
-	beam.Parent = parent
-	return beam
-end
-
-local faucetAttachment = faucet:FindFirstChild("WaterOutletAttachment")
-if not faucetAttachment then
-	faucetAttachment = Instance.new("Attachment")
-	faucetAttachment.Name = "WaterOutletAttachment"
-	faucetAttachment.Parent = faucet
-end
 
 local fillPrompt = faucet:FindFirstChild("FillBucketPrompt")
 if not fillPrompt then
@@ -481,12 +453,6 @@ local function setupTankMarker(marker)
 		end
 
 		busyByPlayer[player] = true
-		local targetAttachment = Instance.new("Attachment")
-		targetAttachment.Name = "PourWaterTarget"
-		targetAttachment.Position = Vector3.new(0, -marker.Size.Y * 0.5 + marker.Size.Y * (tankGallons / tankCapacity), 0)
-		targetAttachment.Parent = marker
-
-		local beam = makeBeam(held.streamAttachment, targetAttachment, held.root, "PouringWaterStream")
 		held.carryWeld.C0 = CARRY_OFFSET * CFrame.Angles(math.rad(-58), 0, 0)
 
 		local splashTimer = 0
@@ -503,11 +469,6 @@ local function setupTankMarker(marker)
 			)
 			bucketGallons -= poured
 			tankGallons += poured
-			targetAttachment.Position = Vector3.new(
-				0,
-				-marker.Size.Y * 0.5 + marker.Size.Y * (tankGallons / tankCapacity),
-				0
-			)
 
 			held.model:SetAttribute("WaterGallons", bucketGallons)
 			tankModel:SetAttribute("WaterGallons", tankGallons)
@@ -520,8 +481,6 @@ local function setupTankMarker(marker)
 			end
 		end
 
-		if beam.Parent then beam:Destroy() end
-		if targetAttachment.Parent then targetAttachment:Destroy() end
 		if held.carryWeld and held.carryWeld.Parent then
 			held.carryWeld.C0 = CARRY_OFFSET
 		end
@@ -563,7 +522,6 @@ fillPrompt.Triggered:Connect(function(player)
 	end
 
 	busyByPlayer[player] = true
-	local beam = makeBeam(faucetAttachment, held.streamAttachment, faucet, "FillingWaterStream")
 
 	while currentGallons < BUCKET_CAPACITY_GALLONS do
 		local dt = task.wait(0.1)
@@ -584,7 +542,6 @@ fillPrompt.Triggered:Connect(function(player)
 		held.model:SetAttribute("WaterGallons", currentGallons)
 	end
 
-	if beam.Parent then beam:Destroy() end
 	busyByPlayer[player] = nil
 end)
 
