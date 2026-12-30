@@ -195,6 +195,7 @@ local function setupBag(bag)
 		bag.PrimaryPart = primary
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.Name = "PickUpBettaPrompt"
+		prompt.Style = Enum.ProximityPromptStyle.Custom
 		prompt.ActionText = "Pick up"
 		prompt.ObjectText = "Betta delivery"
 		prompt.KeyboardKeyCode = Enum.KeyCode.E
