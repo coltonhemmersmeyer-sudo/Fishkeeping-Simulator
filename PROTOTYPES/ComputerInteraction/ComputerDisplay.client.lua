@@ -1538,6 +1538,12 @@ local function clickAtCursor()
 		elseif fishStoreWebsite.Visible then
 			if inside(bettaCard) then showProduct("betta") end
 		elseif shopWebsite.Visible then
+			if inside(fishStoreButton) then
+				shopWebsite.Visible = false
+				fishStoreWebsite.Visible = true
+				addressText.Text = "https://fishstore.local"
+				return
+			end
 			for _, cardButton in ipairs(productCardButtons) do
 				if inside(cardButton) then
 					local key = string.gsub(cardButton.Name, "^OpenProduct_", "")
