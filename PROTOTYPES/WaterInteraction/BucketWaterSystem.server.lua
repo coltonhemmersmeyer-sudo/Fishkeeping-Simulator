@@ -430,7 +430,7 @@ local function setupTankMarker(marker)
 	updateVisual()
 
 	prompt.Triggered:Connect(function(player)
-		if busyByPlayer[player] then
+		if busyByPlayer[player] or player:GetAttribute("HoldingBettaBag") then
 			return
 		end
 
