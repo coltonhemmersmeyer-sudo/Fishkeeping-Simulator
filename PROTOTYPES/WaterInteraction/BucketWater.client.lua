@@ -7,11 +7,19 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 
 local player = Players.LocalPlayer
 local carryRemote = ReplicatedStorage:WaitForChild("BucketWaterEvent")
 
 local activeBucket = nil
+local activeBettaBag = false
+local shownPrompt = nil
+local promptGui = nil
+local promptFill = nil
+local promptStart = 0
+local promptDuration = 0.5
+local bettaRemote = ReplicatedStorage:WaitForChild("BettaFishCarryEvent")
 local activeIK = {}
 local activeTargets = {}
 local currentPitch = 0
@@ -109,6 +117,7 @@ local function beginCarry(bucketModel)
 	addHandIK(character, humanoid, "Left", bucketRoot, Vector3.new(-0.40, 0.82, 0))
 	addHandIK(character, humanoid, "Right", bucketRoot, Vector3.new(0.40, 0.82, 0))
 
+	hint.Text = "Q  ·  Set bucket down"
 	hintGui.Enabled = true
 end
 
@@ -117,6 +126,17 @@ local function endCarry()
 	clearIK()
 	hintGui.Enabled = false
 end
+
+bettaRemote.OnClientEvent:Connect(function(action)
+	if action == "BettaCarryStart" then
+		activeBettaBag = true
+		hint.Text = "Q  ·  Set fish down"
+		hintGui.Enabled = true
+	elseif action == "BettaCarryEnd" then
+		activeBettaBag = false
+		if not activeBucket then hintGui.Enabled = false end
+	end
+end)
 
 carryRemote.OnClientEvent:Connect(function(action, bucketModel)
 	if action == "BucketCarryStart" then
@@ -133,6 +153,8 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 
 	if input.KeyCode == Enum.KeyCode.Q and activeBucket then
 		carryRemote:FireServer("DropBucket")
+	elseif input.KeyCode == Enum.KeyCode.Q and activeBettaBag then
+		bettaRemote:FireServer("DropBetta")
 	end
 end)
 
