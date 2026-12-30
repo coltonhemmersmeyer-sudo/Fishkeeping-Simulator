@@ -25,6 +25,7 @@ local spawnPart = workspace:WaitForChild("PackageSpawn")
 local tankStandPart = workspace:WaitForChild("PackageStand")
 local fishBowlStandPart = workspace:WaitForChild("PackageFishBowlStand")
 local cameraStandPart = workspace:FindFirstChild("PackageCameraStand") or fishBowlStandPart
+local fishStandPart = workspace:WaitForChild("PackageFishStand")
 if not workspace:FindFirstChild("PackageCameraStand") then
 	warn("PackageDelivery: PackageCameraStand is missing; camera packages will temporarily use PackageFishBowlStand.")
 end
@@ -34,6 +35,7 @@ assert(spawnPart:IsA("BasePart"), "PackageSpawn must be a BasePart.")
 assert(tankStandPart:IsA("BasePart"), "PackageStand must be a BasePart.")
 assert(fishBowlStandPart:IsA("BasePart"), "PackageFishBowlStand must be a BasePart.")
 assert(cameraStandPart:IsA("BasePart"), "Camera delivery stand must be a BasePart.")
+assert(fishStandPart:IsA("BasePart"), "PackageFishStand must be a BasePart.")
 assert(boxTemplate:IsA("Model"), "DeliveryBox must be a Model.")
 
 local economyRemote = ReplicatedStorage:FindFirstChild("EconomyRemote")
@@ -56,9 +58,9 @@ local deliveryQueues = {}
 local busyByPlayer = {}
 local standPrompts = {}
 
-local PRICE_CENTS = {tank = 3999, bowl = 2999, camera = 4999}
-local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl", camera = "Digital Fish Camera"}
-local PRODUCT_MODELS = {tank = "5GallonFishTank", bowl = "FishBowl", camera = "FishCamera"}
+local PRICE_CENTS = {tank = 3999, bowl = 2999, camera = 4999, betta = 1499}
+local PRODUCT_NAMES = {tank = "5 Gallon Fish Tank", bowl = "Glass Fish Bowl", camera = "Digital Fish Camera", betta = "Betta Fish"}
+local PRODUCT_MODELS = {tank = "5GallonFishTank", bowl = "FishBowl", camera = "FishCamera", betta = "BettaDeliveryBag"}
 
 local templateFolder = ServerStorage:FindFirstChild("DeliveryTemplates")
 if not templateFolder then
@@ -73,7 +75,7 @@ local function getWallet(player)
 	if not wallet then
 		wallet = {
 			moneyCents = 10000,
-			purchased = {tank = false, bowl = false, camera = false},
+			purchased = {tank = false, bowl = false, camera = false, betta = false},
 			lastActivity = "No transactions yet.",
 		}
 		walletByPlayer[player] = wallet
@@ -82,7 +84,7 @@ local function getWallet(player)
 end
 
 local function copyOwnership(owned)
-	return {tank = owned.tank == true, bowl = owned.bowl == true, camera = owned.camera == true}
+	return {tank = owned.tank == true, bowl = owned.bowl == true, camera = owned.camera == true, betta = owned.betta == true}
 end
 
 local function walletSnapshot(player, success, message)
@@ -272,6 +274,38 @@ carryRemote.OnServerEvent:Connect(function(player, action, cameraModel, aiming)
 	if primary then pcall(function() primary:SetNetworkOwner(player) end) end
 end)
 
+local function createDefaultBettaBag()
+	local bag = Instance.new("Model")
+	bag.Name = "BettaDeliveryBag"
+	local water = Instance.new("Part")
+	water.Name = "BagWater"
+	water.Shape = Enum.PartType.Cylinder
+	water.Size = Vector3.new(1.05, 0.9, 0.9)
+	water.Orientation = Vector3.new(0, 0, 90)
+	water.Color = Color3.fromRGB(92, 177, 211)
+	water.Material = Enum.Material.Glass
+	water.Transparency = 0.42
+	water.Anchored = true
+	water.CanCollide = false
+	water.Parent = bag
+	local tie = Instance.new("Part")
+	tie.Name = "BagTie"
+	tie.Size = Vector3.new(0.28, 0.12, 0.12)
+	tie.Color = Color3.fromRGB(230, 225, 205)
+	tie.Material = Enum.Material.SmoothPlastic
+	tie.Anchored = true
+	tie.CanCollide = false
+	tie.CFrame = water.CFrame * CFrame.new(0, 0.52, 0)
+	tie.Parent = bag
+	bag.PrimaryPart = water
+	return bag
+end
+local bagTemplate = ServerStorage:FindFirstChild("BettaDeliveryBag")
+if not bagTemplate then
+	bagTemplate = createDefaultBettaBag()
+	bagTemplate.Parent = ServerStorage
+end
+
 local function spawnNextDelivery(player)
 	if activeDelivery[player] or busyByPlayer[player] then return end
 	local queue = deliveryQueues[player]
@@ -362,7 +396,7 @@ economyRemote.OnServerInvoke = function(player, action, productKey)
 	end
 
 	if action == "Purchase" then
-		if productKey ~= "tank" and productKey ~= "bowl" and productKey ~= "camera" then
+		if productKey ~= "tank" and productKey ~= "bowl" and productKey ~= "camera" and productKey ~= "betta" then
 			return walletSnapshot(player, false, "That product cannot be purchased.")
 		end
 
@@ -422,6 +456,7 @@ local standDefinitions = {
 	tank = {part = tankStandPart, promptName = "PackageStandPrompt", objectText = "5 Gallon Tank Stand"},
 	bowl = {part = fishBowlStandPart, promptName = "PackageFishBowlStandPrompt", objectText = "Fishbowl Stand"},
 	camera = {part = cameraStandPart, promptName = "PackageCameraStandPrompt", objectText = "Camera Stand"},
+	betta = {part = fishStandPart, promptName = "PackageFishStandPrompt", objectText = "Fish Delivery Stand"},
 }
 
 for productKey, definition in pairs(standDefinitions) do
