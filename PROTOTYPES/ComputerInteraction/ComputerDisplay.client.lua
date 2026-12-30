@@ -756,6 +756,63 @@ make("TextLabel", {
 	Text = "Find something useful today.", TextColor3 = Color3.fromRGB(244,247,255),
 	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
 }, shopBanner)
+local fishStoreButton = make("TextButton", {
+	Name = "FishStoreButton", Position = UDim2.fromScale(0.77,0.20),
+	Size = UDim2.fromScale(0.18,0.48), BackgroundColor3 = Color3.fromRGB(239,247,255),
+	BorderSizePixel = 0, Text = "Fish Store", TextColor3 = Color3.fromRGB(35,75,120),
+	Font = Enum.Font.GothamBold, TextScaled = true, AutoButtonColor = false,
+}, shopBanner)
+corner(fishStoreButton, 8)
+local fishStoreWebsite = make("Frame", {
+	Name = "FishStoreWebsite", Size = UDim2.fromScale(1,1),
+	BackgroundColor3 = Color3.fromRGB(247,250,252), BorderSizePixel = 0, Visible = false,
+}, pageArea)
+local fishStoreHeader = make("Frame", {
+	Size = UDim2.fromScale(1,0.27), BackgroundColor3 = Color3.fromRGB(25,105,135),
+	BorderSizePixel = 0,
+}, fishStoreWebsite)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.05,0.12),
+	Size = UDim2.fromScale(0.75,0.34), Font = Enum.Font.GothamBold,
+	Text = "Fish Store", TextColor3 = Color3.new(1,1,1), TextScaled = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+}, fishStoreHeader)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.05,0.52),
+	Size = UDim2.fromScale(0.88,0.25), Font = Enum.Font.Gotham,
+	Text = "Browse fish for your aquariums.", TextColor3 = Color3.fromRGB(235,246,250),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, fishStoreHeader)
+local bettaCard = make("TextButton", {
+	Name = "OpenProduct_betta", Position = UDim2.fromScale(0.035,0.34),
+	Size = UDim2.fromScale(0.93,0.28), BackgroundColor3 = Color3.new(1,1,1),
+	BorderSizePixel = 0, Text = "", AutoButtonColor = false,
+}, fishStoreWebsite)
+corner(bettaCard, 9)
+make("UIStroke", {Color = Color3.fromRGB(220,228,233), Thickness = 1}, bettaCard)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.03,0.08),
+	Size = UDim2.fromScale(0.22,0.84), Font = Enum.Font.GothamBold,
+	Text = "🐟", TextColor3 = Color3.fromRGB(25,105,135), TextScaled = true,
+}, bettaCard)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.28,0.12),
+	Size = UDim2.fromScale(0.67,0.26), Font = Enum.Font.GothamBold,
+	Text = "Betta Fish", TextColor3 = Color3.fromRGB(20,25,30),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, bettaCard)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.28,0.42),
+	Size = UDim2.fromScale(0.67,0.22), Font = Enum.Font.Gotham,
+	Text = "Colorful betta • Delivered in a water bag", TextColor3 = Color3.fromRGB(50,60,70),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, bettaCard)
+make("TextLabel", {
+	BackgroundTransparency = 1, Position = UDim2.fromScale(0.28,0.68),
+	Size = UDim2.fromScale(0.67,0.20), Font = Enum.Font.GothamBold,
+	Text = "$14.99", TextColor3 = Color3.fromRGB(35,120,85),
+	TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left,
+}, bettaCard)
 
 local shopSearchBox = make("TextBox", {
 	Name = "ShopSearchBox", AnchorPoint = Vector2.new(0.5,0),
@@ -934,7 +991,7 @@ corner(fakeVirusClose, 5)
 local botScamLink
 
 local function refreshPurchaseButton(productKey)
-	local prices = {tank = 3999, bowl = 2999, camera = 4999}
+	local prices = {tank = 3999, bowl = 2999, camera = 4999, betta = 1499}
 	local price = prices[productKey] or 0
 	if purchased[productKey] then
 		purchaseButton.Text = "Already Purchased"
@@ -959,7 +1016,7 @@ end
 local currentProductKey = nil
 local function attemptPurchase()
 	if purchaseBusy or not currentProductKey then return end
-	if currentProductKey ~= "tank" and currentProductKey ~= "bowl" and currentProductKey ~= "camera" then return end
+	if currentProductKey ~= "tank" and currentProductKey ~= "bowl" and currentProductKey ~= "camera" and currentProductKey ~= "betta" then return end
 	if purchaseBlockedByDoorstepPackage then
 		refreshPurchaseButton(currentProductKey)
 		return
@@ -1008,8 +1065,8 @@ local function attemptPurchase()
 end
 
 local function showProduct(isBowl)
-	currentProductKey = (isBowl == "bowl" and "bowl") or (isBowl == "camera" and "camera") or (isBowl == "luxury" and "luxury") or "tank"
-	purchaseButton.Visible = currentProductKey == "tank" or currentProductKey == "bowl" or currentProductKey == "camera"
+	currentProductKey = (isBowl == "bowl" and "bowl") or (isBowl == "camera" and "camera") or (isBowl == "luxury" and "luxury") or (isBowl == "betta" and "betta") or "tank"
+	purchaseButton.Visible = currentProductKey == "tank" or currentProductKey == "bowl" or currentProductKey == "camera" or currentProductKey == "betta"
 	purchaseMessage.Visible = purchaseButton.Visible
 	purchaseMessage.Text = ""
 	requestEconomyState()
@@ -1044,6 +1101,17 @@ local function showProduct(isBowl)
 		reviewsTitle.Text = "Customer reviews — 1.5 / 5"
 		reviewsText.Text = "★☆☆☆☆  Not a proper home for a fish.\n★☆☆☆☆  Much smaller than the ad suggested.\n★★☆☆☆  Hard to keep clean.\n★☆☆☆☆  Important care information is missing."
 		addressText.Text = "https://fishbowl-deals.local"
+	elseif isBowl == "betta" then
+		detailTitle.Text = "Betta Fish"
+		detailImage.Visible = false
+		detailEmoji.Text = "🐟"
+		detailEmoji.Visible = true
+		detailPrice.Text = "$14.99"
+		detailRating.Text = "New arrival"
+		detailDescription.Text = "A colorful betta fish, delivered in a sealed water bag. After delivery, carry the bag to an aquarium and release the fish into the tank."
+		reviewsTitle.Text = "About this fish"
+		reviewsText.Text = "A first fishkeeping game prototype focused on delivery, release, and basic swimming movement."
+		addressText.Text = "https://fishstore.local/product/betta"
 	elseif isBowl == "luxury" then
 		detailTitle.Text = "Luxurious Aquarium"
 		detailImage.Image = "rbxassetid://115211451921981"
@@ -1078,10 +1146,17 @@ botScamLink = make("TextButton", {
 }, productDetail)
 local function showShopListing()
 	productDetail.Visible = false
-	shopWebsite.Visible = true
+	shopWebsite.Visible = currentProductKey ~= "betta"
+	fishStoreWebsite.Visible = currentProductKey == "betta"
 	fakeVirusPopup.Visible = false
-	addressText.Text = "https://shop.local"
+	addressText.Text = currentProductKey == "betta" and "https://fishstore.local" or "https://shop.local"
 end
+fishStoreButton.Activated:Connect(function()
+	shopWebsite.Visible = false
+	fishStoreWebsite.Visible = true
+	addressText.Text = "https://fishstore.local"
+end)
+bettaCard.Activated:Connect(function() showProduct("betta") end)
 detailBack.Activated:Connect(showShopListing)
 adClose.Activated:Connect(function() adPanel.Visible = false end)
 adButton.Activated:Connect(function() showProduct("bowl") end)
@@ -1253,8 +1328,9 @@ local function browserGoBack()
 		showShopListing()
 		return
 	end
-	if shopWebsite.Visible then
+	if shopWebsite.Visible or fishStoreWebsite.Visible then
 		shopWebsite.Visible = false
+		fishStoreWebsite.Visible = false
 		searchResults.Visible = true
 		addressText.Text = "https://search.local"
 		return
@@ -1282,6 +1358,7 @@ local function resetBrowserPage()
 	searchHome.Visible = true
 	searchResults.Visible = false
 	shopWebsite.Visible = false
+	fishStoreWebsite.Visible = false
 	productDetail.Visible = false
 	fishTube.Visible = false
 	fishTubeHome.Visible = true
@@ -1457,6 +1534,8 @@ local function clickAtCursor()
 			fishTubeBack:Activate()
 		elseif inside(shopSearchBox) and shopWebsite.Visible then
 			shopSearchBox:CaptureFocus()
+		elseif fishStoreWebsite.Visible then
+			if inside(bettaCard) then showProduct("betta") end
 		elseif shopWebsite.Visible then
 			for _, cardButton in ipairs(productCardButtons) do
 				if inside(cardButton) then
