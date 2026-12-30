@@ -47,3 +47,11 @@ Status: scripts committed; Studio scene markers and testing still required.
 - The scripts have not been run in Roblox Studio.
 - Marker placement and water visibility through the actual tank glass need testing.
 - Bucket grip positions and carry height may need adjustment to match the current R15 avatar.
+
+### Follow-up polish: water visuals and carry controls
+- Removed the stylized Beam stream from both faucet filling and tank pouring. Filling is shown by the water level rising in the bucket; pouring is shown by the bucket tilt, tank water level, and splash droplets.
+- Increased the local bucket-water surface response so the water tilts more promptly with the carried bucket instead of visibly trailing behind it.
+- Added a matching bottom-screen set-down hint while carrying the digital camera.
+- Standardized the camera's set-down input to **Q**, matching the bucket.
+- Updated the WaterInteraction and ComputerInteraction READMEs.
+- These changes are committed to GitHub; they still need an in-Studio test.
