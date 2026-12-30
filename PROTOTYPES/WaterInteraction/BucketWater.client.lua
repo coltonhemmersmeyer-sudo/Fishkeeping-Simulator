@@ -17,6 +17,7 @@ local activeBettaBag = false
 local shownPrompt = nil
 local promptGui = nil
 local promptFill = nil
+local promptActionLabel = nil
 local promptStart = 0
 local promptDuration = 0.5
 local bettaRemote = ReplicatedStorage:WaitForChild("BettaFishCarryEvent")
@@ -130,10 +131,16 @@ end
 bettaRemote.OnClientEvent:Connect(function(action)
 	if action == "BettaCarryStart" then
 		activeBettaBag = true
+		if shownPrompt and shownPrompt.Name == "PourWaterPrompt" and promptActionLabel then
+			promptActionLabel.Text = "Add fish"
+		end
 		hint.Text = "Q  ·  Set fish down"
 		hintGui.Enabled = true
 	elseif action == "BettaCarryEnd" then
 		activeBettaBag = false
+		if shownPrompt and shownPrompt.Name == "PourWaterPrompt" and promptActionLabel then
+			promptActionLabel.Text = "Refill tank"
+		end
 		if not activeBucket then hintGui.Enabled = false end
 	end
 end)
@@ -233,15 +240,28 @@ local function hidePrompt()
 	if promptGui then promptGui:Destroy() promptGui = nil end
 	shownPrompt = nil
 	promptFill = nil
+	promptActionLabel = nil
 end
+
+local function getPromptAction(prompt)
+	if prompt.Name == "PourWaterPrompt" then
+		return (activeBettaBag or player:GetAttribute("HoldingBettaBag") == true) and "Add fish" or "Refill tank"
+	end
+	return prompt.ActionText
+end
+
+player:GetAttributeChangedSignal("HoldingBettaBag"):Connect(function()
+	if shownPrompt and shownPrompt.Name == "PourWaterPrompt" and promptActionLabel then
+		promptActionLabel.Text = getPromptAction(shownPrompt)
+	end
+end)
 
 ProximityPromptService.PromptShown:Connect(function(prompt)
 	hidePrompt()
 	shownPrompt = prompt
 	prompt.Style = Enum.ProximityPromptStyle.Custom
-	if prompt.Name == "PourWaterPrompt" then
-		prompt.ActionText = player:GetAttribute("HoldingBettaBag") and "Add fish" or "Refill tank"
-	end
+	local displayedAction = getPromptAction(prompt)
+	if prompt.Name == "PourWaterPrompt" then prompt.ActionText = displayedAction end
 	promptDuration = math.max(prompt.HoldDuration, 0.01)
 	promptStart = 0
 
@@ -283,7 +303,8 @@ ProximityPromptService.PromptShown:Connect(function(prompt)
 	action.Position = UDim2.fromOffset(78, 11)
 	action.Size = UDim2.new(1, -92, 0, 30)
 	action.Font = Enum.Font.GothamSemibold
-	action.Text = prompt.ActionText
+	action.Text = displayedAction
+	promptActionLabel = action
 	action.TextSize = 18
 	action.TextXAlignment = Enum.TextXAlignment.Left
 	action.TextColor3 = Color3.fromRGB(245, 250, 255)
