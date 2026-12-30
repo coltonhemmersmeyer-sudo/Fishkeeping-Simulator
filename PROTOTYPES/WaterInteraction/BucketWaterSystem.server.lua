@@ -190,6 +190,7 @@ local function createBucket()
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "BucketPickupPrompt"
+	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt.ActionText = "Pick up"
 	prompt.ObjectText = "2-gallon water bucket"
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
@@ -216,6 +217,7 @@ if not fillPrompt then
 	fillPrompt.Name = "FillBucketPrompt"
 	fillPrompt.Parent = faucet
 end
+fillPrompt.Style = Enum.ProximityPromptStyle.Custom
 fillPrompt.ActionText = "Fill bucket"
 fillPrompt.ObjectText = "Sink faucet"
 fillPrompt.KeyboardKeyCode = Enum.KeyCode.E
@@ -410,6 +412,7 @@ local function setupTankMarker(marker)
 		prompt.Name = "PourWaterPrompt"
 		prompt.Parent = marker
 	end
+	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt.ActionText = "Pour water"
 	prompt.ObjectText = tankModel.Name
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
