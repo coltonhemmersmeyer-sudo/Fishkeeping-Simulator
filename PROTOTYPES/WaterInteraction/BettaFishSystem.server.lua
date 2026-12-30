@@ -213,15 +213,20 @@ workspace.ChildAdded:Connect(setupBag)
 
 local function connectTankPrompt(marker)
 	if not marker:IsA("BasePart") or marker.Name ~= "WaterFillZone" then return end
-	local prompt = marker:FindFirstChild("PourWaterPrompt")
-	if not prompt or not prompt:IsA("ProximityPrompt") then
-		task.delay(0.25, function() connectTankPrompt(marker) end)
-		return
-	end
-	if prompt:GetAttribute("BettaHandlerConnected") then return end
-	prompt:SetAttribute("BettaHandlerConnected", true)
-	prompt.Triggered:Connect(function(player)
-		addFishToTank(marker, player)
+	task.spawn(function()
+		local prompt = marker:FindFirstChild("PourWaterPrompt")
+		local attempts = 0
+		while marker.Parent and (not prompt or not prompt:IsA("ProximityPrompt")) and attempts < 100 do
+			attempts += 1
+			task.wait(0.1)
+			prompt = marker:FindFirstChild("PourWaterPrompt")
+		end
+		if not prompt or not prompt:IsA("ProximityPrompt") then return end
+		if prompt:GetAttribute("BettaHandlerConnected") then return end
+		prompt:SetAttribute("BettaHandlerConnected", true)
+		prompt.Triggered:Connect(function(player)
+			addFishToTank(marker, player)
+		end)
 	end)
 end
 
