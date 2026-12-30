@@ -82,7 +82,7 @@ local function createBucket()
 	root.Anchored = true
 	root.CanCollide = false
 	root.CanTouch = false
-	root.CanQuery = false
+	root.CanQuery = true
 	root.Massless = true
 	root.Parent = model
 	model.PrimaryPart = root
@@ -410,7 +410,7 @@ local function setupTankMarker(marker)
 	marker.Transparency = 1
 	marker.CanCollide = false
 	marker.CanTouch = false
-	marker.CanQuery = false
+	marker.CanQuery = true
 
 	local visual = Instance.new("Part")
 	visual.Name = "TankWaterVisual"
