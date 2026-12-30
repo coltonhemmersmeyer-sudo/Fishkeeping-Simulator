@@ -1,0 +1,182 @@
+-- FISHKEEPING SIMULATOR
+-- BUCKET CARRY HANDS + WALKING WATER SLOSH
+-- Place this LocalScript in StarterPlayer > StarterPlayerScripts
+-- as BucketWater.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local carryRemote = ReplicatedStorage:WaitForChild("BucketWaterEvent")
+
+local activeBucket = nil
+local activeIK = {}
+local activeTargets = {}
+local currentPitch = 0
+local currentRoll = 0
+
+local CARRY_WATER_MAX_HEIGHT = 0.94
+local CARRY_WATER_DIAMETER = 0.72
+
+local hintGui = Instance.new("ScreenGui")
+hintGui.Name = "BucketCarryHint"
+hintGui.ResetOnSpawn = false
+hintGui.Enabled = false
+hintGui.Parent = player:WaitForChild("PlayerGui")
+
+local hint = Instance.new("TextLabel")
+hint.Name = "DropHint"
+hint.AnchorPoint = Vector2.new(0.5, 1)
+hint.Position = UDim2.new(0.5, 0, 0.93, 0)
+hint.Size = UDim2.fromOffset(230, 30)
+hint.BackgroundColor3 = Color3.fromRGB(18, 28, 36)
+hint.BackgroundTransparency = 0.2
+hint.BorderSizePixel = 0
+hint.Font = Enum.Font.GothamSemibold
+hint.Text = "Q  ·  Set bucket down"
+hint.TextColor3 = Color3.fromRGB(238, 246, 250)
+hint.TextSize = 14
+hint.Parent = hintGui
+
+local hintCorner = Instance.new("UICorner")
+hintCorner.CornerRadius = UDim.new(0, 7)
+hintCorner.Parent = hint
+
+local function clearIK()
+	for _, ik in ipairs(activeIK) do
+		if ik and ik.Parent then
+			ik:Destroy()
+		end
+	end
+	for _, target in ipairs(activeTargets) do
+		if target and target.Parent then
+			target:Destroy()
+		end
+	end
+	table.clear(activeIK)
+	table.clear(activeTargets)
+end
+
+local function addHandIK(character, humanoid, side, bucketRoot, localPosition)
+	local upperArm = character:FindFirstChild(side .. "UpperArm")
+	local hand = character:FindFirstChild(side .. "Hand")
+	if not upperArm or not hand then
+		return
+	end
+
+	local target = Instance.new("Attachment")
+	target.Name = "Bucket" .. side .. "HandTarget"
+	target.Position = localPosition
+	target.Parent = bucketRoot
+	table.insert(activeTargets, target)
+
+	local ik = Instance.new("IKControl")
+	ik.Name = "Bucket" .. side .. "HandIK"
+	ik.Type = Enum.IKControlType.Position
+	ik.ChainRoot = upperArm
+	ik.EndEffector = hand
+	ik.Target = target
+	ik.Weight = 1
+	ik.SmoothTime = 0.15
+	ik.Enabled = true
+	ik.Parent = humanoid
+	table.insert(activeIK, ik)
+end
+
+local function beginCarry(bucketModel)
+	clearIK()
+	activeBucket = bucketModel
+	currentPitch = 0
+	currentRoll = 0
+
+	local character = player.Character or player.CharacterAdded:Wait()
+	local humanoid = character:WaitForChild("Humanoid")
+	local bucketRoot = bucketModel:WaitForChild("BucketRoot", 5)
+	if not bucketRoot then
+		activeBucket = nil
+		return
+	end
+
+	-- Both hands hold the sides of the bucket handle.
+	addHandIK(character, humanoid, "Left", bucketRoot, Vector3.new(-0.40, 0.82, 0))
+	addHandIK(character, humanoid, "Right", bucketRoot, Vector3.new(0.40, 0.82, 0))
+
+	hintGui.Enabled = true
+end
+
+local function endCarry()
+	activeBucket = nil
+	clearIK()
+	hintGui.Enabled = false
+end
+
+carryRemote.OnClientEvent:Connect(function(action, bucketModel)
+	if action == "BucketCarryStart" then
+		beginCarry(bucketModel)
+	elseif action == "BucketCarryEnd" then
+		endCarry()
+	end
+end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if gameProcessed or UserInputService:GetFocusedTextBox() then
+		return
+	end
+
+	if input.KeyCode == Enum.KeyCode.Q and activeBucket then
+		carryRemote:FireServer("DropBucket")
+	end
+end)
+
+RunService.RenderStepped:Connect(function(deltaTime)
+	if not activeBucket or not activeBucket.Parent then
+		return
+	end
+
+	local bucketRoot = activeBucket:FindFirstChild("BucketRoot")
+	local waterPart = activeBucket:FindFirstChild("BucketWater")
+	local waterWeld = bucketRoot and bucketRoot:FindFirstChild("BucketWaterWeld")
+	local character = player.Character
+	local humanoidRoot = character and character:FindFirstChild("HumanoidRootPart")
+
+	if not bucketRoot or not waterPart or not waterWeld or not humanoidRoot then
+		return
+	end
+
+	local amount = activeBucket:GetAttribute("WaterGallons") or 0
+	local capacity = activeBucket:GetAttribute("CapacityGallons") or 2
+	local fillRatio = math.clamp(amount / capacity, 0, 1)
+
+	local waterHeight = math.max(0.02, CARRY_WATER_MAX_HEIGHT * fillRatio)
+	waterPart.Size = Vector3.new(waterHeight, CARRY_WATER_DIAMETER, CARRY_WATER_DIAMETER)
+	waterPart.Transparency = fillRatio <= 0.005 and 1 or 0.30
+
+	-- Estimate inertia from character movement in bucket-local directions.
+	-- The surface tilts opposite sudden movement, then gently oscillates to settle.
+	local localVelocity = bucketRoot.CFrame:VectorToObjectSpace(humanoidRoot.AssemblyLinearVelocity)
+	local phase = os.clock()
+
+	local targetPitch = math.clamp(-localVelocity.Z * 0.028, -0.18, 0.18)
+	local targetRoll = math.clamp(localVelocity.X * 0.028, -0.18, 0.18)
+
+	if fillRatio > 0.02 then
+		targetPitch += math.sin(phase * 4.2) * 0.018 * fillRatio
+		targetRoll += math.sin(phase * 3.1 + 0.8) * 0.015 * fillRatio
+	end
+
+	local smoothing = 1 - math.exp(-deltaTime * 5.5)
+	currentPitch += (targetPitch - currentPitch) * smoothing
+	currentRoll += (targetRoll - currentRoll) * smoothing
+
+	local centerY = -0.56 + waterHeight * 0.5
+	waterWeld.C0 =
+		CFrame.new(0, centerY, 0)
+		* CFrame.Angles(currentPitch, 0, currentRoll)
+		* CFrame.Angles(0, 0, math.rad(90))
+end)
+
+player.CharacterAdded:Connect(function()
+	endCarry()
+end)
