@@ -74,3 +74,9 @@ Purchases and delivery ownership are validated on the server. The prototype wall
 - Fish are recognized by the `Fish` CollectionService tag, an `IsFish = true` model attribute, or common names such as `Fish`, `Goldfish`, `Ranchu`, `Oranda`, and `Koi`.
 - The score is a composition estimate based on 3D model bounds. It does not inspect the screenshot's actual pixels.
 - The current preview is temporary for the play session; a permanent in-game photo album is not included yet.
+
+## Digital camera carry controls
+
+- While carrying the digital camera, a bottom-screen hint displays **Q · Set camera down**.
+- Press **Q** to put the camera down. Right-click still toggles the aiming pose.
+- The bucket and camera use the same Q-to-set-down convention; this keeps the basic carry control consistent.
