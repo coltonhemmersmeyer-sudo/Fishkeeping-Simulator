@@ -17,6 +17,30 @@ local activeTargets = {}
 local heldCamera = nil
 local cameraAiming = false
 
+local hintGui = Instance.new("ScreenGui")
+hintGui.Name = "CameraCarryHint"
+hintGui.ResetOnSpawn = false
+hintGui.Enabled = false
+hintGui.Parent = player:WaitForChild("PlayerGui")
+
+local hint = Instance.new("TextLabel")
+hint.Name = "DropHint"
+hint.AnchorPoint = Vector2.new(0.5, 1)
+hint.Position = UDim2.new(0.5, 0, 0.93, 0)
+hint.Size = UDim2.fromOffset(230, 30)
+hint.BackgroundColor3 = Color3.fromRGB(18, 28, 36)
+hint.BackgroundTransparency = 0.2
+hint.BorderSizePixel = 0
+hint.Font = Enum.Font.GothamSemibold
+hint.Text = "Q  ·  Set camera down"
+hint.TextColor3 = Color3.fromRGB(238, 246, 250)
+hint.TextSize = 14
+hint.Parent = hintGui
+
+local hintCorner = Instance.new("UICorner")
+hintCorner.CornerRadius = UDim.new(0, 7)
+hintCorner.Parent = hint
+
 local function clearIK()
 	for _, ik in ipairs(activeIK) do
 		if ik and ik.Parent then ik:Destroy() end
@@ -77,25 +101,20 @@ local function startCameraHold(cameraModel)
 	addHandIK(character, humanoid, "Right", primary, rightGrip, "CameraCarryRightIK")
 	heldCamera = cameraModel
 	cameraAiming = false
+	hintGui.Enabled = true
 end
-
-local eHoldToken = 0
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
 	if not heldCamera then return end
-	if input.KeyCode == Enum.KeyCode.E then
-		eHoldToken += 1
-		local thisPress = eHoldToken
-		local cameraAtPress = heldCamera
-		task.delay(0.45, function()
-			if thisPress == eHoldToken and heldCamera == cameraAtPress and
-				UserInputService:IsKeyDown(Enum.KeyCode.E) then
-				carryRemote:FireServer("CameraDrop")
-			end
-		end)
+
+	if input.KeyCode == Enum.KeyCode.Q then
+		if not gameProcessed and not UserInputService:GetFocusedTextBox() then
+			carryRemote:FireServer("CameraDrop")
+		end
 		return
 	end
-	if gameProcessed then return end
+
+	if gameProcessed or UserInputService:GetFocusedTextBox() then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then
 		cameraAiming = true
 		carryRemote:FireServer("CameraAim", heldCamera, true)
@@ -103,9 +122,6 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
 end)
 
 UserInputService.InputEnded:Connect(function(input)
-	if input.KeyCode == Enum.KeyCode.E then
-		eHoldToken += 1
-	end
 	if not heldCamera then return end
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then
 		cameraAiming = false
@@ -165,6 +181,7 @@ carryRemote.OnClientEvent:Connect(function(action, box)
 	elseif action == "CameraCarryEnd" then
 		heldCamera = nil
 		cameraAiming = false
+		hintGui.Enabled = false
 		clearIK()
 
 	elseif action == "Placed" then
@@ -187,5 +204,6 @@ end)
 player.CharacterAdded:Connect(function()
 	heldCamera = nil
 	cameraAiming = false
+	hintGui.Enabled = false
 	clearIK()
 end)
